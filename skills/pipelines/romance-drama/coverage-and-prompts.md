@@ -1,0 +1,68 @@
+# Romance drama coverage and prompts
+
+Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See the [OpenMontage video prompting guide](../../creative/video-gen-prompting.md) for camera vocabulary.
+
+## Direct the scene
+
+1. Mark the shift in the relationship and the visible moment that earns it. Who is trying to get what from whom? Which look, action or line changes the answer? Plan the listener's response alongside the speaker's delivery. Place the strongest vocal emphasis or physical change at that turn.
+2. Start with the minimum coverage that makes the shift legible. A two-shot can establish distance and power. An over-the-shoulder angle or clean single can isolate an answer. Hold on the listener when a reaction changes the meaning of the line. Use an insert for a visible cause or consequence, such as the key landing beyond the listener's reach.
+3. Fix the geography from the approved location state. On a top-down or Blender reference, identify the active pair, axis, camera side, screen directions, main landmarks, and practical light direction. Repeat the visible anchors in the corresponding keyframes. A third person taking over the exchange may need a new axis. Show the change with blocking, a continuous camera move or a wide that re-establishes the room.
+4. Describe a camera instruction in terms an operator could reproduce. Use an opening frame size, position or height, subject and focus target, and one motivated move with its end framing. Put recurring values in the approved location view or canonical `shot_language`. Carry the approved light direction and color relationship across cameras, even as the practical moves within the frame.
+
+See [ToonFlow's storyboard and previs workflow](https://github.com/HBAI-Ltd/Toonflow-app/blob/master/docs/readme/readmeEn.md) and [DirectorSKILL's continuity geometry](https://github.com/wuwangzhang1216/DirectorSKILL/blob/main/references/cinematic-language.md).
+
+## Translate the approved shots
+
+- **Storyboard still.** Freeze the instant the shot opens. Show the correct hand, prop state, gaze and camera framing at that instant. Put any move or spoken line in the video prompt. Compare the still with the exact Blender view when geometry or contact matters.
+- **Video.** Choose from the approved route's actual modes. With a first frame, describe how the next action grows out of that pose. With two frames, describe the action between them and the state it reaches. In multi-reference mode, label each attachment by its submitted order and say which identity, costume, location, prop state or voice it controls. Use the storyboard as an external picture input only where the selected route supports that role.
+- **Timeline.** Turn the clip's ordered shot ranges into the provider's prompt syntax. In each shot carry the approved visible action, speaker and exact words, gaze, camera, and relevant sound. For voice heard across a cut, identify the speaker and whether their mouth is visible. A silent listener or B-roll insert can carry the previous voice and room tone. Preserve the original spoken language.
+- **Handoff.** Compare the outgoing and incoming states for gaze, posture, hand, prop position, light and ambience. For a new clip that continues action, choose a frame from the accepted take with clean identity and the right story state. Use it only in the reference role supported by the next route. For a reverse angle, anchor geography with that camera's approved view. Verify the join with the actual takes after trimming.
+
+The accepted-frame practice adapts a concept from [StoryMem](https://github.com/Kevin-thu/StoryMem), which conditions new shots on selected frames from earlier shots.
+
+## Wan 3.0 and MiniMax H3 examples
+
+Both templates use an original café exchange. Bind real, approved refs in the order shown. The H3 excerpt covers the first exchange in 14 seconds. The Wan example includes the following response in a 22-second clip. These are prompt-writing examples for clip-local timing, with dialogue runtime reviewed over the designated script spans.
+
+### Wan 3.0 multi-reference · 22 seconds
+
+Choose reference-to-video and request 22 seconds. On CinAI, send the three images in that order. Use per-shot time ranges and assign each line to a named speaker. [Alibaba Wan 3.0 prompt guide](https://www.alibabacloud.com/help/en/model-studio/wan3-video-generation-prompt-guide)
+
+```text
+Image 1 is Linh's identity and charcoal coat. Image 2 is Quân's identity and blue shirt.
+Image 3 anchors the café booth, the gap in the table's edge and the amber pendant.
+The door is behind Quân. Linh stays screen-left looking right; Quân looks left.
+
+[00:00–00:05] Eye-level two-shot. Linh slides the brass key halfway across the
+table, keeps one finger on it and says firmly: "Em trả chìa khóa. Mình dừng ở đây đi."
+[00:05–00:08] Cut to the key from the same side of the line. Linh nudges the key to the gap in the table's edge, then lifts her finger. Café room tone.
+[00:08–00:14] Cut to a close shot of Quân. He starts to reach, stops with
+his palm open, and says quietly: "Nếu anh giữ lại, anh sẽ cứ nghĩ em còn muốn quay về."
+[00:14–00:22] Reverse to Linh from the same camera side. She holds his gaze
+and says: "Anh cứ để đó. Em muốn lần này cả hai hiểu giống nhau." She pulls her
+hand back. The brass key remains on the table. Café room tone continues.
+```
+
+### MiniMax H3 full-reference · 14 seconds
+
+The excerpt shows the subject definitions and timed description from the official full-reference format. Use the complete provider format for submission. The first shot opens at zero and subsequent shots carry cut times. Adapt labels to the exact adapter; for example, a gateway that expects `Image N` needs labels that match its submitted media list. [MiniMax H3 full-reference guide](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/.agents/skills/h3-prompt-writing/references/ref-en.txt) · [MiniMax H3 keyframe and dialogue guide](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/.agents/skills/h3-prompt-writing/references/base-en.txt)
+
+```text
+subject_definitions:
+<Subject 1> follows <Picture 1> for Linh's face and charcoal coat.
+<Subject 2> follows <Picture 2> for Quân's face and blue shirt.
+<Subject 3> follows <Picture 3> for the booth, table edge and warm pendant.
+
+detailed_description:
+[Shot 1] Eye-level two-shot. Linh (<Subject 1>, S1) sits screen-left looking
+right. She pushes a brass key forward and says firmly:
+<d>[Vietnamese] Em trả chìa khóa. Mình dừng ở đây đi.</d>
+[Shot 2] At 00:05.000, cut to the brass key from the same side of the axis.
+Her index finger nudges the key to the gap in the table edge and lifts.
+[Shot 3] At 00:08.000, cut to Quân (<Subject 2>, S2) looking left. He starts
+to reach, stops with his palm open, then says quietly:
+<d>[Vietnamese] Nếu anh giữ lại, anh sẽ cứ nghĩ em còn muốn quay về.</d>
+Café room tone continues through both cuts. The pendant direction follows <Subject 3>.
+```
+
+Before the paid sample check every label against the upload list, ensure the time ranges fit, and read each spoken line aloud against its allotted time. After the sample, compare the intended cut, action and speaker with the take. Fix the shot plan when geography or timing is unclear, or adjust the prompt when the plan is clear and the take missed it.

@@ -2,6 +2,8 @@
 
 Keep the canonical `scene_plan.scenes` ordered in final timeline time. In `scene_plan.metadata.romance_drama`, map those scenes to reusable location states, contiguous blocks and generation clips.
 
+Use the [coverage guide](coverage-and-prompts.md) to plan which framing reveals each dramatic turn, the start state of each shot and the handoff between shots.
+
 ## Location continuity
 
 - Define each physical place with a stable `location_id`. Use distinct location-state keys for meaningful changes such as night lighting or a room rearrangement. Describe stable doors, furniture, practical lights, movement paths and the action axis in `anchors`.

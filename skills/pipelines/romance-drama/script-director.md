@@ -1,6 +1,6 @@
 # Script Director — Romance Drama
 
-Read the approved proposal and source screenplay. Preserve line wording, speaker and spoken language unless the user approves a rewrite. Identify the dramatic function of each beat, who takes or loses control, and where the other character's reaction changes the next beat. Map each section to source scene IDs.
+Read the approved proposal and source screenplay. Preserve line wording, speaker and spoken language unless the user approves a rewrite. Identify the dramatic function of each beat, who takes or loses control, and where the other character's reaction changes the next beat. Map each section to source scene IDs. Carry the visible trigger and listener reaction into the [coverage plan](coverage-and-prompts.md).
 
 For each spoken line, record speaker, exact words, estimated speech interval and playable directions. Give the actor an intention, a trigger, a vocal quality, a stress or pause, and an observable action or reaction. Let the peak read on screen and in the audio. For a rebuke, for example, pick the phrase to hit hard, the point where the speaker cuts in, and the held look before the reply. A restrained beat can stay quiet with a clear change in timing, gaze or posture.
 

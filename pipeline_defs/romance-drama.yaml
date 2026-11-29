@@ -26,6 +26,7 @@ required_skills:
   - pipelines/romance-drama/proposal-director
   - pipelines/romance-drama/script-director
   - pipelines/romance-drama/scene-director
+  - pipelines/romance-drama/coverage-and-prompts
   - pipelines/romance-drama/asset-director
   - pipelines/romance-drama/edit-director
   - pipelines/romance-drama/compose-director
