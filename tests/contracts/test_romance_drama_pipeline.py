@@ -140,6 +140,22 @@ def test_asset_manifest_preserves_original_and_derived_states():
         validate_artifact("asset_manifest", manifest)
 
 
+def test_asset_manifest_records_selected_text_only_take_without_references():
+    manifest = {
+        "version": "1.0",
+        "assets": [{
+            "id": "clip-01-take-01", "type": "video", "path": "assets/video/take.mp4",
+            "source_tool": "wan_cinai_video", "scene_id": "SC01",
+        }],
+        "metadata": {"romance_drama": {"selected_takes": {"clip-01": {
+            "asset_id": "clip-01-take-01",
+            "reference_asset_ids": [],
+        }}}},
+    }
+
+    validate_artifact("asset_manifest", manifest)
+
+
 def test_legacy_artifacts_still_validate():
     validate_artifact("asset_manifest", {"version": "1.0", "assets": []})
     validate_artifact("scene_plan", {

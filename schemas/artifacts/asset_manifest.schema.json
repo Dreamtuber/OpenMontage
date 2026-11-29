@@ -96,9 +96,9 @@
                   "asset_id": { "type": "string", "minLength": 1 },
                   "reference_asset_ids": {
                     "type": "array",
+                    "description": "Submitted reference IDs in order. Empty for a text-only take.",
                     "items": { "type": "string", "minLength": 1 },
-                    "uniqueItems": true,
-                    "minItems": 1
+                    "uniqueItems": true
                   }
                 },
                 "additionalProperties": false

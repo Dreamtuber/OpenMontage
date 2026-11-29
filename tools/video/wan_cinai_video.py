@@ -69,6 +69,7 @@ class WanCinaiVideo(BaseTool):
             "resolution": {"enum": list(CREDITS_PER_SECOND)},
             "aspect_ratio": {"enum": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"]},
             "reference_image_url": {"type": "string", "minLength": 1},
+            "image_url": {"type": "string", "minLength": 1},
             "last_image_url": {"type": "string", "minLength": 1},
             "reference_image_urls": {
                 "type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 10
@@ -85,7 +86,7 @@ class WanCinaiVideo(BaseTool):
     }
     idempotency_key_fields = [
         "model", "operation", "prompt", "duration", "resolution", "aspect_ratio",
-        "reference_image_url", "last_image_url", "reference_image_urls", "reference_audio_urls",
+        "reference_image_url", "image_url", "last_image_url", "reference_image_urls", "reference_audio_urls",
     ]
 
     def get_status(self):
@@ -100,6 +101,14 @@ class WanCinaiVideo(BaseTool):
     def estimate_cost(self, inputs):
         credits = CREDITS_PER_SECOND[inputs.get("resolution", "720p")] * int(inputs.get("duration", 5))
         return credits * USD_PER_CREDIT
+
+    def accepts_video_request(self, inputs):
+        """Check selector compatibility without submitting or staging a job."""
+        try:
+            self.build_request({**inputs, "prompt": inputs.get("prompt") or "Preview"})
+        except ValueError:
+            return False
+        return True
 
     def build_request(self, inputs):
         duration = inputs.get("duration", 5)
@@ -128,8 +137,12 @@ class WanCinaiVideo(BaseTool):
             raise ValueError("Use the declared CinAI Wan inputs for reference media and settings")
 
         first, last = inputs.get("reference_image_url"), inputs.get("last_image_url")
-        if inputs.get("image_url") or inputs.get("end_image_url"):
-            raise ValueError("Use reference_image_url and last_image_url for CinAI frame inputs")
+        if inputs.get("end_image_url"):
+            raise ValueError("Use last_image_url for the CinAI final frame")
+        image_url = inputs.get("image_url")
+        if first and image_url and first != image_url:
+            raise ValueError("Provide one first-frame URL for CinAI")
+        first = first or image_url
         images = inputs.get("reference_image_urls") or []
         audio = inputs.get("reference_audio_urls") or []
         mode = MODES[inputs.get("operation", "text_to_video")]

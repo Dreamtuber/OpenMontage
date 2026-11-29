@@ -7,6 +7,7 @@ from jsonschema import Draft202012Validator
 
 from tools.base_tool import Determinism
 from tools.video import wan_cinai_video
+from tools.video.video_selector import VideoSelector
 
 
 def test_cinai_wan_maps_a_long_reference_clip():
@@ -32,6 +33,27 @@ def test_cinai_wan_maps_a_long_reference_clip():
         tool.build_request({**inputs, "reference_video_urls": ["https://media.example/camera.mp4"]})
     with pytest.raises(ValueError, match="duration"):
         tool.build_request({**inputs, "duration": 31})
+
+
+def test_selector_skips_cinai_for_video_references():
+    selector = VideoSelector()
+    tool = wan_cinai_video.WanCinaiVideo()
+    inputs = {
+        "operation": "reference_to_video",
+        "prompt": "Follow the camera move in the reference",
+        "reference_video_urls": ["https://media.example/camera.mp4"],
+    }
+    assert selector._filter_candidates(inputs, [tool]) == []
+
+
+def test_selector_can_use_cinai_with_its_image_url_alias():
+    selector = VideoSelector()
+    tool = wan_cinai_video.WanCinaiVideo()
+    first_frame = "https://media.example/start.png"
+    inputs = selector._with_operation({"prompt": "Hold on the lead", "image_url": first_frame})
+
+    assert selector._filter_candidates(inputs, [tool]) == [tool]
+    assert tool.build_request(inputs)["input"]["image_urls"] == [first_frame]
 
 
 def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, tmp_path):

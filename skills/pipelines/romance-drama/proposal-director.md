@@ -12,9 +12,9 @@ For video generation, propose a project default and any specific routes needed f
 
 Present both Remotion and HyperFrames when available, following `AGENT_GUIDE.md`. Also offer FFmpeg when the deliverable is a sequence of video cuts. Explain the authoring modes and how each viable path carries dialogue.
 
-- Recommend `ffmpeg` for straight cuts that use the source audio. It keeps the corresponding audio segment with each picture cut. A separately approved mix must carry the dialogue.
-- For Remotion, propose an authored composition for a video-only film. Stock cinematic clips mute their audio, and the stock route can fall through to FFmpeg if Remotion becomes unavailable. Use authored audio or pass a complete dialogue mix as `audio_path` on the Remotion path.
-- For `hyperframes`, author timed dialogue audio in the workspace. Stock clip markup mutes source videos. Include source-clip dialogue or a synchronized full mix explicitly in the authored timeline.
+- Recommend `ffmpeg` with `composition_mode: templated` for straight cuts that use the source audio. It keeps the corresponding audio segment with each picture cut. A separately approved mix must carry the dialogue.
+- For Remotion, propose `composition_mode: atelier` with an authored composition for a video-only film. Use authored audio or pass a complete dialogue mix as `audio_path`.
+- For `hyperframes`, propose `composition_mode: atelier` with an authored workspace. Include source-clip dialogue or a synchronized full mix explicitly in the authored timeline.
 
 Lock `production_plan.render_runtime`, `renderer_family` (use `cinematic-trailer` for the existing cinematic cut grammar), and `composition_mode`. Resolve music, ambience and captions. Record the shortlist and choice in `render_runtime_selection` and record the authoring mode and generation provider in the standard decision log.
 
