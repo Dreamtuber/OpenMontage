@@ -83,6 +83,7 @@ stages:
       - Moving actors have direction arrows and waypoints on the overhead proof with clear routes through the set
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
+      - Location and time changes have a clear picture cue and planned audio timing where used
       - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
@@ -136,6 +137,7 @@ stages:
     human_approval_default: false
     review_focus:
       - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
+      - Establishing coverage and split edits make the new scene readable and preserve continuous sound
     success_criteria:
       - Schema-valid edit_decisions using approved takes and retaining the locked runtime
 

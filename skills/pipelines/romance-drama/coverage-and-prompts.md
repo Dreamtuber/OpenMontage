@@ -24,6 +24,14 @@ For example, a shot can open on the occupied chair in a medium-wide view. The ch
 
 The accepted-frame practice adapts a concept from [StoryMem](https://github.com/Kevin-thu/StoryMem), which conditions new shots on selected frames from earlier shots.
 
+## Entering a new scene
+
+Choose the cut based on what the audience needs at the boundary. An **establishing shot** introduces the new place, time or relevant geography. Use a short wide when those facts need a moment to register. A motivated pan can reveal the path or destination. Enter on the character or action when the new context is already legible. Use a re-establishing wide when returning to a location whose space or occupancy has changed. [Adobe on establishing shots](https://www.adobe.com/creativecloud/video/production/cinematography/camera-shots-and-angles/establishing-shot.html)
+
+A **sound bridge** connects adjacent pictures with overlapping or continuous sound. A **J-cut** brings in the next shot's audio early. An **L-cut** carries the outgoing shot's audio over the new picture. A **match cut** connects related motion or composition when the connection serves the story. A direct cut can make a deliberate contrast or land a decisive reaction. Use the picture and sound choices that support the same beat. [Adobe on J-cuts and L-cuts](https://helpx.adobe.com/ca/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html) · [Adobe on cuts in film](https://www.adobe.com/creativecloud/video/post-production/cuts-in-film.html)
+
+**Office to lakeside, later that afternoon.** End the office on the last meaningful action. Cut to a landscape wide for about two to four seconds. Let the afternoon light and a gentle pan along the shore reveal the walking path. Start the walkers' footsteps or the first words of their conversation under the last part of that wide, then cut to a medium two-shot of them walking and continue the same sound. The wide establishes the lake. The early sound under the wide is a J-cut into the two-shot. If lake ambience enters while the office is still visible, that is a separate audio lead into the lakeside scene. Time the lead so the dialogue is easy to follow and lands in sync when the speaker comes into view.
+
 ## Wan 3.0 and MiniMax H3 examples
 
 Both templates use an original café exchange. Bind real, approved refs in the order shown. The H3 excerpt covers the first exchange in 14 seconds. The Wan example includes the following response in a 22-second clip. These are prompt-writing examples for clip-local timing, with dialogue runtime reviewed over the designated script spans.
