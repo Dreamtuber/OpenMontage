@@ -24,6 +24,35 @@ For example, a shot can open on the occupied chair in a medium-wide view. The ch
 
 The accepted-frame practice adapts a concept from [StoryMem](https://github.com/Kevin-thu/StoryMem), which conditions new shots on selected frames from earlier shots.
 
+## One-take, tracking and coverage with cuts
+
+Choose whether the sequence is one unbroken shot, then choose how the camera moves inside it.
+
+| Case | Use it when | Plan and prompt |
+| --- | --- | --- |
+| Locked one-take | The audience needs to see a transformation unfold in frame, or read a sustained reaction in real time. | Keep one readable composition. For a transformation, describe the starting state, visible stages of the change, and final hold. Keep identity, framing and surroundings stable to the extent called for by the beat. |
+| Tracking one-take | A walk, pursuit, entrance or reveal depends on following the same moving subject along a readable route. | Describe the starting camera side and distance, subject and route, camera pace, and final framing. Say which movement should stay continuous. Use a pan when the camera stays in one place and pivots to follow. |
+| Coverage with cuts | A new angle reveals information, the listener's reaction changes the beat, or a change in place, time or scale needs a cut. | Mark each shot and the motivated cut. For a transformation shown through a reveal, plan the before and after states and the insert, occlusion or reaction that bridges them. |
+
+For Wan, put `One continuous shot` first for an uninterrupted take. Describe the action as a single shot, with movement cues inside that span. For the official H3 format use one `[Shot 1]` and describe the camera in natural language. If the approved route supports first and last frames, attach matching opening and ending references and describe the action between them. Confirm the route before combining reference modes. These phrases guide generation. Review the take for unintended edits, jumps or changes of identity. [Alibaba Wan 3.0 prompt guide](https://www.alibabacloud.com/help/en/model-studio/wan3-video-generation-prompt-guide) · [MiniMax H3 camera and keyframe guide](https://github.com/MiniMax-AI/MiniMax-H3/blob/main/.agents/skills/h3-prompt-writing/references/base-en.txt)
+
+**Tracking prompt example**
+
+```text
+One continuous shot. A tracking shot follows her from three-quarter rear at
+walking pace from the open café door to the blue rail. Keep her waist-up
+and the café to her left. The camera stops with her when she reaches the rail.
+```
+
+**Visible transformation prompt example**
+
+```text
+One continuous shot. Locked medium shot. Blue thread appears at her coat
+cuffs and spreads up the sleeves, then across the shoulders until the coat
+is fully blue. She holds still for the last beat. Keep her face and the
+window behind her in the same framing.
+```
+
 ## Entering a new scene
 
 Choose the cut based on what the audience needs at the boundary. An **establishing shot** introduces the new place, time or relevant geography. Use a short wide when those facts need a moment to register. A motivated pan can reveal the path or destination. Enter on the character or action when the new context is already legible. Use a re-establishing wide when returning to a location whose space or occupancy has changed. [Adobe on establishing shots](https://www.adobe.com/creativecloud/video/production/cinematography/camera-shots-and-angles/establishing-shot.html)

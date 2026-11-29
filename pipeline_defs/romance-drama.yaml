@@ -83,6 +83,7 @@ stages:
       - Moving actors have direction arrows and waypoints on the overhead proof with clear routes through the set
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
+      - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
     success_criteria:
