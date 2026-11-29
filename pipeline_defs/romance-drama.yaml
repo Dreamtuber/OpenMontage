@@ -81,6 +81,7 @@ stages:
     review_focus:
       - Scene blocks lock initial occupancy, seat or standing marks, and the paths that change them
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
+      - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
       - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
@@ -120,6 +121,7 @@ stages:
     review_focus:
       - Originals and variants resolve to the planned state and approved asset revision
       - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
+      - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
       - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
     success_criteria:
       - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
