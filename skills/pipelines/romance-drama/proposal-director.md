@@ -6,6 +6,8 @@ Read the pipeline manifest's `metadata.dialogue_seconds_per_minute`. Present its
 
 Run the registry preflight described in `AGENT_GUIDE.md`. Confirm the actual provider, model, operation, duration range, reference limits, aspect ratio, native audio and availability. Confirm how project-local references will reach the approved endpoint, and include any file staging in the provider decision. Check the MiniMax H3 skill and the selected tool's other declared skills. Treat an unregistered or unavailable provider requested by the user as a blocker and surface supported options for approval.
 
+For video generation, propose a project default and any specific routes needed for longer clips or different reference modes. Use the registry and the [provider model refresh skill](../../../.agents/skills/provider-model-refresh/SKILL.md) to compare existing MiniMax H3 and Wan 3.0 adapters. Prefer one route for adjacent clips unless the longer take or an operation requirement justifies an exception. Review a representative join whenever the approved plan mixes models. Keep provider recommendations and clips that need them visible in the proposal, including their cost and audio plan.
+
 Present both Remotion and HyperFrames when available, following `AGENT_GUIDE.md`. Also offer FFmpeg when the deliverable is a sequence of video cuts. Explain the authoring modes and how each viable path carries dialogue.
 
 - Recommend `ffmpeg` for straight cuts that use the source audio. It keeps the corresponding audio segment with each picture cut. A separately approved mix must carry the dialogue.
@@ -14,4 +16,4 @@ Present both Remotion and HyperFrames when available, following `AGENT_GUIDE.md`
 
 Lock `production_plan.render_runtime`, `renderer_family` (use `cinematic-trailer` for the existing cinematic cut grammar), and `composition_mode`. Resolve music, ambience and captions. Record the shortlist and choice in `render_runtime_selection` and record the authoring mode and generation provider in the standard decision log.
 
-Set `proposal_packet.production_plan.pipeline` to `romance-drama`. Record the agreed model/endpoint and constraints, directing intent, dialogue bands and sample scope in `proposal_packet.metadata.romance_drama`. Save the canonical proposal and decision log. Use the standard `awaiting_human` checkpoint until the treatment and runtime are approved.
+Set `proposal_packet.production_plan.pipeline` to `romance-drama`. Record the approved routes in `proposal_packet.metadata.romance_drama.video_routes`, keyed by stable IDs. For each route record `tool_name`, `model`, `operation`, endpoint constraints and how inputs are staged. Set `default_video_route_id` to one of those IDs. Keep the directing intent, dialogue bands and sample scope in the same proposal metadata. Save the canonical proposal and decision log. Use the standard `awaiting_human` checkpoint until the treatment and runtime are approved.

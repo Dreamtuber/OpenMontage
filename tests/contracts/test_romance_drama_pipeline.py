@@ -16,7 +16,11 @@ from lib.checkpoint import (
     write_checkpoint,
 )
 from lib.delivery_promise import PromiseType, classify_from_brief
-from lib.pipeline_loader import get_stage_human_approval_default, load_pipeline
+from lib.pipeline_loader import (
+    get_stage_human_approval_default,
+    get_stage_tools,
+    load_pipeline,
+)
 from schemas.artifacts import validate_artifact
 from tests.contracts.test_phase0_contracts import sample_artifact
 from tools.video.video_compose import VideoCompose
@@ -40,6 +44,10 @@ def test_romance_drama_is_discoverable_and_motion_led():
         "general": [36, 40],
         "confrontation": [43, 50],
     }
+    assert {
+        "minimax_video", "wan_fal_video", "wan_atlas_video", "wan_cinai_video",
+        "wan_replicate_video",
+    } <= get_stage_tools(manifest, "assets")
     promise = classify_from_brief(PIPELINE, {})
     assert promise.promise_type == PromiseType.MOTION_LED
     assert promise.motion_required
@@ -85,6 +93,15 @@ def test_long_clip_can_plan_multiple_shots_against_one_location():
         }},
     }
     validate_artifact("scene_plan", plan)
+    clip = plan["metadata"]["romance_drama"]["clips"][0]
+    clip.update(video_route_id="wan-long", duration_seconds=24)
+    shots[1]["end_seconds"] = 24
+    plan["scenes"][1]["end_seconds"] = 24
+    validate_artifact("scene_plan", plan)
+    clip["video_route_id"] = ""
+    with pytest.raises(ValidationError):
+        validate_artifact("scene_plan", plan)
+    clip["video_route_id"] = "wan-long"
     del shots[1]["camera_view_id"]
     with pytest.raises(ValidationError, match="camera_view_id"):
         validate_artifact("scene_plan", plan)

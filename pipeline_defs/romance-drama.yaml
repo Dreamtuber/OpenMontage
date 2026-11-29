@@ -88,13 +88,28 @@ stages:
     required_artifacts_in: [proposal_packet, script, scene_plan]
     produces: [asset_manifest]
     required_tools: [video_selector]
-    optional_tools: [image_selector, minimax_video, minimax_fal_video, h3_max_video, blender_world, frame_sampler, transcriber]
+    optional_tools:
+      - image_selector
+      - minimax_video
+      - minimax_fal_video
+      - h3_max_video
+      - wan_fal_video
+      - wan_atlas_video
+      - wan_cinai_video
+      - wan_replicate_video
+      - blender_world
+      - frame_sampler
+      - transcriber
     tools_available:
       - image_selector
       - video_selector
       - minimax_video
       - minimax_fal_video
       - h3_max_video
+      - wan_fal_video
+      - wan_atlas_video
+      - wan_cinai_video
+      - wan_replicate_video
       - blender_world
       - frame_sampler
       - transcriber

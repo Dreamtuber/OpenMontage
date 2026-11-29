@@ -191,6 +191,10 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "block_id": { "$ref": "#/$defs/id" },
+        "video_route_id": {
+          "$ref": "#/$defs/id",
+          "description": "Per-clip override for a video route approved in the project proposal."
+        },
         "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
         "shots": {
           "type": "array",
