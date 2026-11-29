@@ -67,8 +67,8 @@ arrays and nullable duration. CinAI uses the `wan-3-0` model slug and accepts
 2–30 seconds at 480p, 720p, or 1080p. For multi-reference, supply up to 10
 provider-accessible image URLs and up to 5 audio URLs through
 `reference_image_urls` and `reference_audio_urls`. For first/last-frame
-conditioning, use `first_last_frame_to_video` with `image_url` and
-`end_image_url`. Read the [CinAI catalog entry](https://cinai.app/api/v1/models/wan-3-0)
+conditioning, call `wan_cinai_video` directly with `first_last_frame_to_video`,
+`reference_image_url` and `last_image_url`. Read the [CinAI catalog entry](https://cinai.app/api/v1/models/wan-3-0)
 for the model's current status, settings and pricing. Confirm the gateway's
 contract before submitting.
 Pass route-specific controls in `provider_params`; checked-in schemas under

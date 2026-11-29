@@ -10,6 +10,7 @@ from jsonschema import ValidationError, validate
 
 from tools.base_tool import (
     BaseTool,
+    Determinism,
     ResourceProfile,
     ResumeSupport,
     ToolResult,
@@ -42,6 +43,7 @@ class WanCinaiVideo(BaseTool):
     name = "wan_cinai_video"
     version = "0.1.0"
     tier = ToolTier.GENERATE
+    determinism = Determinism.STOCHASTIC
     capability = "video_generation"
     provider = "cinai"
     runtime = ToolRuntime.API
@@ -66,8 +68,8 @@ class WanCinaiVideo(BaseTool):
             "duration": {"type": "integer", "minimum": 2, "maximum": 30},
             "resolution": {"enum": list(CREDITS_PER_SECOND)},
             "aspect_ratio": {"enum": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9", "adaptive"]},
-            "image_url": {"type": "string", "minLength": 1},
-            "end_image_url": {"type": "string", "minLength": 1},
+            "reference_image_url": {"type": "string", "minLength": 1},
+            "last_image_url": {"type": "string", "minLength": 1},
             "reference_image_urls": {
                 "type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 10
             },
@@ -82,8 +84,8 @@ class WanCinaiVideo(BaseTool):
         },
     }
     idempotency_key_fields = [
-        "model", "operation", "prompt", "duration", "resolution", "aspect_ratio", "image_url",
-        "end_image_url", "reference_image_urls", "reference_audio_urls",
+        "model", "operation", "prompt", "duration", "resolution", "aspect_ratio",
+        "reference_image_url", "last_image_url", "reference_image_urls", "reference_audio_urls",
     ]
 
     def get_status(self):
@@ -96,10 +98,14 @@ class WanCinaiVideo(BaseTool):
         return info
 
     def estimate_cost(self, inputs):
-        credits = CREDITS_PER_SECOND[inputs.get("resolution", "720p")] * inputs.get("duration", 5)
+        credits = CREDITS_PER_SECOND[inputs.get("resolution", "720p")] * int(inputs.get("duration", 5))
         return credits * USD_PER_CREDIT
 
     def build_request(self, inputs):
+        duration = inputs.get("duration", 5)
+        if isinstance(duration, str) and duration.isdecimal():
+            duration = int(duration)
+        inputs = {**inputs, "duration": duration}
         try:
             validate(inputs, self.input_schema)
         except ValidationError as exc:
@@ -107,10 +113,23 @@ class WanCinaiVideo(BaseTool):
             raise ValueError(f"Invalid CinAI Wan {field}") from None
         if not inputs.get("prompt"):
             raise ValueError("CinAI Wan requires a prompt")
-        if inputs.get("reference_video_urls") or inputs.get("reference_video_url"):
+        if any(inputs.get(field) for field in (
+            "reference_video_url", "reference_video_urls", "reference_video_path",
+            "reference_video_paths", "video_url", "video_path", "video_clips",
+        )):
             raise ValueError("CinAI Wan has image and audio references. A reference video requires another route.")
+        for field in (
+            "reference_image_path", "reference_image_paths", "last_image_path",
+            "reference_audio_paths", "image_path", "image_paths",
+        ):
+            if inputs.get(field):
+                raise ValueError(f"Stage {field} as CinAI-accessible URLs before submitting")
+        if inputs.get("refers") or inputs.get("provider_params"):
+            raise ValueError("Use the declared CinAI Wan inputs for reference media and settings")
 
-        first, last = inputs.get("image_url"), inputs.get("end_image_url")
+        first, last = inputs.get("reference_image_url"), inputs.get("last_image_url")
+        if inputs.get("image_url") or inputs.get("end_image_url"):
+            raise ValueError("Use reference_image_url and last_image_url for CinAI frame inputs")
         images = inputs.get("reference_image_urls") or []
         audio = inputs.get("reference_audio_urls") or []
         mode = MODES[inputs.get("operation", "text_to_video")]
@@ -186,7 +205,7 @@ class WanCinaiVideo(BaseTool):
             if not asset_url:
                 raise ValueError("CinAI returned an empty video URL")
             path = download(urljoin(f"{API}/", asset_url), Path(inputs.get("output_path") or "wan_cinai.mp4"))
-            credits = result.get("price_credits")
+            credits = result.get("credits_charged")
             return ToolResult(
                 success=True,
                 data={

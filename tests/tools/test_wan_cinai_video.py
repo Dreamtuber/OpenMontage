@@ -3,12 +3,16 @@
 import json
 
 import pytest
+from jsonschema import Draft202012Validator
 
+from tools.base_tool import Determinism
 from tools.video import wan_cinai_video
 
 
 def test_cinai_wan_maps_a_long_reference_clip():
     tool = wan_cinai_video.WanCinaiVideo()
+    assert tool.determinism == Determinism.STOCHASTIC
+    Draft202012Validator.check_schema(tool.input_schema)
     inputs = {
         "model": "wan-3-0", "operation": "reference_to_video",
         "prompt": "Image 1 is the lead. Image 2 anchors the room.",
@@ -58,8 +62,8 @@ def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, 
     def get_completed(method, url, **kwargs):
         requests.append((method, url))
         return {"data": {"call": {
-            "id": "shot42", "status": "succeeded", "price_credits": 192,
-            "result_urls": [{"url": "data:video/mp4;base64,dm9pY2U="}],
+            "id": "shot42", "status": "succeeded", "price_credits": 192, "credits_charged": 160,
+            "output": {"resultUrls": ["data:video/mp4;base64,dm9pY2U="]},
         }}}
 
     monkeypatch.setattr(wan_cinai_video, "request_json", get_completed)
@@ -67,5 +71,26 @@ def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, 
     resumed = tool.execute({"resume_job": job, "output_path": str(output)})
     assert resumed.success, resumed.error
     assert output.read_bytes() == b"voice"
-    assert resumed.cost_usd == pytest.approx(0.96)
+    assert resumed.cost_usd == pytest.approx(0.80)
     assert [method for method, _ in requests] == ["POST", "GET"]
+
+
+def test_cinai_preserves_selector_inputs_and_rejects_unstaged_media():
+    tool = wan_cinai_video.WanCinaiVideo()
+    start = "https://media.example/start.png"
+    end = "https://media.example/end.png"
+    request = tool.build_request({
+        "operation": "first_last_frame_to_video", "prompt": "Match both frames",
+        "reference_image_url": start, "last_image_url": end, "duration": "24",
+    })
+    assert request["input"]["image_urls"] == [start, end]
+    assert request["input"]["duration"] == 24
+
+    base = {"operation": "reference_to_video", "prompt": "Keep the voice",
+            "reference_image_urls": [start]}
+    for field in ("reference_image_paths", "reference_audio_paths"):
+        with pytest.raises(ValueError, match=field):
+            tool.build_request({**base, field: ["assets/ref.dat"]})
+    for field in ("reference_video_path", "reference_video_paths"):
+        with pytest.raises(ValueError, match="reference video"):
+            tool.build_request({**base, field: "assets/ref.mp4"})
