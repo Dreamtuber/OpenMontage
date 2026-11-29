@@ -9,8 +9,8 @@ default_checkpoint_policy: guided
 
 metadata:
   dialogue_seconds_per_minute:
-    general: [30, 36]
-    confrontation: [36, 42]
+    general: [36, 40]
+    confrontation: [43, 50]
 
 extensions:
   custom_scripts: true

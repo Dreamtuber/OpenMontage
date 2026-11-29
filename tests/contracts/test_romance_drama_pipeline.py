@@ -37,8 +37,8 @@ def test_romance_drama_is_discoverable_and_motion_led():
     for stage in ("proposal", "script", "scene_plan", "assets", "publish"):
         assert get_stage_human_approval_default(manifest, stage) is True
     assert manifest["metadata"]["dialogue_seconds_per_minute"] == {
-        "general": [30, 36],
-        "confrontation": [36, 42],
+        "general": [36, 40],
+        "confrontation": [43, 50],
     }
     promise = classify_from_brief(PIPELINE, {})
     assert promise.promise_type == PromiseType.MOTION_LED
