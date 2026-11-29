@@ -102,15 +102,15 @@ class WanCinaiVideo(BaseTool):
         credits = CREDITS_PER_SECOND[inputs.get("resolution", "720p")] * int(inputs.get("duration", 5))
         return credits * USD_PER_CREDIT
 
-    def accepts_video_request(self, inputs):
+    def accepts_video_request(self, inputs, *, preview=False):
         """Check selector compatibility without submitting or staging a job."""
         try:
-            self.build_request({**inputs, "prompt": inputs.get("prompt") or "Preview"})
+            self.build_request(inputs, preview=preview)
         except ValueError:
             return False
         return True
 
-    def build_request(self, inputs):
+    def build_request(self, inputs, *, preview=False):
         duration = inputs.get("duration", 5)
         if isinstance(duration, str) and duration.isdecimal():
             duration = int(duration)
@@ -120,7 +120,7 @@ class WanCinaiVideo(BaseTool):
         except ValidationError as exc:
             field = ".".join(map(str, exc.absolute_path)) or "input"
             raise ValueError(f"Invalid CinAI Wan {field}") from None
-        if not inputs.get("prompt"):
+        if not preview and not inputs.get("prompt"):
             raise ValueError("CinAI Wan requires a prompt")
         if any(inputs.get(field) for field in (
             "reference_video_url", "reference_video_urls", "reference_video_path",
@@ -146,18 +146,19 @@ class WanCinaiVideo(BaseTool):
         images = inputs.get("reference_image_urls") or []
         audio = inputs.get("reference_audio_urls") or []
         mode = MODES[inputs.get("operation", "text_to_video")]
+        missing_media_ok = preview and not (first or last or images or audio)
         if mode == "reference":
-            if first or last or not (images or audio):
+            if first or last or (not missing_media_ok and not (images or audio)):
                 raise ValueError("CinAI multi-reference mode needs reference image or audio URLs")
         else:
             frames = [url for url in (first, last) if url]
             frame_count = {"text": 0, "image": 1, "frames": 2}[mode]
-            if images or audio or len(frames) != frame_count or (last and not first):
+            if images or audio or (not missing_media_ok and len(frames) != frame_count) or (last and not first):
                 raise ValueError(f"Invalid input media for CinAI {mode} mode")
             images = frames
 
         payload = {
-            "prompt": inputs["prompt"], "mode": mode, "n": "1",
+            "prompt": inputs.get("prompt", ""), "mode": mode, "n": "1",
             "resolution": inputs.get("resolution", "720p"),
             "aspect_ratio": inputs.get("aspect_ratio", "16:9"),
             "duration": inputs.get("duration", 5),

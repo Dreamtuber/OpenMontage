@@ -44,6 +44,7 @@ def test_selector_skips_cinai_for_video_references():
         "reference_video_urls": ["https://media.example/camera.mp4"],
     }
     assert selector._filter_candidates(inputs, [tool]) == []
+    assert selector._filter_candidates(inputs, [tool], preview=True) == []
 
 
 def test_selector_can_use_cinai_with_its_image_url_alias():
@@ -54,6 +55,20 @@ def test_selector_can_use_cinai_with_its_image_url_alias():
 
     assert selector._filter_candidates(inputs, [tool]) == [tool]
     assert tool.build_request(inputs)["input"]["image_urls"] == [first_frame]
+
+
+@pytest.mark.parametrize("operation", ["image_to_video", "reference_to_video"])
+def test_selector_can_rank_cinai_before_its_references_are_staged(monkeypatch, operation):
+    monkeypatch.setenv("CINAI_API_KEY", "test")
+    selector = VideoSelector()
+    tool = wan_cinai_video.WanCinaiVideo()
+    monkeypatch.setattr(selector, "_providers", lambda: [tool])
+
+    result = selector.execute({"operation": "rank", "target_operation": operation})
+
+    assert result.success
+    assert [route["tool_name"] for route in result.data["rankings"]] == [tool.name]
+    assert selector._filter_candidates({"operation": operation, "prompt": "Animate"}, [tool]) == []
 
 
 def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, tmp_path):
