@@ -119,6 +119,8 @@ The paper shows current models confuse translation, rotation, and lens-only chan
 
 ## Camera Angle (relative to subject)
 
+See [Camera angles](directing/camera-angles.md) for how to choose an angle for the scene and specify it in the shot plan.
+
 | Primitive | Definition |
 |---|---|
 | **Bird's-eye** | strict top-down. Not the same as aerial. |

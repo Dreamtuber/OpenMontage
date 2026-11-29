@@ -1,6 +1,6 @@
 # Romance drama coverage and prompts
 
-Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See the [OpenMontage video prompting guide](../../creative/video-gen-prompting.md) for camera vocabulary.
+Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See the [OpenMontage video prompting guide](../../creative/video-gen-prompting.md) for camera vocabulary and the [camera angles handbook](../../creative/directing/camera-angles.md) for story intent and reproducible setups.
 
 ## Direct the scene
 
@@ -57,7 +57,7 @@ window behind her in the same framing.
 
 Choose the cut based on what the audience needs at the boundary. An **establishing shot** introduces the new place, time or relevant geography. Use a short wide when those facts need a moment to register. A motivated pan can reveal the path or destination. Enter on the character or action when the new context is already legible. Use a re-establishing wide when returning to a location whose space or occupancy has changed. [Adobe on establishing shots](https://www.adobe.com/creativecloud/video/production/cinematography/camera-shots-and-angles/establishing-shot.html)
 
-A **sound bridge** connects adjacent pictures with overlapping or continuous sound. A **J-cut** brings in the next shot's audio early. An **L-cut** carries the outgoing shot's audio over the new picture. A **match cut** connects related motion or composition when the connection serves the story. A direct cut can make a deliberate contrast or land a decisive reaction. Use the picture and sound choices that support the same beat. [Adobe on J-cuts and L-cuts](https://helpx.adobe.com/ca/premiere/desktop/edit-projects/trim-clips/perform-j-cuts-and-l-cuts.html) · [Adobe on cuts in film](https://www.adobe.com/creativecloud/video/post-production/cuts-in-film.html)
+Use the [scene transitions handbook](../../creative/directing/transitions.md) to choose the picture transition and any J-cut or L-cut that serves the same beat. For a transformation revealed through a wipe or hidden cut at a location or time boundary, prepare the two story states and the join frames as separate coverage.
 
 **Office to lakeside, later that afternoon.** End the office on the last meaningful action. Cut to a landscape wide for about two to four seconds. Let the afternoon light and a gentle pan along the shore reveal the walking path. Start the walkers' footsteps or the first words of their conversation under the last part of that wide, then cut to a medium two-shot of them walking and continue the same sound. The wide establishes the lake. The early sound under the wide is a J-cut into the two-shot. If lake ambience enters while the office is still visible, that is a separate audio lead into the lakeside scene. Time the lead so the dialogue is easy to follow and lands in sync when the speaker comes into view.
 

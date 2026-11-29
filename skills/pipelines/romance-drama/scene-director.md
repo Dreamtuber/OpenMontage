@@ -20,7 +20,7 @@ Use the [coverage guide](coverage-and-prompts.md) to plan which framing reveals 
 
 ## Scene transitions
 
-Review each change of location or story time. Plan what makes the new context legible, such as a motivated establishing wide, a readable action or a place-specific sound. In `scene_plan.metadata.scene_transitions`, record the outgoing and incoming block or shot, the picture cut, and any sound lead or tail with its source and approximate timing. Keep a wide and the following performance within the same new location block when practical. For sound that bridges two generation clips, request usable heads or tails and plan the overlap in edit. See [Entering a new scene](coverage-and-prompts.md#entering-a-new-scene).
+Review each change of location or story time. Plan what makes the new context legible, such as a motivated establishing wide, a readable action or a place-specific sound. In `scene_plan.metadata.scene_transitions`, record the outgoing and incoming block or shot, the picture transition and its story purpose, and any sound lead or tail with its source and approximate timing. For a planned wipe, hidden cut or blend, identify what must match at the join and the references and extra footage needed on each side. Keep a wide and the following performance within the same new location block when practical. For sound that bridges two generation clips, request usable heads or tails and plan the overlap in edit. See the [shared transitions handbook](../../creative/directing/transitions.md) and [Entering a new scene](coverage-and-prompts.md#entering-a-new-scene).
 
 ## Camera plan for each shot
 

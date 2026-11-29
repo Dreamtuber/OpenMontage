@@ -31,6 +31,8 @@ required_skills:
   - pipelines/romance-drama/edit-director
   - pipelines/romance-drama/compose-director
   - pipelines/cinematic/publish-director
+  - creative/directing/camera-angles
+  - creative/directing/transitions
   - meta/reviewer
   - meta/checkpoint-protocol
   - meta/animation-runtime-selector
