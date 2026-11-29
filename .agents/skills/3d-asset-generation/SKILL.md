@@ -23,6 +23,12 @@ Never ask a text-to-3D model to generate a whole cinematic world in one mesh.
 Generate hero objects, use licensed catalogs for high-volume scatter, and assemble
 everything in Blender from a semantic specification.
 
+For an approved set already stored in a `.blend`, use `blender_world` with
+`operation: render_camera_view`, `blend_path`, a named camera in the active
+scene, and a PNG `output_path` under the project. The image inherits the scene
+settings by default. Pass `frame` to sample an animated scene at a chosen
+frame. The operation leaves the source file untouched.
+
 ## Paid-call discipline
 
 Before every first provider call, state the exact provider, model, operation,

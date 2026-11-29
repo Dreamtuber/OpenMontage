@@ -1,0 +1,153 @@
+"""Contract coverage for the screenplay-driven romance drama workflow."""
+
+from pathlib import Path
+
+import pytest
+from jsonschema import ValidationError
+
+from lib.checkpoint import (
+    CheckpointValidationError,
+    get_next_stage,
+    get_pipeline_stages,
+    init_project,
+    write_checkpoint,
+)
+from lib.delivery_promise import PromiseType, classify_from_brief
+from lib.pipeline_loader import get_stage_human_approval_default, load_pipeline
+from schemas.artifacts import validate_artifact
+from tests.contracts.test_phase0_contracts import sample_artifact
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PIPELINE = "romance-drama"
+
+
+def test_romance_drama_is_discoverable_and_motion_led():
+    manifest = load_pipeline(PIPELINE)
+    assert get_pipeline_stages(PIPELINE) == [
+        "research", "proposal", "script", "scene_plan", "assets", "edit", "compose", "publish"
+    ]
+    for skill in manifest["required_skills"]:
+        assert (ROOT / "skills" / (skill + ".md")).is_file()
+    assert {stage["skill"] for stage in manifest["stages"]} <= set(manifest["required_skills"])
+    for stage in ("proposal", "script", "scene_plan", "assets", "publish"):
+        assert get_stage_human_approval_default(manifest, stage) is True
+    assert manifest["metadata"]["dialogue_seconds_per_minute"] == {
+        "general": [30, 36],
+        "confrontation": [36, 42],
+    }
+    promise = classify_from_brief(PIPELINE, {})
+    assert promise.promise_type == PromiseType.MOTION_LED
+    assert promise.motion_required
+
+
+def test_long_clip_can_plan_multiple_shots_against_one_location():
+    shots = [
+        {
+            "scene_id": "SC01", "type": "dialogue", "start_seconds": 0, "end_seconds": 9,
+            "camera_view_id": "wide",
+            "references": [{"asset_id": "phone-intact-v1", "role": "prop_state"}],
+        },
+        {
+            "scene_id": "SC02", "type": "broll", "start_seconds": 9, "end_seconds": 15,
+            "camera_view_id": "reverse",
+            "references": [{"asset_id": "phone-cracked-v1", "role": "prop_state"}],
+        },
+    ]
+    plan = {
+        "version": "1.0",
+        "scenes": [
+            {"id": "SC01", "type": "generated", "start_seconds": 0, "end_seconds": 9,
+             "description": "The argument ends with the phone dropping from the island."},
+            {"id": "SC02", "type": "broll", "start_seconds": 9, "end_seconds": 15,
+             "description": "Reverse onto the screen after the phone drops."},
+        ],
+        "metadata": {"romance_drama": {
+            "location_states": {
+                "kitchen-night": {
+                    "location_id": "kitchen",
+                    "anchors": "Island near east door, warm practical over the counter.",
+                    "blender_asset_id": "kitchen-blend-v1",
+                    "camera_views": {
+                        "wide": {"reference_asset_id": "kitchen-wide-v1"},
+                        "reverse": {"reference_asset_id": "kitchen-reverse-v1"},
+                    },
+                },
+            },
+            "blocks": [{"id": "kitchen-run", "location_state_id": "kitchen-night",
+                        "scene_ids": ["SC01", "SC02"]}],
+            "clips": [{"id": "clip-01", "block_id": "kitchen-run", "duration_seconds": 15,
+                       "shots": shots}],
+        }},
+    }
+    validate_artifact("scene_plan", plan)
+    del shots[1]["camera_view_id"]
+    with pytest.raises(ValidationError, match="camera_view_id"):
+        validate_artifact("scene_plan", plan)
+
+
+def test_asset_manifest_preserves_original_and_derived_states():
+    def asset(asset_id, subtype, state, **details):
+        return {
+            "id": asset_id, "type": "image", "path": f"assets/images/{asset_id}.png",
+            "source_tool": "provided", "scene_id": "SC01",
+            "continuity": {
+                "entity_id": asset_id.split("-")[0], "entity_type": subtype,
+                "state": state, "revision": 1, **details,
+            },
+        }
+
+    manifest = {"version": "1.0", "assets": [
+        asset("lead-clean-v1", "character", "clean"),
+        asset("lead-torn-v1", "character", "torn", parent_asset_id="lead-clean-v1",
+              change="Torn cuff", preserve="Same face and shirt"),
+        asset("phone-intact-v1", "prop", "intact"),
+        asset("phone-cracked-v1", "prop", "cracked", parent_asset_id="phone-intact-v1",
+              change="Cracked glass", preserve="Same case"),
+    ]}
+    manifest["assets"].append({
+        "id": "clip-01-take-02", "type": "video", "path": "assets/video/clip-01-take-02.mp4",
+        "source_tool": "minimax_video", "scene_id": "SC01",
+    })
+    manifest["metadata"] = {"romance_drama": {"selected_takes": {"clip-01": {
+        "asset_id": "clip-01-take-02",
+        "reference_asset_ids": ["lead-clean-v1", "phone-intact-v1", "phone-cracked-v1"],
+    }}}}
+    validate_artifact("asset_manifest", manifest)
+    del manifest["assets"][3]["continuity"]["preserve"]
+    with pytest.raises(ValidationError, match="preserve"):
+        validate_artifact("asset_manifest", manifest)
+
+
+def test_legacy_artifacts_still_validate():
+    validate_artifact("asset_manifest", {"version": "1.0", "assets": []})
+    validate_artifact("scene_plan", {
+        "version": "1.0",
+        "scenes": [{"id": "S1", "type": "generated", "description": "A cinematic beat.",
+                    "start_seconds": 0, "end_seconds": 3}],
+        "metadata": {"legacy_setting": True},
+    })
+
+
+def test_script_approval_unlocks_scene_planning(tmp_path):
+    project_id = "kitchen-drama"
+    init_project(project_id, title="Kitchen Drama", pipeline_type=PIPELINE, pipeline_dir=tmp_path)
+    write_checkpoint(
+        tmp_path, project_id, "research", "completed",
+        {"research_brief": sample_artifact("research_brief")},
+    )
+    proposal = sample_artifact("proposal_packet")
+    proposal["production_plan"]["pipeline"] = PIPELINE
+    write_checkpoint(
+        tmp_path, project_id, "proposal", "completed",
+        {"proposal_packet": proposal}, human_approved=True,
+    )
+    script = {"script": sample_artifact("script")}
+    write_checkpoint(tmp_path, project_id, "script", "awaiting_human", script)
+    assert get_next_stage(tmp_path, project_id, PIPELINE) == "script"
+
+    with pytest.raises(CheckpointValidationError, match="GATE VIOLATION"):
+        write_checkpoint(tmp_path, project_id, "script", "completed", script)
+
+    write_checkpoint(tmp_path, project_id, "script", "completed", script, human_approved=True)
+    assert get_next_stage(tmp_path, project_id, PIPELINE) == "scene_plan"

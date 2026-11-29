@@ -21,11 +21,12 @@ from mathutils.noise import fractal, hetero_terrain, noise_vector, seed_set
 def args_after_separator() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--operation", required=True)
-    parser.add_argument("--spec", required=True)
-    parser.add_argument("--blend", required=True)
+    parser.add_argument("--spec")
+    parser.add_argument("--blend")
+    parser.add_argument("--camera")
     parser.add_argument("--output", default="")
-    parser.add_argument("--width", type=int, default=1920)
-    parser.add_argument("--height", type=int, default=1080)
+    parser.add_argument("--width", type=int)
+    parser.add_argument("--height", type=int)
     parser.add_argument("--samples", type=int, default=32)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--duration", type=float, default=60.0)
@@ -378,8 +379,8 @@ def setup_render(args: argparse.Namespace):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT"
     scene.eevee.taa_render_samples = args.samples
-    scene.render.resolution_x = args.width
-    scene.render.resolution_y = args.height
+    scene.render.resolution_x = args.width or 1920
+    scene.render.resolution_y = args.height or 1080
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
@@ -416,8 +417,30 @@ def build(spec: dict, args: argparse.Namespace):
     return report
 
 
+def render_camera_view(args: argparse.Namespace):
+    scene = bpy.context.scene
+    camera = scene.objects.get(args.camera)
+    if camera is None or camera.type != "CAMERA":
+        raise ValueError(f"Camera {args.camera!r} not found in scene {scene.name!r}")
+    if args.frame is not None:
+        scene.frame_set(args.frame)
+    scene.camera = camera
+    if args.width is not None:
+        scene.render.resolution_x = args.width
+    if args.height is not None:
+        scene.render.resolution_y = args.height
+    if args.width is not None or args.height is not None:
+        scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.filepath = args.output
+    bpy.ops.render.render(write_still=True)
+
+
 def main():
     args = args_after_separator()
+    if args.operation == "render_camera_view":
+        render_camera_view(args)
+        return
     spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
     report = build(spec, args)
     if args.operation == "render_still":

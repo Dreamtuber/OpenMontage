@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
@@ -52,7 +53,7 @@ def first_missing_frame(output_prefix: str | Path, start_frame: int, end_frame: 
 
 class BlenderWorld(BaseTool):
     name = "blender_world"
-    version = "0.3.0"
+    version = "0.4.0"
     tier = ToolTier.GENERATE
     capability = "3d_world_rendering"
     provider = "blender"
@@ -74,6 +75,7 @@ class BlenderWorld(BaseTool):
         "pbr_materials", "eevee_next_render", "camera_flythrough", "blend_project_export",
         "asset_unit_normalization", "bounding_box_ground_contact", "semantic_scatter_exclusions",
         "terrain_following_ribbons", "visibility_windows", "title_safe_final_hold",
+        "saved_camera_view_rendering",
     ]
     supports = {
         "glb": True,
@@ -94,10 +96,13 @@ class BlenderWorld(BaseTool):
         "type": "object",
         "required": ["operation"],
         "properties": {
-            "operation": {"type": "string", "enum": ["doctor", "build", "render_still", "render_animation"]},
+            "operation": {"type": "string", "enum": [
+                "doctor", "build", "render_still", "render_animation", "render_camera_view",
+            ]},
             "world_spec": {"type": "object"},
             "output_path": {"type": "string"},
             "blend_path": {"type": "string"},
+            "camera_name": {"type": "string", "minLength": 1},
             "width": {"type": "integer", "minimum": 320, "maximum": 7680, "default": 1920},
             "height": {"type": "integer", "minimum": 240, "maximum": 4320, "default": 1080},
             "samples": {"type": "integer", "minimum": 1, "maximum": 256, "default": 32},
@@ -108,11 +113,16 @@ class BlenderWorld(BaseTool):
             "frame": {"type": "integer", "minimum": 1},
             "resume": {"type": "boolean", "default": False},
         },
+        "if": {"properties": {"operation": {"const": "render_camera_view"}}},
+        "then": {"required": ["blend_path", "camera_name", "output_path"]},
     }
     output_schema = {"type": "object"}
     artifact_schema = {"artifact": "3d_world"}
     resource_profile = ResourceProfile(cpu_cores=8, ram_mb=8192, vram_mb=6000, disk_mb=20000)
-    idempotency_key_fields = ["operation", "world_spec", "width", "height", "samples", "fps", "duration_seconds"]
+    idempotency_key_fields = [
+        "operation", "world_spec", "width", "height", "samples", "fps",
+        "duration_seconds", "blend_path", "camera_name", "frame", "output_path",
+    ]
     side_effects = ["writes a .blend project", "may render an image or PNG sequence"]
     user_visible_verification = [
         "Review global, regional, and walk-height stills before an animation render",
@@ -145,6 +155,9 @@ class BlenderWorld(BaseTool):
                 error=None if ok else (process.stderr or process.stdout)[-1000:],
                 model="blender-4.5-lts",
             )
+
+        if operation == "render_camera_view":
+            return self._render_camera_view(blender, inputs)
 
         if operation not in {"build", "render_still", "render_animation"}:
             return ToolResult(success=False, error=f"Unknown operation: {operation}")
@@ -238,4 +251,51 @@ class BlenderWorld(BaseTool):
             duration_seconds=round(time.time() - started, 2),
             seed=inputs["world_spec"].get("seed"),
             model="blender-4.5-lts-eevee-next",
+        )
+
+    def _render_camera_view(self, blender: Path, inputs: dict[str, Any]) -> ToolResult:
+        """Render a named camera from a saved scene, preserving the source file."""
+        blend_path = Path(inputs.get("blend_path") or "").expanduser().resolve()
+        if blend_path.suffix.lower() != ".blend" or not blend_path.is_file():
+            return ToolResult(success=False, error="blend_path must point to an existing .blend file")
+        output_path = Path(inputs.get("output_path") or "").expanduser().resolve()
+        if output_path.suffix.lower() != ".png":
+            return ToolResult(success=False, error="output_path must point to a .png file")
+        camera_name = inputs.get("camera_name")
+        if not camera_name:
+            return ToolResult(success=False, error="camera_name is required for render_camera_view")
+
+        started = time.monotonic()
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=output_path.parent) as temp_dir:
+                temp_output = Path(temp_dir) / "view.png"
+                command = [
+                    str(blender), "--background", "--disable-autoexec", str(blend_path),
+                    "--python-exit-code", "1", "--python", str(_RUNTIME_SCRIPT), "--",
+                    "--operation", "render_camera_view", f"--camera={camera_name}",
+                    "--output", str(temp_output),
+                ]
+                for setting in ("frame", "width", "height"):
+                    if inputs.get(setting) is not None:
+                        command.extend([f"--{setting}", str(inputs[setting])])
+
+                process = subprocess.run(
+                    command, capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=120,
+                )
+                if process.returncode != 0:
+                    error = process.stderr or process.stdout
+                    return ToolResult(success=False, error=f"Blender camera view failed: {error[-2000:]}")
+                if not temp_output.is_file():
+                    return ToolResult(success=False, error="Blender did not produce the camera PNG")
+                temp_output.replace(output_path)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return ToolResult(success=False, error=f"Blender camera view failed: {exc}")
+
+        return ToolResult(
+            success=True,
+            data={"output": str(output_path), "blend_path": str(blend_path), "camera_name": camera_name},
+            artifacts=[str(output_path)],
+            duration_seconds=round(time.monotonic() - started, 2),
         )

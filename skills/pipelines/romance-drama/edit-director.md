@@ -1,0 +1,5 @@
+# Edit Director — Romance Drama
+
+Start from the approved `asset_manifest.metadata.romance_drama.selected_takes`. Look up each planned clip, inspect its actual cut points and line timing, and create timeline cuts with the canonical video asset ID and real in/out points. Several shot ranges may point to one asset. Keep a long clip contiguous where its internal cuts and speech work. Use an insert or listener reaction when it shows something the audience needs and check that speech remains continuous underneath.
+
+Compare each join against the corresponding location state, character blocking, wardrobe and prop condition. Preserve the visual trigger of an irreversible state change. Listen for duplicated syllables, missing replies, bad room-tone seams and abrupt changes in voice. Measure the final-cut dialogue windows from the retained speech intervals after trims, count overlaps once and compare them with the approved bands. Record actual timings, any differences and the editorial reason in `edit_decisions.metadata.romance_drama`. Keep the approved composition runtime and path. Use the selected takes' native dialogue unless another dialogue plan was approved.

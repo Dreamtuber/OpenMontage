@@ -1,0 +1,145 @@
+name: romance-drama
+version: "1.0"
+description: >
+  Screenplay-led romance and family drama with directed dialogue, longer multi-shot
+  generation clips, and reusable character, prop, and location states.
+category: cinematic
+stability: beta
+default_checkpoint_policy: guided
+
+metadata:
+  dialogue_seconds_per_minute:
+    general: [30, 36]
+    confrontation: [36, 42]
+
+extensions:
+  custom_scripts: true
+  custom_playbooks: true
+  custom_skills: true
+  custom_tools: false
+
+compatible_playbooks:
+  custom_allowed: true
+
+required_skills:
+  - pipelines/romance-drama/research-director
+  - pipelines/romance-drama/proposal-director
+  - pipelines/romance-drama/script-director
+  - pipelines/romance-drama/scene-director
+  - pipelines/romance-drama/asset-director
+  - pipelines/romance-drama/edit-director
+  - pipelines/romance-drama/compose-director
+  - pipelines/cinematic/publish-director
+  - meta/reviewer
+  - meta/checkpoint-protocol
+  - meta/animation-runtime-selector
+
+stages:
+  - name: research
+    skill: pipelines/romance-drama/research-director
+    produces: [research_brief]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Source scene numbers, time jumps, and major state changes are traceable
+    success_criteria:
+      - Schema-valid research_brief with source scope and continuity risks
+
+  - name: proposal
+    skill: pipelines/romance-drama/proposal-director
+    required_artifacts_in: [research_brief]
+    produces: [proposal_packet, decision_log]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Approve delivery scope, dialogue and acting direction, provider and render runtime
+    success_criteria:
+      - Schema-valid proposal_packet with a motion-required delivery promise
+
+  - name: script
+    skill: pipelines/romance-drama/script-director
+    required_artifacts_in: [proposal_packet]
+    produces: [script]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Dialogue seconds per minute and emotional escalation are reviewed against the approved brief
+    success_criteria:
+      - Schema-valid script with exact lines, acting notes, dialogue timing, and state changes
+
+  - name: scene_plan
+    skill: pipelines/romance-drama/scene-director
+    required_artifacts_in: [proposal_packet, script]
+    produces: [scene_plan]
+    tools_available: [frame_sampler]
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Scene blocks use the correct location state and stable cast and prop references
+      - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
+    success_criteria:
+      - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
+
+  - name: assets
+    skill: pipelines/romance-drama/asset-director
+    required_artifacts_in: [proposal_packet, script, scene_plan]
+    produces: [asset_manifest]
+    required_tools: [video_selector]
+    optional_tools: [image_selector, minimax_video, minimax_fal_video, h3_max_video, blender_world, frame_sampler, transcriber]
+    tools_available:
+      - image_selector
+      - video_selector
+      - minimax_video
+      - minimax_fal_video
+      - h3_max_video
+      - blender_world
+      - frame_sampler
+      - transcriber
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Originals and variants resolve to the planned state and approved asset revision
+      - Selected takes pass shot-specific visual, dialogue, and adjacent-cut continuity review
+    success_criteria:
+      - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
+
+  - name: edit
+    skill: pipelines/romance-drama/edit-director
+    required_artifacts_in: [proposal_packet, script, scene_plan, asset_manifest]
+    produces: [edit_decisions]
+    tools_available: [transcriber, frame_sampler]
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Picture and sound cuts preserve dialogue, reactions, and story-state changes
+    success_criteria:
+      - Schema-valid edit_decisions using approved takes and retaining the locked runtime
+
+  - name: compose
+    skill: pipelines/romance-drama/compose-director
+    required_artifacts_in: [proposal_packet, edit_decisions, asset_manifest]
+    produces: [render_report, final_review]
+    required_tools: [video_compose]
+    optional_tools: [audio_mixer, frame_sampler, transcriber]
+    tools_available: [video_compose, audio_mixer, frame_sampler, transcriber]
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Final render keeps motion, intelligible dialogue, and physical continuity
+    success_criteria:
+      - Schema-valid render_report and final_review with verified video and audio streams
+
+  - name: publish
+    skill: pipelines/cinematic/publish-director
+    required_artifacts_in: [render_report, final_review]
+    produces: [publish_log]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Episode master and derivative exports are clearly labeled
+    success_criteria:
+      - Schema-valid publish_log with the approved episode export
