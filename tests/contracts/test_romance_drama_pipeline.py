@@ -163,6 +163,9 @@ def test_shot_handoff_records_observed_and_retained_ranges():
         "assets": [{
             "id": "take-v2", "type": "video", "path": "assets/video/take-v2.mp4",
             "source_tool": "wan_cinai_video", "scene_id": "SC01", "prompt": prompt,
+        }, {
+            "id": "key-v1", "type": "image", "path": "assets/images/key-v1.png",
+            "source_tool": "provided", "scene_id": "SC01",
         }],
         "metadata": {"romance_drama": {"selected_takes": {"clip-01": {
             "asset_id": "take-v2",
@@ -194,6 +197,10 @@ def test_shot_handoff_records_observed_and_retained_ranges():
 
 def test_legacy_artifacts_still_validate():
     validate_artifact("asset_manifest", {"version": "1.0", "assets": []})
+    validate_artifact("edit_decisions", {
+        "version": "1.0", "cuts": [], "render_runtime": "ffmpeg",
+        "metadata": {"romance_drama": None},
+    })
     validate_artifact("scene_plan", {
         "version": "1.0",
         "scenes": [{"id": "S1", "type": "generated", "description": "A cinematic beat.",

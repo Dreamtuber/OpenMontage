@@ -245,7 +245,6 @@
       "type": "object",
       "properties": {
         "romance_drama": {
-          "type": "object",
           "properties": {
             "shot_map": {
               "type": "object",
