@@ -80,6 +80,7 @@ stages:
     human_approval_default: true
     review_focus:
       - Scene blocks lock initial occupancy, seat or standing marks, and the paths that change them
+      - Moving actors have direction arrows and waypoints on the overhead proof with clear routes through the set
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
       - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
