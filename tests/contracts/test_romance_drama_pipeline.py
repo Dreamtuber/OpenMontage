@@ -156,6 +156,42 @@ def test_asset_manifest_records_selected_text_only_take_without_references():
     validate_artifact("asset_manifest", manifest)
 
 
+def test_shot_handoff_records_observed_and_retained_ranges():
+    prompt = "[00:05–00:08] Close-up of her hand pushing the key. Keep her voice off screen."
+    manifest = {
+        "version": "1.0",
+        "assets": [{
+            "id": "take-v2", "type": "video", "path": "assets/video/take-v2.mp4",
+            "source_tool": "wan_cinai_video", "scene_id": "SC01", "prompt": prompt,
+        }],
+        "metadata": {"romance_drama": {"selected_takes": {"clip-01": {
+            "asset_id": "take-v2",
+            "reference_asset_ids": ["key-v1"],
+            "shot_ranges": {"2": [{"in_seconds": 6, "out_seconds": 9}], "3": []},
+        }}}},
+    }
+    edit = {
+        "version": "1.0",
+        "render_runtime": "ffmpeg",
+        "cuts": [{"id": "cafe-contiguous", "source": "take-v2",
+                  "in_seconds": 6.5, "out_seconds": 14}],
+        "metadata": {"romance_drama": {"shot_map": {"clip-01": {
+            "2": {"retained_ranges": [{
+                "cut_id": "cafe-contiguous", "source_in_seconds": 6.5, "source_out_seconds": 9,
+                "timeline_in_seconds": 0, "timeline_out_seconds": 2.5,
+            }]},
+            "3": {"retained_ranges": [], "note": "The planned reverse is absent from this take."},
+        }}}},
+    }
+
+    validate_artifact("asset_manifest", manifest)
+    validate_artifact("edit_decisions", edit)
+
+    del edit["metadata"]["romance_drama"]["shot_map"]["clip-01"]["3"]["note"]
+    with pytest.raises(ValidationError, match="'note' is a required property"):
+        validate_artifact("edit_decisions", edit)
+
+
 def test_legacy_artifacts_still_validate():
     validate_artifact("asset_manifest", {"version": "1.0", "assets": []})
     validate_artifact("scene_plan", {

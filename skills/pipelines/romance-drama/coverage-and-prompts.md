@@ -1,6 +1,6 @@
 # Romance drama coverage and prompts
 
-Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See the [OpenMontage video prompting guide](../../creative/video-gen-prompting.md) for camera vocabulary and the [camera angles handbook](../../creative/directing/camera-angles.md) for story intent and reproducible setups.
+Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See [framing and coverage](../../creative/directing/framing-and-coverage.md) for size, framing and shot purpose, [camera angles](../../creative/directing/camera-angles.md) for reproducible setups, and the [video prompting guide](../../creative/video-gen-prompting.md) for vocabulary.
 
 ## Direct the scene
 
@@ -63,7 +63,7 @@ Use the [scene transitions handbook](../../creative/directing/transitions.md) to
 
 ## Wan 3.0 and MiniMax H3 examples
 
-Both templates use an original café exchange. Bind real, approved refs in the order shown. The H3 excerpt covers the first exchange in 14 seconds. The Wan example includes the following response in a 22-second clip. These are prompt-writing examples for clip-local timing, with dialogue runtime reviewed over the designated script spans.
+Both templates use an original café exchange. Bind real, approved refs in the order shown. The H3 excerpt covers the first exchange in 14 seconds. The Wan example includes the following response in a 22-second clip. These are prompt-writing examples for clip-local timing, with dialogue runtime reviewed over the designated script spans. See the [café shot handoff](cafe-shot-handoff.md) for how to record the planned insert, its actual timing and the final cut.
 
 ### Wan 3.0 multi-reference · 22 seconds
 
@@ -76,7 +76,7 @@ The door is behind Quân. Linh stays screen-left looking right; Quân looks left
 
 [00:00–00:05] Eye-level two-shot. Linh slides the brass key halfway across the
 table, keeps one finger on it and says firmly: "Em trả chìa khóa. Mình dừng ở đây đi."
-[00:05–00:08] Cut to the key from the same side of the line. Linh nudges the key to the gap in the table's edge, then lifts her finger. Café room tone.
+[00:05–00:08] Cut to a close-up of Linh's hand and the key from the same side of the line. She nudges the key to the gap in the table's edge, then lifts her finger. Café room tone.
 [00:08–00:14] Cut to a close shot of Quân. He starts to reach, stops with
 his palm open, and says quietly: "Nếu anh giữ lại, anh sẽ cứ nghĩ em còn muốn quay về."
 [00:14–00:22] Reverse to Linh from the same camera side. She holds his gaze
@@ -98,7 +98,7 @@ detailed_description:
 [Shot 1] Eye-level two-shot. Linh (<Subject 1>, S1) sits screen-left looking
 right. She pushes a brass key forward and says firmly:
 <d>[Vietnamese] Em trả chìa khóa. Mình dừng ở đây đi.</d>
-[Shot 2] At 00:05.000, cut to the brass key from the same side of the axis.
+[Shot 2] At 00:05.000, cut to a close-up of her hand and the brass key from the same side of the axis.
 Her index finger nudges the key to the gap in the table edge and lifts.
 [Shot 3] At 00:08.000, cut to Quân (<Subject 2>, S2) looking left. He starts
 to reach, stops with his palm open, then says quietly:

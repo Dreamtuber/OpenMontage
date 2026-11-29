@@ -241,7 +241,55 @@
       },
       "additionalProperties": false
     },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "romance_drama": {
+          "type": "object",
+          "properties": {
+            "shot_map": {
+              "type": "object",
+              "description": "Final picture selections keyed by planned clip ID, then by 1-based shot number in that clip.",
+              "minProperties": 1,
+              "propertyNames": { "minLength": 1 },
+              "additionalProperties": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+                "additionalProperties": { "$ref": "#/$defs/shot_selection" }
+              }
+            }
+          }
+        }
+      }
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "shot_selection": {
+      "type": "object",
+      "required": ["retained_ranges"],
+      "properties": {
+        "retained_ranges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["cut_id", "source_in_seconds", "source_out_seconds", "timeline_in_seconds", "timeline_out_seconds"],
+            "properties": {
+              "cut_id": { "type": "string", "minLength": 1 },
+              "source_in_seconds": { "type": "number", "minimum": 0 },
+              "source_out_seconds": { "type": "number", "exclusiveMinimum": 0 },
+              "timeline_in_seconds": { "type": "number", "minimum": 0 },
+              "timeline_out_seconds": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "note": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "retained_ranges": { "maxItems": 0 } } },
+      "then": { "required": ["note"] },
+      "additionalProperties": false
+    }
+  }
 }

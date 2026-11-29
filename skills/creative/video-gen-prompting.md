@@ -73,21 +73,13 @@ Empirical sweet spots from the paper's Section 6 findings — different models r
 
 ## Camera Shot Types
 
-| Shot | When to Use |
-|------|-------------|
-| **Wide / establishing shot** | Open a scene, show location context |
-| **Full / long shot** | Subject head-to-toe with environment |
-| **Medium shot** | Waist up, balances detail with context |
-| **Medium close-up** | Chest up, conversational intimacy |
-| **Close-up** | Face or key object, emphasize emotion |
-| **Extreme close-up** | Isolated detail (eye, drop, texture) |
-| **Over-the-shoulder** | Conversation framing, connection |
-| **Point-of-view (POV)** | Viewer becomes the character |
-| **Bird's-eye / top-down** | Map-like overview, omniscient feel |
-| **Worm's-eye view** | Looking straight up, emphasize height |
-| **Dutch / canted angle** | Tilted horizon, unease or tension |
-| **Low-angle** | Subject appears powerful, dominant |
-| **High-angle** | Subject appears small, vulnerable |
+| Choice | Example prompt vocabulary |
+| --- | --- |
+| Size | Extreme wide, wide, full or head-to-toe, medium wide, medium, medium close-up, close-up, extreme close-up |
+| Framing | Clean single, two-shot, over-the-shoulder, character point of view |
+| Coverage purpose | Establishing view, listener reaction, action-detail insert, cutaway |
+
+Combine applicable terms with the [camera angle](#camera-angle-relative-to-subject) and motion. For choosing a setup and deciding when to cut, see [framing and coverage](directing/framing-and-coverage.md).
 
 ## Camera Movements
 

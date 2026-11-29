@@ -99,6 +99,24 @@
                     "description": "Submitted reference IDs in order. Empty for a text-only take.",
                     "items": { "type": "string", "minLength": 1 },
                     "uniqueItems": true
+                  },
+                  "shot_ranges": {
+                    "type": "object",
+                    "description": "Observed picture ranges in the selected take, keyed by 1-based shot number in the approved clip plan. An empty list means the shot is absent.",
+                    "minProperties": 1,
+                    "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["in_seconds", "out_seconds"],
+                        "properties": {
+                          "in_seconds": { "type": "number", "minimum": 0 },
+                          "out_seconds": { "type": "number", "exclusiveMinimum": 0 }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
                   }
                 },
                 "additionalProperties": false

@@ -32,6 +32,7 @@ required_skills:
   - pipelines/romance-drama/compose-director
   - pipelines/cinematic/publish-director
   - creative/directing/camera-angles
+  - creative/directing/framing-and-coverage
   - creative/directing/transitions
   - meta/reviewer
   - meta/checkpoint-protocol
@@ -87,7 +88,7 @@ stages:
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
-      - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
+      - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
 
@@ -127,6 +128,7 @@ stages:
       - Originals and variants resolve to the planned state and approved asset revision
       - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
       - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
+      - Selected takes link the submitted prompt and ordered references to the observed range of each planned shot
       - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
     success_criteria:
       - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
@@ -141,6 +143,7 @@ stages:
     review_focus:
       - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
       - Establishing coverage and split edits make the new scene readable and preserve continuous sound
+      - The shot map traces kept shots to source and final intervals and explains editorial omissions
     success_criteria:
       - Schema-valid edit_decisions using approved takes and retaining the locked runtime
 
