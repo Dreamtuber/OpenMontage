@@ -55,7 +55,7 @@ stages:
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - Approve delivery scope, dialogue and acting direction, provider and render runtime
+      - Approve delivery scope, spoken language and accent, acting direction, provider and render runtime
     success_criteria:
       - Schema-valid proposal_packet with a motion-required delivery promise
 
@@ -79,7 +79,8 @@ stages:
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - Scene blocks use the correct location state and stable cast and prop references
+      - Scene blocks lock initial occupancy, seat or standing marks, and the paths that change them
+      - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Longer multi-shot clips use meaningful B-roll and fit the selected endpoint
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
@@ -118,7 +119,8 @@ stages:
     human_approval_default: true
     review_focus:
       - Originals and variants resolve to the planned state and approved asset revision
-      - Selected takes pass shot-specific visual, dialogue, and adjacent-cut continuity review
+      - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
+      - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
     success_criteria:
       - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
 
@@ -130,7 +132,7 @@ stages:
     checkpoint_required: true
     human_approval_default: false
     review_focus:
-      - Picture and sound cuts preserve dialogue, reactions, and story-state changes
+      - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
     success_criteria:
       - Schema-valid edit_decisions using approved takes and retaining the locked runtime
 
