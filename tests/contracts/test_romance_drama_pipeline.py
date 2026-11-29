@@ -1,5 +1,8 @@
 """Contract coverage for the screenplay-driven romance drama workflow."""
 
+import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -16,6 +19,7 @@ from lib.delivery_promise import PromiseType, classify_from_brief
 from lib.pipeline_loader import get_stage_human_approval_default, load_pipeline
 from schemas.artifacts import validate_artifact
 from tests.contracts.test_phase0_contracts import sample_artifact
+from tools.video.video_compose import VideoCompose
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -151,3 +155,52 @@ def test_script_approval_unlocks_scene_planning(tmp_path):
 
     write_checkpoint(tmp_path, project_id, "script", "completed", script, human_approved=True)
     assert get_next_stage(tmp_path, project_id, PIPELINE) == "scene_plan"
+
+
+@pytest.mark.skipif(
+    not shutil.which("ffmpeg") or not shutil.which("ffprobe"),
+    reason="FFmpeg and ffprobe are required for the composition smoke test",
+)
+def test_ffmpeg_render_reuses_take_ranges_and_keeps_native_audio(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    source = Path("assets/video/take.mp4")
+    source.parent.mkdir(parents=True)
+    output = Path("renders/episode.mp4")
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=320x240:rate=24",
+         "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000",
+         "-t", "4", "-c:v", "libx264", "-c:a", "aac", str(source)],
+        check=True, timeout=20,
+    )
+    manifest = {"version": "1.0", "assets": [{
+        "id": "take-v2", "type": "video", "path": source.as_posix(),
+        "source_tool": "minimax_video", "scene_id": "SC01",
+    }]}
+    edit = {
+        "version": "1.0",
+        "render_runtime": "ffmpeg",
+        "renderer_family": "cinematic-trailer",
+        "composition_mode": "templated",
+        "cuts": [
+            {"id": "angle", "source": "take-v2", "in_seconds": 0, "out_seconds": 1.5},
+            {"id": "insert", "source": "take-v2", "in_seconds": 2, "out_seconds": 3.5},
+        ],
+    }
+    validate_artifact("asset_manifest", manifest)
+    validate_artifact("edit_decisions", edit)
+    result = VideoCompose().execute({
+        "operation": "render", "asset_manifest": manifest, "edit_decisions": edit,
+        "output_path": str(output), "target_width": 320, "target_height": 240,
+    })
+    assert result.success, result.error
+    probe = json.loads(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type:format=duration",
+         "-of", "json", str(output)], timeout=20,
+    ))
+    assert {stream["codec_type"] for stream in probe["streams"]} == {"video", "audio"}
+    assert float(probe["format"]["duration"]) == pytest.approx(3, abs=0.05)
+    samples = subprocess.check_output(
+        ["ffmpeg", "-v", "error", "-i", str(output), "-vn", "-ac", "1",
+         "-acodec", "pcm_s16le", "-f", "s16le", "-"], timeout=20,
+    )
+    assert max(memoryview(samples).cast("h")) > 500

@@ -425,6 +425,8 @@ def render_camera_view(args: argparse.Namespace):
     if args.frame is not None:
         scene.frame_set(args.frame)
     scene.camera = camera
+    scene.render.use_sequencer = False
+    scene.render.use_compositing = False
     if args.width is not None:
         scene.render.resolution_x = args.width
     if args.height is not None:

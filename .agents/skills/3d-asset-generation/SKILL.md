@@ -27,7 +27,8 @@ For an approved set already stored in a `.blend`, use `blender_world` with
 `operation: render_camera_view`, `blend_path`, a named camera in the active
 scene, and a PNG `output_path` under the project. The image inherits the scene
 settings by default. Pass `frame` to sample an animated scene at a chosen
-frame. The operation leaves the source file untouched.
+frame. The export is a camera reference from the 3D scene, with compositor
+and video sequence editing disabled for that render. The source file stays intact.
 
 ## Paid-call discipline
 
