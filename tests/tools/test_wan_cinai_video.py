@@ -47,6 +47,29 @@ def test_selector_skips_cinai_for_video_references():
     assert selector._filter_candidates(inputs, [tool], preview=True) == []
 
 
+@pytest.mark.parametrize(("field", "value"), [
+    ("video_list", [{"video_url": "https://media.example/camera.mp4"}]),
+    ("image_list", [{"image_url": "https://media.example/other.png"}]),
+    ("element_list", [{"element_id": 123}]),
+    ("multi_shot", True),
+    ("watermark", False),
+])
+def test_cinai_rejects_unsupported_selector_inputs_alongside_valid_references(field, value):
+    selector = VideoSelector()
+    tool = wan_cinai_video.WanCinaiVideo()
+    inputs = {
+        "operation": "reference_to_video",
+        "prompt": "Hold on the lead",
+        "reference_image_urls": ["https://media.example/lead.png"],
+        field: value,
+    }
+
+    with pytest.raises(ValueError, match=field):
+        tool.build_request(inputs)
+    assert selector._filter_candidates(inputs, [tool]) == []
+    assert selector._filter_candidates(inputs, [tool], preview=True) == []
+
+
 def test_selector_can_use_cinai_with_its_image_url_alias():
     selector = VideoSelector()
     tool = wan_cinai_video.WanCinaiVideo()
@@ -110,6 +133,30 @@ def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, 
     assert output.read_bytes() == b"voice"
     assert resumed.cost_usd == pytest.approx(0.80)
     assert [method for method, _ in requests] == ["POST", "GET"]
+
+
+@pytest.mark.parametrize("job", [
+    {},
+    None,
+    "shot42",
+    {"id": ["shot42"], "tool": "wan_cinai_video", "model": "wan-3-0", "operation": "text_to_video"},
+])
+def test_cinai_rejects_malformed_resume_metadata_before_submission(monkeypatch, job):
+    monkeypatch.setenv("CINAI_API_KEY", "test")
+    requests = []
+
+    def request(method, url, **kwargs):
+        requests.append(method)
+        raise RuntimeError("Unexpected HTTP request")
+
+    monkeypatch.setattr(wan_cinai_video, "request_json", request)
+    result = wan_cinai_video.WanCinaiVideo().execute({
+        "prompt": "A profile take", "resume_job": job,
+    })
+
+    assert not result.success
+    assert requests == []
+    assert "Resume job does not match the CinAI Wan route" in result.error
 
 
 def test_cinai_preserves_selector_inputs_and_rejects_unstaged_media():

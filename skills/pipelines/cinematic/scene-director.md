@@ -63,10 +63,35 @@ Recommended metadata keys:
 
 > **Overlays callout.** Overlays (titles, subtitles, HUD, watermarks, framing graphics, lower-thirds, name plates, end-tag cards) are NOT part of the scene's foreground/midground/background depth axis. List them separately in scene metadata (`overlays: [...]`) with content and placement. Never describe an overlay as "in the foreground" — that confuses both downstream tools and any video-understanding model that re-analyzes the output.
 
+#### Inside and Outside for Human Performance
+
+For each person whose performance carries a scripted or staged beat, record
+an **Inside / Outside** pair in the scene's `description`.
+
+- **Inside** — State what the character thinks, wants, or is trying to hide
+  at this moment. Ground it in the script or brief and identify the trigger
+  when their intention changes during the shot.
+- **Outside** — Give visible identity and starting position, then describe a
+  playable action that expresses or conceals the intention. Put looks, pauses,
+  gestures, movement, or prop interactions in the order they happen. Choose
+  cues the framing and duration can convey.
+
+> **Inside** — Mara wants her brother to stay long enough to read the letter.
+> When he reaches for his coat, she decides to keep him there by offering tea.
+>
+> **Outside** — In a navy cardigan, Mara stands across the kitchen table from
+> him. As he lifts his coat, she slides a cup of tea toward him and holds his
+> gaze for a beat.
+
+For observational footage of real people, describe what the source shows.
+Attribute any account of a person's thoughts or intentions to a source such
+as their own recorded words.
+
 ### 6. Quality Gate
 
 - every beat has a scene treatment,
 - hero frames are identifiable AND fully specified across all 5 aspects,
+- scripted or staged performances pair a specific intention with a playable cue that fits the shot,
 - support inserts are justified,
 - overlays are recorded under `overlays:`, never inside the depth/framing description,
 - the visual language stays consistent across the piece.

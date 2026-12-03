@@ -110,7 +110,14 @@ def project_stage_instructions(
 
     proposal = read_checkpoint(project_dir.parent, project_dir.name, "proposal")
     plan = {}
-    if proposal and proposal["status"] == "completed" and proposal["human_approved"]:
+    if (
+        proposal
+        and proposal.get("project_id") == marker.get("project_id")
+        and proposal.get("pipeline_type") == marker["pipeline_type"]
+        and proposal.get("stage") == "proposal"
+        and proposal["status"] == "completed"
+        and proposal["human_approved"]
+    ):
         plan = proposal["artifacts"]["proposal_packet"]["production_plan"]
     elif stage_name not in {"research", "proposal"}:
         raise ValueError("Complete the proposal approval before resolving downstream film skills")

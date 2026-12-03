@@ -1781,7 +1781,7 @@ class VideoCompose(BaseTool):
         if render_result.success and output_path.exists():
             final_review = self._run_final_review(
                 output_path,
-                edit_decisions,
+                dict(edit_decisions, cuts=resolved_cuts),
                 inputs.get("proposal_packet"),
                 narration_transcript_path=inputs.get("narration_transcript_path"),
                 script_text=inputs.get("script_text") or self._read_text_file(
@@ -1918,7 +1918,7 @@ class VideoCompose(BaseTool):
         if output_path.exists():
             final_review = self._run_final_review(
                 output_path,
-                edit_decisions,
+                dict(edit_decisions, cuts=resolved_cuts),
                 inputs.get("proposal_packet"),
                 narration_transcript_path=inputs.get("narration_transcript_path"),
                 script_text=inputs.get("script_text") or self._read_text_file(
@@ -1978,7 +1978,7 @@ class VideoCompose(BaseTool):
         if render_result.success and output_path.exists():
             final_review = self._run_final_review(
                 output_path,
-                edit_decisions,
+                dict(edit_decisions, cuts=resolved_cuts),
                 inputs.get("proposal_packet"),
                 narration_transcript_path=inputs.get("narration_transcript_path"),
                 script_text=inputs.get("script_text") or self._read_text_file(

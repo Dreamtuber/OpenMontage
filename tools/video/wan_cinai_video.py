@@ -127,6 +127,15 @@ class WanCinaiVideo(BaseTool):
             "reference_video_paths", "video_url", "video_path", "video_clips",
         )):
             raise ValueError("CinAI Wan has image and audio references. A reference video requires another route.")
+        for field in ("video_list", "image_list", "element_list", "multi_prompt"):
+            if inputs.get(field):
+                raise ValueError(f"CinAI Wan does not support {field}")
+        for field in (
+            "api_family", "model_variant", "mode", "multi_shot", "shot_type",
+            "sound", "watermark", "callback_url", "external_task_id",
+        ):
+            if inputs.get(field) is not None:
+                raise ValueError(f"CinAI Wan does not support {field}")
         for field in (
             "reference_image_path", "reference_image_paths", "last_image_path",
             "reference_audio_paths", "image_path", "image_paths",
@@ -170,13 +179,24 @@ class WanCinaiVideo(BaseTool):
         return {"model": MODEL, "input": payload}
 
     def execute(self, inputs):
-        job = inputs.get("resume_job") or {}
+        job = inputs.get("resume_job")
+        if "resume_job" in inputs and (
+            not isinstance(job, dict)
+            or job.get("tool") != self.name
+            or job.get("model") != MODEL
+            or not isinstance(job.get("operation"), str)
+            or job["operation"] not in MODES
+            or type(job.get("id")) not in (str, int)
+            or not job.get("id")
+        ):
+            return ToolResult(success=False, error="Resume job does not match the CinAI Wan route")
+
         try:
             key = os.environ.get("CINAI_API_KEY")
             if not key:
                 raise ValueError(self.install_instructions)
             headers = {"Authorization": f"Bearer {key}"}
-            if not job:
+            if job is None:
                 request = self.build_request(inputs)
                 submitted = _call(request_json("POST", f"{API}/calls", headers=headers, json=request))
                 identifier = submitted.get("id") or submitted.get("call_id")
@@ -189,13 +209,6 @@ class WanCinaiVideo(BaseTool):
                     "operation": inputs.get("operation", "text_to_video"),
                 }
                 save_job(inputs.get("job_path"), job)
-            if (
-                job.get("tool") != self.name
-                or job.get("model") != MODEL
-                or job.get("operation") not in MODES
-                or not job.get("id")
-            ):
-                raise ValueError("Resume job does not match the CinAI Wan route")
             call_url = f"{API}/calls/{quote(str(job['id']), safe='')}"
 
             def fetch():

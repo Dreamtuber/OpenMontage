@@ -20,7 +20,8 @@ def test_render_camera_view_requires_a_saved_blend(tmp_path, monkeypatch):
     assert "blend_path must point to an existing .blend file" in result.error
 
 
-def test_render_camera_view_uses_saved_set_without_rewriting_it(tmp_path):
+@pytest.mark.parametrize("use_multiview", [False, True], ids=["mono", "multiview"])
+def test_render_camera_view_uses_saved_set_without_rewriting_it(tmp_path, use_multiview):
     blender = find_blender()
     if not blender:
         pytest.skip("Blender is unavailable")
@@ -38,6 +39,8 @@ def test_render_camera_view_uses_saved_set_without_rewriting_it(tmp_path):
         "scene.render.resolution_x = 192\n"
         "scene.render.resolution_y = 108\n"
         "scene.render.resolution_percentage = 100\n"
+        f"scene.render.use_multiview = {use_multiview!r}\n"
+        "scene.render.image_settings.views_format = 'INDIVIDUAL'\n"
         "camera = scene.camera\n"
         "camera.name = 'Wide Angle'\n"
         "scene.camera = None\n"

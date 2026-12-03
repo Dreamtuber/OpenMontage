@@ -25,6 +25,8 @@ For difficult movement, contact or a tracking reveal, preview the rough scene th
 
 ## Generate and inspect
 
+Carry the shot's **Inside / Outside** direction into the timed prompt. Use the character's intention as acting context and preserve the planned appearance, action and trigger. Keep the approved words and any off-screen speech assignments. In the selected take, verify that the filmed cue reads at the planned moment.
+
 Use the [provider prompt examples](coverage-and-prompts.md#wan-30-and-minimax-h3-examples) to translate the approved coverage and dialogue into the selected route's prompt syntax. Copy shot size, hold or movement, movement timing and cut points from the shot-level camera plan. Resolve any conflict between the plan, attached reference and prompt before submitting a take. Preserve planned audio handles for transitions between clips. For an internal sound lead, assign the incoming voice or sound once and specify when it begins under the previous picture and who is off screen.
 
 - Obtain review of the chosen reference images and a representative clip before committing to paid batch work, following the approved sample policy. Bind exact revisions to each shot and pin input order per generation. Use the provider's actual reference labels. State what each file controls, where it applies, and what appears on screen. Explain the cut timing, line assignment and any continuous dialogue across angles or B-roll.

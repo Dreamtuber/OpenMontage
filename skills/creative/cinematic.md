@@ -5,7 +5,7 @@
 
 > For the universal cinematography vocabulary (camera, lens, motion, focus primitives, plus the 5-aspect Subject / Subject Motion / Scene / Spatial Framing / Camera spec), see `skills/creative/video-gen-prompting.md`. This file layers cinematic-specific conventions on top of those primitives — it does not redefine them.
 
-See the directing handbook for [camera angles](directing/camera-angles.md), [framing and coverage](directing/framing-and-coverage.md) and [scene transitions](directing/transitions.md).
+See the directing handbook for [film and television direction](directing/film-language.md), [camera angles](directing/camera-angles.md), [framing and coverage](directing/framing-and-coverage.md) and [scene transitions](directing/transitions.md).
 
 ## Quick Reference Card
 

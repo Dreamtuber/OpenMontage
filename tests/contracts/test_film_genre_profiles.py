@@ -34,6 +34,15 @@ def test_genres_share_stages_and_select_different_instructions():
         assert all(path.is_file() for path in drama_paths + fantasy_paths)
 
 
+@pytest.mark.parametrize("stage", ("script", "scene_plan", "edit"))
+def test_film_direction_is_shared_across_genres(stage):
+    manifest = load_pipeline(PIPELINE)
+    guide = Path(__file__).resolve().parents[2] / "skills/creative/directing/film-language.md"
+    for genre in ("romance-drama", "fantasy"):
+        profile = load_genre_profile(manifest, genre)
+        assert guide in stage_skill_paths(manifest, stage, profile)[1:]
+
+
 def test_project_reads_approved_genre_snapshot_and_playbook_independently(tmp_path):
     project = init_project("forest-story", title="Forest Story", pipeline_type=PIPELINE,
                            style_playbook="clean-professional", pipeline_dir=tmp_path)
@@ -58,6 +67,7 @@ def test_project_reads_approved_genre_snapshot_and_playbook_independently(tmp_pa
     assert instructions["genre_profile"] == profile
     assert instructions["playbook"] == "premium-minimalist"
     assert Path(instructions["skills"][-1]) == project / "skills" / "forest-script.md"
+    assert Path(instructions["skills"][1]).name == "film-language.md"
 
     proposal["production_plan"]["playbook"] = "clean-professional"
     write_checkpoint(tmp_path, project.name, "proposal", "completed",
@@ -93,6 +103,27 @@ def test_legacy_proposal_resumes_with_drama_instructions(tmp_path):
     instructions = project_stage_instructions(project, "assets")
     assert instructions["genre_profile"]["name"] == "romance-drama"
     assert instructions["skills"][-1].endswith("/skills/genres/romance-drama/assets.md")
+
+
+def test_approval_from_previous_pipeline_does_not_unlock_film_stages(tmp_path):
+    project = init_project("existing-film", title="Existing Film", pipeline_type="cinematic",
+                           pipeline_dir=tmp_path)
+    write_checkpoint(tmp_path, project.name, "research", "completed",
+                     {"research_brief": sample_artifact("research_brief")})
+    proposal = sample_artifact("proposal_packet")
+    proposal["production_plan"].update(pipeline="cinematic", playbook="premium-minimalist")
+    write_checkpoint(tmp_path, project.name, "proposal", "completed",
+                     {"proposal_packet": proposal}, human_approved=True)
+
+    init_project(project.name, title="Existing Film", pipeline_type=PIPELINE,
+                 pipeline_dir=tmp_path)
+
+    with pytest.raises(ValueError, match="proposal approval"):
+        project_stage_instructions(project, "script")
+
+    preview = project_stage_instructions(project, "proposal", preview_profile="fantasy")
+    assert preview["genre_profile"]["name"] == "fantasy"
+    assert preview["playbook"] is None
 
 
 def test_preview_profile_supplies_research_and_proposal_reads(tmp_path):

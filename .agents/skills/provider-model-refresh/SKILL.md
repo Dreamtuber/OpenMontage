@@ -71,8 +71,11 @@ conditioning, call `wan_cinai_video` directly with `first_last_frame_to_video`,
 `reference_image_url` and `last_image_url`. Read the [CinAI catalog entry](https://cinai.app/api/v1/models/wan-3-0)
 for the model's current status, settings and pricing. Confirm the gateway's
 contract before submitting.
-Pass route-specific controls in `provider_params`; checked-in schemas under
-tools/provider_contracts validate the complete request before submission.
+CinAI takes its declared controls as top-level fields. For the other routes,
+pass route-specific controls in `provider_params`; checked-in schemas under
+`tools/provider_contracts` validate the complete request before submission.
+To resume a CinAI call, call `wan_cinai_video` directly with the recorded
+`resume_job` object and the intended `output_path`.
 
 LTX-2.5 supports text/image/audio generation, not retake or extend. Frame rates
 are 24, 25, 48, 50; long durations require Fast at 720p/1080p and 24/25 FPS.

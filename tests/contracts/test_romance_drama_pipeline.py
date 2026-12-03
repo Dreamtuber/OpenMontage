@@ -254,6 +254,7 @@ def test_ffmpeg_render_reuses_take_ranges_and_keeps_native_audio(tmp_path, monke
         "render_runtime": "ffmpeg",
         "renderer_family": "cinematic-trailer",
         "composition_mode": "templated",
+        "metadata": {"delivery_promise": classify_from_brief(PIPELINE, {}).to_dict()},
         "cuts": [
             {"id": "angle", "source": "take-v2", "in_seconds": 0, "out_seconds": 1.5},
             {"id": "insert", "source": "take-v2", "in_seconds": 2, "out_seconds": 3.5},
@@ -266,6 +267,11 @@ def test_ffmpeg_render_reuses_take_ranges_and_keeps_native_audio(tmp_path, monke
         "output_path": str(output), "target_width": 320, "target_height": 240,
     })
     assert result.success, result.error
+    promise_review = result.data["final_review"]["checks"]["promise_preservation"]
+    assert promise_review["motion_ratio_actual"] == 1.0
+    assert promise_review["delivery_promise_honored"] is True
+    assert promise_review["silent_downgrade_detected"] is False
+    assert [cut["source"] for cut in edit["cuts"]] == ["take-v2", "take-v2"]
     probe = json.loads(subprocess.check_output(
         ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type:format=duration",
          "-of", "json", str(output)], timeout=20,

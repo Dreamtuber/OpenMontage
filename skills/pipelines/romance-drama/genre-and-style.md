@@ -49,7 +49,4 @@ For a different look within the same genre, select a different playbook from `st
 
 ## Film references for playbooks
 
-Use Oklahoma State University's *Introduction to Film & TV* when defining how a playbook frames and covers a scene:
-
-- Frame size, camera angle and height, and camera movement. Use these when writing storyboard and camera notes. [Cinematography](https://open.library.okstate.edu/introfilmtv/part/cinematography/)
-- The action axis, matched eyelines, and shot/reverse shot. Use these when planning dialogue coverage and reviewing continuity at the cut. [Editing](https://open.library.okstate.edu/introfilmtv/part/editing/)
+The manifest gives every genre the shared [Film and Television Direction guide](../../creative/directing/film-language.md) at script, scene plan and edit. It applies Graig Uhlin's *Introduction to Film & TV* to viewer knowledge, staging, camera, cuts, sound, documentary evidence and episode structure.

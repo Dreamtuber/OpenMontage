@@ -98,6 +98,7 @@ Key capability families to look for in the output:
 | Skill | File | Trigger | Agent Skills (Layer 3) |
 |-------|------|---------|----------------------|
 | Video Editing | `creative/video-editing.md` | Cut decisions, pacing, rhythm | `ffmpeg`, `video-toolkit` |
+| Film and Television Direction | `creative/directing/film-language.md` | Viewer knowledge, staged performance, picture and sound, factual context and series | — |
 | Camera Angles | `creative/directing/camera-angles.md` | Angle, eyeline and framing choices for character, power and space | — |
 | Framing and Coverage | `creative/directing/framing-and-coverage.md` | Shot sizes, framing setups, inserts, cutaways and reactions | — |
 | Scene Transitions | `creative/directing/transitions.md` | Picture joins, coverage for hidden cuts and separate sound leads or tails | — |

@@ -33,6 +33,7 @@ required_skills:
   - creative/directing/camera-angles
   - creative/directing/framing-and-coverage
   - creative/directing/transitions
+  - creative/directing/film-language
   - meta/reviewer
   - meta/taste-direction
   - meta/checkpoint-protocol
@@ -65,6 +66,7 @@ stages:
 
   - name: script
     skill: pipelines/romance-drama/script-director
+    supporting_skills: [creative/directing/film-language]
     required_artifacts_in: [proposal_packet]
     produces: [script]
     tools_available: []
@@ -72,6 +74,7 @@ stages:
     human_approval_default: true
     review_focus:
       - Performance timing and any dialogue targets are reviewed against the approved brief
+      - Each planned reveal has a cue and a clear point in the viewer's experience
     success_criteria:
       - Schema-valid script with exact lines, acting notes, dialogue timing, and state changes
 
@@ -81,6 +84,7 @@ stages:
       - creative/directing/framing-and-coverage
       - creative/directing/camera-angles
       - creative/directing/transitions
+      - creative/directing/film-language
       - pipelines/romance-drama/coverage-and-prompts
     required_artifacts_in: [proposal_packet, script]
     produces: [scene_plan]
@@ -93,6 +97,7 @@ stages:
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
       - Storyboard notes and camera visibility agree with the planned blocking and sound
+      - Shots driven by performance pair character intention with a playable action at a specific beat
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
@@ -144,7 +149,7 @@ stages:
 
   - name: edit
     skill: pipelines/romance-drama/edit-director
-    supporting_skills: [creative/directing/transitions]
+    supporting_skills: [creative/directing/transitions, creative/directing/film-language]
     required_artifacts_in: [proposal_packet, script, scene_plan, asset_manifest]
     produces: [edit_decisions]
     tools_available: [transcriber, frame_sampler]
