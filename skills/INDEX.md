@@ -234,6 +234,10 @@ Stage director skills teach the agent HOW to execute each pipeline stage. Each s
 
 Use `romance-drama` for a supplied screenplay and select a [genre profile and visual playbook](pipelines/romance-drama/genre-and-style.md). The [manifest](../pipeline_defs/romance-drama.yaml) links the shared stage directors and approval gates. The [scene director](pipelines/romance-drama/scene-director.md) plans long clips with several timed shots and reusable location states. The [asset director](pipelines/romance-drama/asset-director.md) tracks original and derived references, camera views, and approved takes. The [coverage and prompts guide](pipelines/romance-drama/coverage-and-prompts.md) connects blocking and shot choices to Wan 3.0 and MiniMax H3 prompts.
 
+### Screenplay Writing Pipeline (`pipelines/screenplay-writing/`) — beta
+
+Use `screenplay-writing` to develop a premise or rough draft into a finished screenplay. The [writing guide](pipelines/screenplay-writing/guide.md) covers the single-episode default, optional series and export into the film pipeline. The [audience guide](pipelines/screenplay-writing/audience-research.md) links research and project-specific writing profiles.
+
 ### Animation Pipeline (`pipelines/animation/`) — v2.0
 
 | Skill | File | Stage | Key Capabilities |

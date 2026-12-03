@@ -1,0 +1,43 @@
+name: screenplay-writing
+version: "1.0"
+category: cinematic
+stability: beta
+description: Develop a rough script or premise into an approved screenplay for one film or a series.
+default_checkpoint_policy: guided
+extensions:
+  custom_skills: true
+required_skills:
+  - pipelines/screenplay-writing/idea-director
+  - pipelines/screenplay-writing/outline-director
+  - pipelines/screenplay-writing/screenplay-director
+  - creative/directing/film-language
+  - meta/checkpoint-protocol
+  - meta/reviewer
+stages:
+  - name: idea
+    skill: pipelines/screenplay-writing/idea-director
+    produces: [brief]
+    tools_available: []
+    human_approval_default: true
+    review_focus:
+      - Audience assumptions, rough input and creative boundaries are traceable
+      - Runtime and single or series scope fit the brief
+  - name: outline
+    skill: pipelines/screenplay-writing/outline-director
+    required_artifacts_in: [brief]
+    produces: [screenplay_outline]
+    tools_available: []
+    human_approval_default: true
+    review_focus:
+      - Choices have consequences and reveals have prior evidence
+      - Episode payoff and any continuing states serve the approved audience
+  - name: screenplay
+    skill: pipelines/screenplay-writing/screenplay-director
+    required_artifacts_in: [brief, screenplay_outline]
+    produces: [screenplay]
+    tools_available: []
+    human_approval_default: true
+    review_focus:
+      - The draft covers the approved beats and preserves cast, voices and continuity
+      - Read-through estimates account for action, speech and silence
+      - Approved scenes and lines export to the production script without rewriting

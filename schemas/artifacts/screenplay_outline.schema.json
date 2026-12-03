@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openmontage/artifacts/screenplay_outline",
+  "title": "Screenplay Outline",
+  "type": "object",
+  "required": ["version", "title", "characters", "episodes"],
+  "properties": {
+    "version": { "const": "1.0" },
+    "title": { "$ref": "#/$defs/text" },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "voice"],
+        "properties": { "id": { "$ref": "#/$defs/text" }, "name": { "$ref": "#/$defs/text" }, "voice": { "$ref": "#/$defs/text" } },
+        "additionalProperties": false
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "dramatic_question", "payoff", "entry_state", "exit_state", "beats"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "title": { "$ref": "#/$defs/text" },
+          "dramatic_question": { "$ref": "#/$defs/text" },
+          "payoff": { "$ref": "#/$defs/text" },
+          "continuity_transition": { "$ref": "#/$defs/text" },
+          "entry_state": { "$ref": "#/$defs/state" },
+          "exit_state": { "$ref": "#/$defs/state" },
+          "beats": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "change"],
+              "properties": {
+                "id": { "$ref": "#/$defs/text" },
+                "change": { "$ref": "#/$defs/text" }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "state": { "type": "object", "additionalProperties": { "$ref": "#/$defs/text" } }
+  }
+}

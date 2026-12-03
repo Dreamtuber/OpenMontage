@@ -42,7 +42,38 @@
       "description": "2-3 angle options for user to choose from"
     },
     "selected_angle": { "type": "string" },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "screenwriting": {
+          "type": "object",
+          "required": ["source", "genre", "audience"],
+          "properties": {
+            "source": { "type": "string", "minLength": 1, "description": "Rough draft, premise or workspace source reference" },
+            "genre": { "type": "string", "minLength": 1 },
+            "mode": { "enum": ["single", "series"], "default": "single" },
+            "episode_count": { "type": "integer", "minimum": 1, "default": 1 },
+            "audience": {
+              "type": "object",
+              "required": ["market", "language", "viewer_motivation", "viewing_context"],
+              "properties": {
+                "profile": { "enum": ["us-relationship-drama", "family-fantasy", "custom"] },
+                "market": { "type": "string", "minLength": 1 },
+                "language": { "type": "string", "minLength": 1 },
+                "viewer_motivation": { "type": "string", "minLength": 1 },
+                "viewing_context": { "type": "string", "minLength": 1 },
+                "content_boundaries": { "type": "string" },
+                "evidence": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+              },
+              "additionalProperties": false
+            },
+            "locked_elements": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "audience_skill": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
   },
   "additionalProperties": false
 }
