@@ -41,9 +41,13 @@ def test_romance_drama_is_discoverable_and_motion_led():
     for stage in ("proposal", "script", "scene_plan", "assets", "publish"):
         assert get_stage_human_approval_default(manifest, stage) is True
     assert manifest["genre_profile_default"] == "romance-drama"
+    assert manifest["metadata"]["preferred_video_route"] == {
+        "tool_name": "seedance_cinai_video", "model": "dm-seedance-2-5-flash",
+        "operation": "reference_to_video", "duration_range_seconds": [4, 30],
+    }
     assert {
         "minimax_video", "wan_fal_video", "wan_atlas_video", "wan_cinai_video",
-        "wan_replicate_video",
+        "wan_replicate_video", "seedance_cinai_video",
     } <= get_stage_tools(manifest, "assets")
     promise = classify_from_brief(PIPELINE, {})
     assert promise.promise_type == PromiseType.MOTION_LED

@@ -70,6 +70,8 @@ Treat the whole exchange as an audio sequence. Time the exact lines, overlapping
 
 For a three-minute scene, a planning example is nine retained beats averaging 20 seconds. Test clip lengths and reference roles against the selected provider and keep enough extra footage for the planned joins. A beat can contain multiple shots or a continuous held performance. The scene can use shorter jobs where dialogue, motion or reference conditioning needs tighter control. Save the actual shot timing as described in the [shot handoff](cafe-shot-handoff.md).
 
+When the reviewed route reliably supports longer multishot takes, seven retained beats averaging about 26 seconds can cover the same scene with fewer generation joins. Leave trim space inside each request. For a 26-second beat, one possible picture plan is 0–4 seconds for the two-shot, 4–12 for the speaker, 12–18 for the listener, 18–21 for a meaningful insert, and 21–26 for the response. Use timed cut cues and a continuous audio plan, and adjust the example to the actual performance. A 30-second provider request can contain several short shots.
+
 Before committing to the full scene, review two adjacent representative dialogue takes and at least one reaction or insert. Check the transition at the real cut for identity, voice and accent, mouth sync when visible, room tone, eyelines, screen direction and props. Check the final rhythm and intelligibility across the entire scene. For broadcast delivery, select the receiving outlet's current technical and audio QC profile in the proposal.
 
 ## Wan 3.0 and MiniMax H3 examples

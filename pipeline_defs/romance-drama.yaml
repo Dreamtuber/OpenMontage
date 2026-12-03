@@ -9,6 +9,13 @@ default_checkpoint_policy: guided
 
 genre_profile_default: romance-drama
 
+metadata:
+  preferred_video_route:
+    tool_name: seedance_cinai_video
+    model: dm-seedance-2-5-flash
+    operation: reference_to_video
+    duration_range_seconds: [4, 30]
+
 extensions:
   custom_scripts: true
   custom_playbooks: true
@@ -112,6 +119,7 @@ stages:
     required_tools: [video_selector]
     optional_tools:
       - image_selector
+      - seedance_cinai_video
       - minimax_video
       - minimax_fal_video
       - h3_max_video
@@ -125,6 +133,7 @@ stages:
     tools_available:
       - image_selector
       - video_selector
+      - seedance_cinai_video
       - minimax_video
       - minimax_fal_video
       - h3_max_video

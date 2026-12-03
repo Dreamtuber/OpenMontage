@@ -6,7 +6,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from tools.base_tool import Determinism
-from tools.video import wan_cinai_video
+from tools.video import _cinai, wan_cinai_video
 from tools.video.video_selector import VideoSelector
 
 
@@ -105,8 +105,8 @@ def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, 
     def poll_timeout(fetch, **kwargs):
         raise TimeoutError("still pending")
 
-    monkeypatch.setattr(wan_cinai_video, "request_json", request)
-    monkeypatch.setattr(wan_cinai_video, "poll", poll_timeout)
+    monkeypatch.setattr(_cinai, "request_json", request)
+    monkeypatch.setattr(_cinai, "poll", poll_timeout)
     job_path = tmp_path / "job.json"
     output = tmp_path / "shot.mp4"
     tool = wan_cinai_video.WanCinaiVideo()
@@ -126,8 +126,8 @@ def test_cinai_wan_resumes_a_recorded_call_without_a_second_submit(monkeypatch, 
             "output": {"resultUrls": ["data:video/mp4;base64,dm9pY2U="]},
         }}}
 
-    monkeypatch.setattr(wan_cinai_video, "request_json", get_completed)
-    monkeypatch.setattr(wan_cinai_video, "poll", lambda fetch, **kwargs: fetch())
+    monkeypatch.setattr(_cinai, "request_json", get_completed)
+    monkeypatch.setattr(_cinai, "poll", lambda fetch, **kwargs: fetch())
     resumed = tool.execute({"resume_job": job, "output_path": str(output)})
     assert resumed.success, resumed.error
     assert output.read_bytes() == b"voice"
@@ -149,7 +149,7 @@ def test_cinai_rejects_malformed_resume_metadata_before_submission(monkeypatch, 
         requests.append(method)
         raise RuntimeError("Unexpected HTTP request")
 
-    monkeypatch.setattr(wan_cinai_video, "request_json", request)
+    monkeypatch.setattr(_cinai, "request_json", request)
     result = wan_cinai_video.WanCinaiVideo().execute({
         "prompt": "A profile take", "resume_job": job,
     })

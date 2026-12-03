@@ -565,6 +565,26 @@ def write_checkpoint(
 
     validate_checkpoint(checkpoint)
 
+    if (pipeline_type == "romance-drama" and stage in {"scene_plan", "assets", "edit"}
+            and status in {"awaiting_human", "completed"}):
+        from lib.film_handoff import validate_asset_handoff, validate_edit_handoff, validate_scene_plan
+
+        try:
+            if stage == "scene_plan":
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
+                validate_scene_plan(artifacts["scene_plan"], proposal["artifacts"]["proposal_packet"])
+            elif stage == "assets":
+                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                validate_asset_handoff(artifacts["asset_manifest"], plan["artifacts"]["scene_plan"],
+                                       complete=status == "completed")
+            elif stage == "edit":
+                assets = read_checkpoint(pipeline_dir, project_id, "assets")
+                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                validate_edit_handoff(artifacts["edit_decisions"], assets["artifacts"]["asset_manifest"],
+                                      plan["artifacts"]["scene_plan"])
+        except ValueError as exc:
+            raise CheckpointValidationError(f"Invalid film handoff: {exc}") from exc
+
     if stage == "proposal" and status in {"awaiting_human", "completed"}:
         plan = artifacts["proposal_packet"]["production_plan"]
         profile = plan.get("genre_profile")
