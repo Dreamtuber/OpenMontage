@@ -37,6 +37,7 @@ def save_asset(collection, mesh_builder, name, material, location, description):
     obj.location = location
     obj.asset_mark()
     obj.asset_data.description = description
+    obj.asset_generate_preview()
 
 
 def actor_mesh(seated):

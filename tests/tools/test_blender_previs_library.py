@@ -46,6 +46,7 @@ def test_previs_library_reopens_as_colored_reusable_assets(tmp_path):
         "assert len(standing) == len(seated) == 6\n"
         "assert len(items) == 14 and {'Table', 'Chair'} <= items.keys()\n"
         "assert all(obj.type == 'MESH' for obj in items.values())\n"
+        "assert all(obj.preview and all(obj.preview.image_size) for obj in items.values())\n"
         "assert len({tuple(obj.data.materials[0].diffuse_color) for obj in standing}) == 6\n"
         "assert min(obj.dimensions.z for obj in standing) > max(obj.dimensions.z for obj in seated)\n",
         encoding="utf-8",
