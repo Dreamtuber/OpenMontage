@@ -14,6 +14,7 @@ weights in OpenMontage.
 
 | Route | Tool call | Notes |
 |-------|-----------|-------|
+| CinAI | `seedance_cinai_video`, `model: "dm-seedance-2-5-flash"` | BytePlus Flash, 4–30 seconds, 480p or 720p. See [CinAI catalog](https://cinai.app/api/v1/models/dm-seedance-2-5-flash). |
 | fal.ai | `seedance_video`, `model_version: "2.5"` | T2V, I2V, and reference-to-video |
 | Volcengine Ark | `seedance_ark`, `model: "2.5"` | First-party model ID `doubao-seedance-2-5-260628`; custom token price required for cost estimates |
 | Runway | `runway_video`, `model: "seedance2_5"` | T2V, I2V, V2V; 480p/720p |
@@ -40,6 +41,8 @@ Reference inputs are provider-specific. fal.ai uses `image_urls`, `video_urls`,
 and `audio_urls` internally. Runway uses `references`, `referenceVideos`, and
 `referenceAudio`. Ark uses typed content entries with roles. Always call the
 OpenMontage tool instead of constructing a provider payload manually.
+
+CinAI BytePlus Flash accepts up to 10 staged image URLs, 5 video URLs and 5 audio URLs. It infers the mode from the inputs. Use two or more images, a video or an audio reference for `reference_to_video`. Use a single first-frame URL for `image_to_video`, and the declared first and last fields for first/last conditioning. For continuity, reference a short excerpt from an accepted take when the next shot continues the movement. Re-anchor to the next named camera view when cutting to a reverse angle. Reference video can add a charge based on its duration. Check the live catalog during preflight.
 
 **50 assets is a ceiling to use deliberately, not to max out.** A cluttered reference
 set with competing faces, props, and locations produces a *less* coherent result than a

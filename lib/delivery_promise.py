@@ -210,6 +210,7 @@ def classify_from_brief(
     # Pipeline → default promise type mapping
     pipeline_defaults: dict[str, PromiseType] = {
         "cinematic": PromiseType.MOTION_LED,
+        "romance-drama": PromiseType.MOTION_LED,
         "animated-explainer": PromiseType.DATA_EXPLAINER,
         "animation": PromiseType.MOTION_LED,
         "talking-head": PromiseType.AVATAR_PRESENTER,

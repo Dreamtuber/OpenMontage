@@ -1,0 +1,4 @@
+stage_skills:
+  script: [skills/genres/fantasy/script.md]
+  scene_plan: [skills/genres/fantasy/scene-plan.md]
+  assets: [skills/genres/fantasy/assets.md]

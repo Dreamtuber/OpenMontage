@@ -23,6 +23,28 @@ Never ask a text-to-3D model to generate a whole cinematic world in one mesh.
 Generate hero objects, use licensed catalogs for high-volume scatter, and assemble
 everything in Blender from a semantic specification.
 
+## Lightweight character blocking
+
+For previs, use the reusable primitive kit. Call `blender_world` with
+`operation: build_previs_library` and a new `output_path` ending in `.blend`.
+Build once, then point Blender's Asset Browser at the folder or append objects
+from the file in each set. It contains six actor colors with standing and
+seated poses, a table and a chair. Actors are cylinders with sphere heads.
+Keep the same color and stable character ID across poses and camera views.
+Objects use metre scale and floor origins. Place the seated actor on the
+chair's floor mark and use local -Y as the actor's facing direction.
+
+Use the proxy geometry to check blocking, eye height, clearance and framing.
+Export clean frames from the approved named cameras and derive the finished
+references from the approved character, wardrobe and look assets.
+
+For an approved set already stored in a `.blend`, use `blender_world` with
+`operation: render_camera_view`, `blend_path`, a named camera in the active
+scene, and a PNG `output_path` under the project. The image inherits the scene
+settings by default. Pass `frame` to sample an animated scene at a chosen
+frame. The export is a camera reference from the 3D scene, with compositor
+and video sequence editing disabled for that render. The source file stays intact.
+
 ## Paid-call discipline
 
 Before every first provider call, state the exact provider, model, operation,

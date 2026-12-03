@@ -344,8 +344,9 @@ class VideoSelector(BaseTool):
         caller — with no director skill enforcing the prohibition — still cannot
         fall back to an image tool when motion was requested.
         """
-        tools = [t.name for t in self._providers()]
-        operation = self._with_operation(inputs).get("operation", "text_to_video")
+        inputs = self._with_operation(inputs)
+        tools = [t.name for t in self._providers() if self._accepts_video_request(t, inputs)]
+        operation = inputs.get("operation", "text_to_video")
         if operation in self.MOTION_REQUIRED_OPERATIONS:
             return tools
         return tools + ["image_selector"]
@@ -394,7 +395,7 @@ class VideoSelector(BaseTool):
         if inputs.get("operation") == "rank":
             rank_inputs = self._rank_inputs(inputs)
             task_context = self._prepare_task_context(rank_inputs)
-            candidates = self._filter_candidates(rank_inputs, candidates)
+            candidates = self._filter_candidates(rank_inputs, candidates, preview=True)
             rankings = rank_providers(candidates, task_context)
             return ToolResult(
                 success=True,
@@ -596,6 +597,8 @@ class VideoSelector(BaseTool):
         self,
         inputs: dict[str, object],
         candidates: list[BaseTool],
+        *,
+        preview: bool = False,
     ) -> list[BaseTool]:
         from tools.provider_routing import filter_explicit_route
 
@@ -620,6 +623,7 @@ class VideoSelector(BaseTool):
         if self._has_custom_workflow(inputs):
             return [t for t in candidates if self._custom_workflow_eligible(t, inputs)]
 
+        candidates = [t for t in candidates if self._accepts_video_request(t, inputs, preview=preview)]
         operation = inputs.get("operation", "text_to_video")
         if operation == "rank":
             operation = inputs.get("target_operation", "text_to_video")
@@ -655,6 +659,13 @@ class VideoSelector(BaseTool):
                 filtered.append(tool)
 
         return filtered if matched_operation else candidates
+
+    @staticmethod
+    def _accepts_video_request(
+        tool: BaseTool, inputs: dict[str, object], *, preview: bool = False
+    ) -> bool:
+        checker = getattr(tool, "accepts_video_request", None)
+        return not callable(checker) or checker(inputs, preview=preview)
 
     @staticmethod
     def _operation_ready(tool: BaseTool, operation: str) -> bool:

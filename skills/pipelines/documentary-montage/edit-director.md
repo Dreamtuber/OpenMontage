@@ -92,6 +92,11 @@ You MAY reorder slots when:
   disproportionate weight; if the scene director's choice dies, move
   a stronger candidate to the tail.
 
+Before approving a join or reorder, check what the picture and sound together
+imply about time, place, cause and reaction. Carry provenance when a sequence
+needs it and identify contextual footage when viewers could take it as direct
+evidence. See [documentary material](../../creative/directing/film-language.md#documentary-material).
+
 Always log the reorder in `edit_decisions.metadata.reorder_notes`
 with the reason.
 
@@ -213,17 +218,13 @@ Log any swaps you made in `metadata.diversity_swaps`.
 
 ### 8. The L-Cut Move (Optional But Powerful)
 
-For any transition between two clips where the outgoing clip has
-strong ambient audio (rain, footsteps, traffic), carry the audio
-under the incoming clip for 0.5-1.5s. This is an L-cut and it
-welds two shots together more tightly than any visual transition.
-
-Implement via the schema by using a short `dissolve` transition OR
-by layering the outgoing clip's audio as an SFX entry in
-`edit_decisions.audio.sfx` with a delayed end.
-
-Documentary montages with L-cuts feel 50% more coherent than ones
-without. Use them on the 3-4 hardest transitions in the piece.
+Use an L-cut when carrying the outgoing clip's sound under the incoming
+picture serves the sequence. Choose the picture join independently and record
+the source and carry timing in `edit_decisions.metadata.l_cuts`. In Compose,
+trim the approved audio to the planned interval and mix that segment at its
+intended timeline position. Use a timed `audio.sfx` layer when the carry is
+prepared as a separate asset. Check that the carried sound leaves each source's
+context clear.
 
 ### 8b. Place The End-Tag Overlay
 

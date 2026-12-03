@@ -111,7 +111,133 @@
       },
       "minItems": 1
     },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "romance_drama": { "$ref": "#/$defs/romance_drama" }
+      }
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "ids": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/id" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "romance_drama": {
+      "type": "object",
+      "required": ["location_states", "blocks", "clips"],
+      "properties": {
+        "location_states": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "$ref": "#/$defs/location_state" }
+        },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/location_block" },
+          "minItems": 1
+        },
+        "clips": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/generation_clip" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "location_state": {
+      "type": "object",
+      "required": ["location_id", "anchors", "camera_views"],
+      "properties": {
+        "location_id": { "$ref": "#/$defs/id" },
+        "anchors": { "type": "string", "minLength": 1 },
+        "blender_asset_id": { "$ref": "#/$defs/id" },
+        "panorama_asset_id": { "$ref": "#/$defs/id" },
+        "camera_views": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["reference_asset_id"],
+            "properties": {
+              "reference_asset_id": { "$ref": "#/$defs/id" },
+              "geometry_asset_id": { "$ref": "#/$defs/id" },
+              "camera_name": { "$ref": "#/$defs/id" },
+              "lens_mm": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "location_block": {
+      "type": "object",
+      "required": ["id", "location_state_id", "scene_ids"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "location_state_id": { "$ref": "#/$defs/id" },
+        "scene_ids": { "$ref": "#/$defs/ids" }
+      },
+      "additionalProperties": false
+    },
+    "generation_clip": {
+      "type": "object",
+      "required": ["id", "block_id", "duration_seconds", "shots"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "block_id": { "$ref": "#/$defs/id" },
+        "video_route_id": {
+          "$ref": "#/$defs/id",
+          "description": "Per-clip override for a video route approved in the project proposal."
+        },
+        "duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "coverage_mode": {
+          "enum": ["single_take", "multishot"],
+          "description": "Whether this generation plans an uninterrupted shot or deliberate picture cuts."
+        },
+        "shots": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/drama_shot" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "drama_shot": {
+      "type": "object",
+      "required": ["scene_id", "type", "start_seconds", "end_seconds", "camera_view_id", "references"],
+      "properties": {
+        "scene_id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["dialogue", "reaction", "broll", "establishing", "action"] },
+        "start_seconds": { "type": "number", "minimum": 0 },
+        "end_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "camera_view_id": { "$ref": "#/$defs/id" },
+        "cut_reason": { "type": "string", "minLength": 1 },
+        "entry_state": { "type": "string", "minLength": 1 },
+        "exit_state": { "type": "string", "minLength": 1 },
+        "references": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": ["asset_id", "role"],
+            "properties": {
+              "asset_id": { "$ref": "#/$defs/id" },
+              "role": {
+                "enum": ["identity", "wardrobe", "prop_state", "location", "geometry",
+                         "first_frame", "last_frame", "motion", "voice"]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

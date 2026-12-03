@@ -34,6 +34,28 @@
           "provider": { "type": "string", "description": "Provider name (e.g. pixabay, google_imagen)" },
           "license": { "type": "string", "description": "License type (e.g. Pixabay License, CC0)" },
           "original_url": { "type": "string", "description": "Source URL if downloaded from a stock service" },
+          "continuity": {
+            "type": "object",
+            "description": "Versioned reference asset used to preserve a story entity across shots.",
+            "required": ["entity_id", "entity_type", "state", "revision"],
+            "properties": {
+              "entity_id": { "type": "string", "minLength": 1 },
+              "entity_type": { "enum": ["character", "prop", "location"] },
+              "state": { "type": "string", "minLength": 1 },
+              "revision": { "type": "integer", "minimum": 1 },
+              "parent_asset_id": { "type": "string", "minLength": 1 },
+              "change": { "type": "string", "minLength": 1 },
+              "preserve": { "type": "string", "minLength": 1 },
+              "trigger_scene_id": { "type": "string", "minLength": 1 }
+            },
+            "dependentRequired": {
+              "parent_asset_id": ["change", "preserve"],
+              "change": ["parent_asset_id"],
+              "preserve": ["parent_asset_id"],
+              "trigger_scene_id": ["parent_asset_id"]
+            },
+            "additionalProperties": false
+          },
           "voice_performance": {
             "type": "object",
             "description": "Applied voice-performance contract for narration assets.",
@@ -56,7 +78,55 @@
       }
     },
     "total_cost_usd": { "type": "number", "minimum": 0 },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "romance_drama": {
+          "type": "object",
+          "required": ["selected_takes"],
+          "properties": {
+            "selected_takes": {
+              "type": "object",
+              "description": "Approved video asset and ordered input references for each planned clip ID.",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "object",
+                "required": ["asset_id", "reference_asset_ids"],
+                "properties": {
+                  "asset_id": { "type": "string", "minLength": 1 },
+                  "reference_asset_ids": {
+                    "type": "array",
+                    "description": "Submitted reference IDs in order. Empty for a text-only take.",
+                    "items": { "type": "string", "minLength": 1 },
+                    "uniqueItems": true
+                  },
+                  "shot_ranges": {
+                    "type": "object",
+                    "description": "Observed picture ranges in the selected take, keyed by 1-based shot number in the approved clip plan. An empty list means the shot is absent.",
+                    "minProperties": 1,
+                    "propertyNames": { "pattern": "^[1-9][0-9]*$" },
+                    "additionalProperties": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["in_seconds", "out_seconds"],
+                        "properties": {
+                          "in_seconds": { "type": "number", "minimum": 0 },
+                          "out_seconds": { "type": "number", "exclusiveMinimum": 0 }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
   },
   "additionalProperties": false
 }

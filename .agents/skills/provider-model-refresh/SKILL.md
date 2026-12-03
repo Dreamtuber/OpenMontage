@@ -22,7 +22,7 @@ model must fail rather than silently substitute a different model.
 | GPT Image 2.5 Flare / Sunburst | openai_image | openai_fal_image, atlas_refresh_image |
 | Gemini 3 Pro Image / Nano Banana Pro | google_imagen | gemini_fal_image, gemini_replicate_image, atlas_refresh_image |
 | Ideogram 4.5 / Precise Edit | ideogram_image | ideogram_fal_image |
-| Wan 3.0 | — | wan_fal_video, wan_atlas_video, wan_replicate_video |
+| Wan 3.0 | — | wan_fal_video, wan_atlas_video, wan_cinai_video, wan_replicate_video |
 | H3 Max | — | h3_max_video (fal) |
 | Kling O3 video (Standard / Pro / 4K) | kling_official_video is separate | kling_o3_fal_video |
 | Kling Image O3 | kling_official_image is separate | kling_o3_fal_image |
@@ -63,9 +63,19 @@ alpha channel rather than adding an opaque alpha channel.
 `operation` selects text_to_video, image_to_video or reference_to_video.
 Replicate Wan supports text and first-frame image only. Wan on Atlas uses
 `refers` objects and `duration=-1` for automatic length; fal uses reference URL
-arrays and nullable duration. Do not transfer native parameters between hosts.
-Pass route-specific controls in `provider_params`; checked-in schemas under
-tools/provider_contracts validate the complete request before submission.
+arrays and nullable duration. CinAI uses the `wan-3-0` model slug and accepts
+2–30 seconds at 480p, 720p, or 1080p. For multi-reference, supply up to 10
+provider-accessible image URLs and up to 5 audio URLs through
+`reference_image_urls` and `reference_audio_urls`. For first/last-frame
+conditioning, call `wan_cinai_video` directly with `first_last_frame_to_video`,
+`reference_image_url` and `last_image_url`. Read the [CinAI catalog entry](https://cinai.app/api/v1/models/wan-3-0)
+for the model's current status, settings and pricing. Confirm the gateway's
+contract before submitting.
+CinAI takes its declared controls as top-level fields. For the other routes,
+pass route-specific controls in `provider_params`; checked-in schemas under
+`tools/provider_contracts` validate the complete request before submission.
+To resume a CinAI call, call `wan_cinai_video` directly with the recorded
+`resume_job` object and the intended `output_path`.
 
 LTX-2.5 supports text/image/audio generation, not retake or extend. Frame rates
 are 24, 25, 48, 50; long durations require Fast at 720p/1080p and 24/25 FPS.

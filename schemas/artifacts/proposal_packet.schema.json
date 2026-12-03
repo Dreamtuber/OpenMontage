@@ -70,6 +70,7 @@
       "properties": {
         "pipeline": { "type": "string", "description": "Pipeline manifest name, e.g., 'animated-explainer'" },
         "playbook": { "type": "string", "description": "Selected style playbook" },
+        "genre_profile": { "$ref": "#/$defs/genre_profile" },
         "stages": {
           "type": "array",
           "items": {
@@ -333,6 +334,34 @@
     "metadata": { "type": "object" }
   },
   "$defs": {
+    "genre_profile": {
+      "type": "object",
+      "description": "Selected genre settings and supplementary skills saved at proposal approval.",
+      "required": ["name", "source", "stage_skills"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "source": { "enum": ["builtin", "project"] },
+        "stage_skills": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          }
+        },
+        "dialogue_seconds_per_minute": {
+          "type": "object",
+          "required": ["general"],
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0, "maximum": 60 },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "taste_profile": {
       "type": "object",
       "required": ["design_read", "visual_variance", "motion_intensity", "information_density"],

@@ -1,0 +1,199 @@
+name: romance-drama
+version: "1.0"
+description: >
+  Screenplay-led films with selectable genre profiles, directed performance, and
+  reusable character, prop, and location states.
+category: cinematic
+stability: beta
+default_checkpoint_policy: guided
+
+genre_profile_default: romance-drama
+
+metadata:
+  preferred_video_route:
+    tool_name: seedance_cinai_video
+    model: dm-seedance-2-5-flash
+    operation: reference_to_video
+    duration_range_seconds: [4, 30]
+
+extensions:
+  custom_scripts: true
+  custom_playbooks: true
+  custom_skills: true
+  custom_tools: false
+
+compatible_playbooks:
+  custom_allowed: true
+
+required_skills:
+  - pipelines/romance-drama/research-director
+  - pipelines/romance-drama/proposal-director
+  - pipelines/romance-drama/script-director
+  - pipelines/romance-drama/scene-director
+  - pipelines/romance-drama/coverage-and-prompts
+  - pipelines/romance-drama/genre-and-style
+  - pipelines/romance-drama/asset-director
+  - pipelines/romance-drama/edit-director
+  - pipelines/romance-drama/compose-director
+  - pipelines/cinematic/publish-director
+  - pipelines/cinematic/compose-director
+  - creative/directing/camera-angles
+  - creative/directing/framing-and-coverage
+  - creative/directing/transitions
+  - creative/directing/film-language
+  - meta/reviewer
+  - meta/taste-direction
+  - meta/checkpoint-protocol
+  - meta/animation-runtime-selector
+
+stages:
+  - name: research
+    skill: pipelines/romance-drama/research-director
+    produces: [research_brief]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Source scene numbers, time jumps, and major state changes are traceable
+    success_criteria:
+      - Schema-valid research_brief with source scope and continuity risks
+
+  - name: proposal
+    skill: pipelines/romance-drama/proposal-director
+    supporting_skills: [meta/taste-direction, pipelines/romance-drama/genre-and-style]
+    required_artifacts_in: [research_brief]
+    produces: [proposal_packet, decision_log]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Approve delivery scope, spoken language and accent, acting direction, provider and render runtime
+    success_criteria:
+      - Schema-valid proposal_packet with a motion-required delivery promise
+
+  - name: script
+    skill: pipelines/romance-drama/script-director
+    supporting_skills: [creative/directing/film-language]
+    required_artifacts_in: [proposal_packet]
+    produces: [script]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Performance timing and any dialogue targets are reviewed against the approved brief
+      - Each planned reveal has a cue and a clear point in the viewer's experience
+    success_criteria:
+      - Schema-valid script with exact lines, acting notes, dialogue timing, and state changes
+
+  - name: scene_plan
+    skill: pipelines/romance-drama/scene-director
+    supporting_skills:
+      - creative/directing/framing-and-coverage
+      - creative/directing/camera-angles
+      - creative/directing/transitions
+      - creative/directing/film-language
+      - pipelines/romance-drama/coverage-and-prompts
+    required_artifacts_in: [proposal_packet, script]
+    produces: [scene_plan]
+    tools_available: [frame_sampler]
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Scene blocks lock initial occupancy, seat or standing marks, and the paths that change them
+      - Moving actors have direction arrows and waypoints on the overhead proof with clear routes through the set
+      - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
+      - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
+      - Storyboard notes and camera visibility agree with the planned blocking and sound
+      - Shots driven by performance pair character intention with a playable action at a specific beat
+      - One-takes have a clear narrative purpose and defined start, continuous action and end states
+      - Location and time changes have a clear picture cue and planned audio timing where used
+      - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
+    success_criteria:
+      - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
+
+  - name: assets
+    skill: pipelines/romance-drama/asset-director
+    supporting_skills: [pipelines/romance-drama/coverage-and-prompts]
+    required_artifacts_in: [proposal_packet, script, scene_plan]
+    produces: [asset_manifest]
+    required_tools: [video_selector]
+    optional_tools:
+      - image_selector
+      - seedance_cinai_video
+      - minimax_video
+      - minimax_fal_video
+      - h3_max_video
+      - wan_fal_video
+      - wan_atlas_video
+      - wan_cinai_video
+      - wan_replicate_video
+      - blender_world
+      - frame_sampler
+      - transcriber
+    tools_available:
+      - image_selector
+      - video_selector
+      - seedance_cinai_video
+      - minimax_video
+      - minimax_fal_video
+      - h3_max_video
+      - wan_fal_video
+      - wan_atlas_video
+      - wan_cinai_video
+      - wan_replicate_video
+      - blender_world
+      - frame_sampler
+      - transcriber
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Originals and variants resolve to the planned state and approved asset revision
+      - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
+      - Approved look references and any timed previs markers agree with the submitted references
+      - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
+      - Selected takes link the submitted prompt and ordered references to the observed range of each planned shot
+      - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
+    success_criteria:
+      - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
+
+  - name: edit
+    skill: pipelines/romance-drama/edit-director
+    supporting_skills: [creative/directing/transitions, creative/directing/film-language]
+    required_artifacts_in: [proposal_packet, script, scene_plan, asset_manifest]
+    produces: [edit_decisions]
+    tools_available: [transcriber, frame_sampler]
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
+      - Establishing coverage and split edits make the new scene readable and preserve continuous sound
+      - The shot map traces kept shots to source and final intervals and explains editorial omissions
+    success_criteria:
+      - Schema-valid edit_decisions using approved takes and retaining the locked runtime
+
+  - name: compose
+    skill: pipelines/romance-drama/compose-director
+    supporting_skills: [pipelines/cinematic/compose-director]
+    required_artifacts_in: [proposal_packet, edit_decisions, asset_manifest]
+    produces: [render_report, final_review]
+    required_tools: [video_compose]
+    optional_tools: [audio_mixer, frame_sampler, transcriber]
+    tools_available: [video_compose, audio_mixer, frame_sampler, transcriber]
+    checkpoint_required: true
+    human_approval_default: false
+    review_focus:
+      - Final render keeps motion, intelligible dialogue, and physical continuity
+    success_criteria:
+      - Schema-valid render_report and final_review with verified video and audio streams
+
+  - name: publish
+    skill: pipelines/cinematic/publish-director
+    required_artifacts_in: [render_report, final_review]
+    produces: [publish_log]
+    tools_available: []
+    checkpoint_required: true
+    human_approval_default: true
+    review_focus:
+      - Episode master and derivative exports are clearly labeled
+    success_criteria:
+      - Schema-valid publish_log with the approved episode export

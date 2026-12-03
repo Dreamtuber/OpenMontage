@@ -1,0 +1,7 @@
+dialogue_seconds_per_minute:
+  general: [36, 40]
+  confrontation: [43, 50]
+stage_skills:
+  script: [skills/genres/romance-drama/script.md]
+  scene_plan: [skills/genres/romance-drama/scene-plan.md]
+  assets: [skills/genres/romance-drama/assets.md]

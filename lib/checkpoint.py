@@ -565,6 +565,49 @@ def write_checkpoint(
 
     validate_checkpoint(checkpoint)
 
+    if (pipeline_type == "romance-drama" and stage in {"scene_plan", "assets", "edit"}
+            and status in {"awaiting_human", "completed"}):
+        from lib.film_handoff import validate_asset_handoff, validate_edit_handoff, validate_scene_plan
+
+        try:
+            if stage == "scene_plan":
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
+                validate_scene_plan(artifacts["scene_plan"], proposal["artifacts"]["proposal_packet"])
+            elif stage == "assets":
+                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
+                validate_asset_handoff(artifacts["asset_manifest"], plan["artifacts"]["scene_plan"],
+                                       proposal["artifacts"]["proposal_packet"],
+                                       complete=status == "completed")
+            elif stage == "edit":
+                assets = read_checkpoint(pipeline_dir, project_id, "assets")
+                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                validate_edit_handoff(artifacts["edit_decisions"], assets["artifacts"]["asset_manifest"],
+                                      plan["artifacts"]["scene_plan"])
+        except ValueError as exc:
+            raise CheckpointValidationError(f"Invalid film handoff: {exc}") from exc
+
+    if stage == "proposal" and status in {"awaiting_human", "completed"}:
+        plan = artifacts["proposal_packet"]["production_plan"]
+        profile = plan.get("genre_profile")
+        if profile is not None or plan.get("playbook") is not None:
+            from lib.genre_profiles import validate_genre_profile
+            from lib.pipeline_loader import load_pipeline_readonly
+
+            try:
+                manifest = load_pipeline_readonly(pipeline_type or plan["pipeline"])
+            except (ValueError, OSError, jsonschema.ValidationError) as exc:
+                if profile is not None:
+                    raise CheckpointValidationError(f"Invalid proposal genre profile: {exc}") from exc
+            else:
+                if profile is not None:
+                    try:
+                        validate_genre_profile(manifest, profile, project_dir=marker_path.parent)
+                    except (ValueError, OSError, jsonschema.ValidationError) as exc:
+                        raise CheckpointValidationError(f"Invalid proposal genre profile: {exc}") from exc
+                if manifest.get("genre_profile_default"):
+                    _validate_style_playbook(plan.get("playbook"))
+
     # Reject invalid stage/artifact payloads before persisting their decisions.
     if "decision_log" in artifacts and isinstance(artifacts["decision_log"], dict):
         _merge_decision_log(pipeline_dir, project_id, artifacts["decision_log"])

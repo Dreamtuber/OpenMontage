@@ -98,6 +98,10 @@ Key capability families to look for in the output:
 | Skill | File | Trigger | Agent Skills (Layer 3) |
 |-------|------|---------|----------------------|
 | Video Editing | `creative/video-editing.md` | Cut decisions, pacing, rhythm | `ffmpeg`, `video-toolkit` |
+| Film and Television Direction | `creative/directing/film-language.md` | Viewer knowledge, staged performance, picture and sound, factual context and series | — |
+| Camera Angles | `creative/directing/camera-angles.md` | Angle, eyeline and framing choices for character, power and space | — |
+| Framing and Coverage | `creative/directing/framing-and-coverage.md` | Shot sizes, framing setups, inserts, cutaways and reactions | — |
+| Scene Transitions | `creative/directing/transitions.md` | Picture joins, coverage for hidden cuts and separate sound leads or tails | — |
 | Enhancement Strategy | `creative/enhancement-strategy.md` | Overlay placement and density | `ffmpeg` |
 | Data Visualization | `creative/data-visualization.md` | Chart type selection, animation, label placement | `d3-viz`, `remotion-best-practices` |
 | Video Stitching | `creative/video-stitching.md` | Multi-clip assembly, AI clip chaining, spatial composition | `ffmpeg`, `video-toolkit` |
@@ -225,6 +229,10 @@ Stage director skills teach the agent HOW to execute each pipeline stage. Each s
 | Edit Director | `pipelines/cinematic/edit-director.md` | `edit` | Emotion-first pacing, reveal timing, audio-driven rhythm |
 | Compose Director | `pipelines/cinematic/compose-director.md` | `compose` | Grade and mix finishing, frame-treatment judgment |
 | Publish Director | `pipelines/cinematic/publish-director.md` | `publish` | Hero vs teaser packaging, poster-frame concepts |
+
+### Screenplay-Led Film Pipeline (`pipelines/romance-drama/`) — beta
+
+Use `romance-drama` for a supplied screenplay and select a [genre profile and visual playbook](pipelines/romance-drama/genre-and-style.md). The [manifest](../pipeline_defs/romance-drama.yaml) links the shared stage directors and approval gates. The [scene director](pipelines/romance-drama/scene-director.md) plans long clips with several timed shots and reusable location states. The [asset director](pipelines/romance-drama/asset-director.md) tracks original and derived references, camera views, and approved takes. The [coverage and prompts guide](pipelines/romance-drama/coverage-and-prompts.md) connects blocking and shot choices to Wan 3.0 and MiniMax H3 prompts.
 
 ### Animation Pipeline (`pipelines/animation/`) — v2.0
 
