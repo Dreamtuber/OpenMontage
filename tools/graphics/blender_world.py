@@ -29,6 +29,7 @@ _PORTABLE_BLENDER = (
     _REPO_ROOT / ".runtime" / "blender" / "blender-4.5.10-windows-x64" / "blender.exe"
 )
 _RUNTIME_SCRIPT = Path(__file__).resolve().parent / "templates" / "blender-world-runtime.py"
+_PREVIS_SCRIPT = _RUNTIME_SCRIPT.with_name("blender-previs-library.py")
 
 
 def find_blender() -> Path | None:
@@ -53,7 +54,7 @@ def first_missing_frame(output_prefix: str | Path, start_frame: int, end_frame: 
 
 class BlenderWorld(BaseTool):
     name = "blender_world"
-    version = "0.4.0"
+    version = "0.5.0"
     tier = ToolTier.GENERATE
     capability = "3d_world_rendering"
     provider = "blender"
@@ -75,7 +76,7 @@ class BlenderWorld(BaseTool):
         "pbr_materials", "eevee_next_render", "camera_flythrough", "blend_project_export",
         "asset_unit_normalization", "bounding_box_ground_contact", "semantic_scatter_exclusions",
         "terrain_following_ribbons", "visibility_windows", "title_safe_final_hold",
-        "saved_camera_view_rendering",
+        "saved_camera_view_rendering", "previs_asset_library",
     ]
     supports = {
         "glb": True,
@@ -98,6 +99,7 @@ class BlenderWorld(BaseTool):
         "properties": {
             "operation": {"type": "string", "enum": [
                 "doctor", "build", "render_still", "render_animation", "render_camera_view",
+                "build_previs_library",
             ]},
             "world_spec": {"type": "object"},
             "output_path": {"type": "string"},
@@ -113,8 +115,16 @@ class BlenderWorld(BaseTool):
             "frame": {"type": "integer", "minimum": 1},
             "resume": {"type": "boolean", "default": False},
         },
-        "if": {"properties": {"operation": {"const": "render_camera_view"}}},
-        "then": {"required": ["blend_path", "camera_name", "output_path"]},
+        "allOf": [
+            {
+                "if": {"properties": {"operation": {"const": "render_camera_view"}}},
+                "then": {"required": ["blend_path", "camera_name", "output_path"]},
+            },
+            {
+                "if": {"properties": {"operation": {"const": "build_previs_library"}}},
+                "then": {"required": ["output_path"]},
+            },
+        ],
     }
     output_schema = {"type": "object"}
     artifact_schema = {"artifact": "3d_world"}
@@ -158,6 +168,8 @@ class BlenderWorld(BaseTool):
 
         if operation == "render_camera_view":
             return self._render_camera_view(blender, inputs)
+        if operation == "build_previs_library":
+            return self._build_previs_library(blender, inputs)
 
         if operation not in {"build", "render_still", "render_animation"}:
             return ToolResult(success=False, error=f"Unknown operation: {operation}")
@@ -252,6 +264,33 @@ class BlenderWorld(BaseTool):
             seed=inputs["world_spec"].get("seed"),
             model="blender-4.5-lts-eevee-next",
         )
+
+    def _build_previs_library(self, blender: Path, inputs: dict[str, Any]) -> ToolResult:
+        output_path = Path(inputs.get("output_path") or "").expanduser().resolve()
+        if output_path.suffix.lower() != ".blend":
+            return ToolResult(success=False, error="output_path must point to a new .blend file")
+        if output_path.exists():
+            return ToolResult(success=False, error="Previs library already exists. Reuse it or choose a new path.")
+
+        try:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=output_path.parent) as temp_dir:
+                generated = Path(temp_dir) / "library.blend"
+                process = subprocess.run(
+                    [str(blender), "--background", "--factory-startup", "--disable-autoexec",
+                     "--python-exit-code", "1", "--python", str(_PREVIS_SCRIPT), "--", str(generated)],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+                )
+                if process.returncode != 0 or not generated.is_file():
+                    error = (process.stderr or process.stdout)[-2000:]
+                    return ToolResult(success=False, error=f"Blender did not save the previs library: {error}")
+                os.link(generated, output_path)
+        except FileExistsError:
+            return ToolResult(success=False, error="Previs library already exists. Reuse it or choose a new path.")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return ToolResult(success=False, error=f"Blender previs library failed: {exc}")
+
+        return ToolResult(success=True, data={"output": str(output_path)}, artifacts=[str(output_path)])
 
     def _render_camera_view(self, blender: Path, inputs: dict[str, Any]) -> ToolResult:
         """Render a named camera from a saved scene, preserving the source file."""

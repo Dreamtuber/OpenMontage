@@ -5,7 +5,7 @@
   "type": "object",
   "required": ["operation"],
   "properties": {
-    "operation": {"type": "string", "enum": ["doctor", "build", "render_still", "render_animation", "render_camera_view"]},
+    "operation": {"type": "string", "enum": ["doctor", "build", "render_still", "render_animation", "render_camera_view", "build_previs_library"]},
     "world_spec": {"type": "object"},
     "output_path": {"type": "string"},
     "blend_path": {"type": "string"},
@@ -20,7 +20,15 @@
     "frame": {"type": "integer", "minimum": 1},
     "resume": {"type": "boolean", "default": false}
   },
-  "if": {"properties": {"operation": {"const": "render_camera_view"}}},
-  "then": {"required": ["blend_path", "camera_name", "output_path"]},
+  "allOf": [
+    {
+      "if": {"properties": {"operation": {"const": "render_camera_view"}}},
+      "then": {"required": ["blend_path", "camera_name", "output_path"]}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "build_previs_library"}}},
+      "then": {"required": ["output_path"]}
+    }
+  ],
   "additionalProperties": false
 }

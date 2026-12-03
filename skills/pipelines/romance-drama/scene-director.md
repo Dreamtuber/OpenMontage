@@ -7,7 +7,7 @@ Read the approved visual direction and selected genre's scene-planning instructi
 ## Location continuity
 
 - Define each physical place with a stable `location_id`. Use distinct location-state keys for meaningful changes such as night lighting or a room rearrangement. Describe stable doors, furniture, practical lights, movement paths and the action axis in `anchors`.
-- Group consecutive scenes sharing one continuous place and setup into a block. Blocks may span several minutes. Start a new block for a jump in story time, a changed layout, or a move to a different place. A later return can reuse a previously approved location state and its camera views.
+- Group consecutive scenes sharing one continuous place and setup into a block. Blocks may span several minutes and use several planned cameras. Start a new block for a jump in story time, a changed layout, or a move to a different place. A later return can reuse a previously approved location state and its camera views. For a sustained exchange, plan [long-dialogue coverage](coverage-and-prompts.md#long-dialogue-in-one-location) before splitting it into provider clips.
 - Give major setups persistent IDs in `camera_views`. Reserve asset IDs for the matching location still and, as needed, the geometry reference, Blender file and panorama. List camera name and focal length when known. Each shot selects a view belonging to its block's location state.
 - Track who enters or leaves, where people look or stand, and which wardrobe and prop states apply at each cut. At a physical transition, describe entry and exit states and tie the change to the story action. Plan a cutaway only where it carries information or an active reaction, such as a hand loosening around a phone after a threat.
 
