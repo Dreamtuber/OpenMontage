@@ -6,6 +6,7 @@ import argparse
 import json
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 from schemas.artifacts import validate_artifact
 
@@ -55,7 +56,7 @@ def validate_outline(outline, count):
             raise ValueError(f"Episode {following['number']} needs a continuity transition for {', '.join(changed)}")
 
 
-def validate_screenplay(screenplay, outline, *, complete):
+def validate_screenplay(screenplay, outline, *, complete, target_seconds):
     planned = outline["episodes"]
     written = screenplay["episodes"]
     if len(written) > len(planned) or (complete and len(written) != len(planned)):
@@ -73,8 +74,13 @@ def validate_screenplay(screenplay, outline, *, complete):
         covered = {beat for scene in episode["scenes"] for beat in scene["beat_ids"]}
         if covered != beat_ids:
             raise ValueError(f"{label} scene beats must match the approved outline")
-        if sum(block["seconds"] for scene in episode["scenes"] for block in scene["blocks"]) < 1:
+        seconds = sum(block["seconds"] for scene in episode["scenes"] for block in scene["blocks"])
+        if seconds < 1:
             raise ValueError(f"{label} needs at least one second of estimated screen time")
+        if (complete and abs(seconds - target_seconds) > target_seconds * 0.10
+                and not episode.get("runtime_deviation_reason", "").strip()):
+            raise ValueError(f"{label} estimates {seconds:g}s outside the approved runtime of "
+                             f"{target_seconds:g}s plus or minus 10%; record an approved deviation or revise the script")
         for scene in episode["scenes"]:
             if sum(block["seconds"] for block in scene["blocks"]) <= 0:
                 raise ValueError(f"Scene {scene['id']} needs a positive duration estimate")
@@ -106,7 +112,7 @@ def load_approved_episode(project, number):
     outline = plan["artifacts"]["screenplay_outline"]
     screenplay = final["artifacts"]["screenplay"]
     validate_outline(outline, writing_scope(brief, project))
-    validate_screenplay(screenplay, outline, complete=True)
+    validate_screenplay(screenplay, outline, complete=True, target_seconds=brief["target_duration_seconds"])
     for episode in screenplay["episodes"]:
         if episode["number"] == number:
             return episode, _index(outline["characters"], "character")
@@ -146,6 +152,7 @@ def to_production_script(episode, cast):
             if block["kind"] == "dialogue":
                 dialogue.append({
                     "id": block["id"], "scene_id": scene["id"],
+                    "speaker_id": block["speaker_id"],
                     "speaker": cast[block["speaker_id"]]["name"], "text": block["text"],
                     "start_seconds": seconds, "end_seconds": end,
                 })
@@ -162,20 +169,41 @@ def to_production_script(episode, cast):
     return script
 
 
+def _write_export(project, output, text):
+    destination = output.resolve()
+    directory = (project / "artifacts").resolve()
+    if not directory.is_relative_to(project.resolve()) or not destination.is_relative_to(directory):
+        raise ValueError("Write exports inside the project's artifacts directory")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        try:
+            handle.write(text)
+            handle.close()
+            temporary.replace(destination)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("--episode", type=int, default=1)
     parser.add_argument("--format", choices=["markdown", "script"], default="markdown")
+    parser.add_argument("--output", type=Path, help="Write the validated export inside the project artifacts directory")
     args = parser.parse_args()
     try:
         episode, cast = load_approved_episode(args.project, args.episode)
+        if args.format == "markdown":
+            text = render_screenplay(episode, cast)
+        else:
+            text = json.dumps(to_production_script(episode, cast), ensure_ascii=False, indent=2) + "\n"
+        if args.output:
+            _write_export(args.project, args.output, text)
+        else:
+            print(text, end="")
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    if args.format == "markdown":
-        print(render_screenplay(episode, cast), end="")
-    else:
-        print(json.dumps(to_production_script(episode, cast), ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

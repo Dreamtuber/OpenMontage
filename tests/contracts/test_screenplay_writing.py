@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -14,9 +16,9 @@ from tests.contracts.test_phase0_contracts import sample_artifact
 PIPELINE = "screenplay-writing"
 
 
-def artifacts(count=1):
+def artifacts(count=1, target=11):
     brief = sample_artifact("brief")
-    brief.update(title="The blue key", target_duration_seconds=1500)
+    brief.update(title="The blue key", target_duration_seconds=target)
     brief["metadata"] = {"screenwriting": {
         "source": "Rough draft: Linh intends to return a key, but it opens a room she thought was gone.",
         "genre": "fantasy",
@@ -74,6 +76,7 @@ def test_single_episode_default_and_production_handoff(tmp_path):
     assert production["total_duration_seconds"] == 11
     lines = production["metadata"]["romance_drama"]["line_intervals"]
     assert lines[0]["id"] == "E1-L1" and lines[0]["speaker"] == "Linh"
+    assert lines[0]["speaker_id"] == "linh"
     assert lines[0]["text"] == screenplay["episodes"][0]["scenes"][0]["blocks"][1]["text"]
     film = init_project("blue-key-film", title="Blue key film", pipeline_type="romance-drama", pipeline_dir=tmp_path)
     proposal = sample_artifact("proposal_packet")
@@ -136,3 +139,41 @@ def test_audience_guide_can_be_customized_per_project(tmp_path):
     (project / "outside.md").write_text("# Outside the skills directory")
     with pytest.raises(CheckpointValidationError, match="project's skills directory"):
         approve(tmp_path, project.name, "idea", "brief", brief)
+
+
+def test_long_form_approval_checks_estimated_runtime(tmp_path):
+    project = init_project("blue-key", title="Blue key", pipeline_type=PIPELINE, pipeline_dir=tmp_path)
+    brief, outline, screenplay = artifacts(target=1500)
+    approve(tmp_path, project.name, "idea", "brief", brief)
+    approve(tmp_path, project.name, "outline", "screenplay_outline", outline)
+    write_checkpoint(tmp_path, project.name, "screenplay", "awaiting_human", {"screenplay": screenplay})
+    with pytest.raises(CheckpointValidationError, match="outside the approved runtime"):
+        approve(tmp_path, project.name, "screenplay", "screenplay", screenplay)
+    screenplay["episodes"][0]["runtime_deviation_reason"] = "The user approved a short proof of concept."
+    write_checkpoint(tmp_path, project.name, "screenplay", "awaiting_human", {"screenplay": screenplay})
+    approve(tmp_path, project.name, "screenplay", "screenplay", screenplay)
+
+
+def test_stale_pending_draft_requires_a_new_review(tmp_path):
+    project = init_project("blue-key", title="Blue key", pipeline_type=PIPELINE, pipeline_dir=tmp_path)
+    brief, outline, screenplay = artifacts()
+    approve(tmp_path, project.name, "idea", "brief", brief)
+    approve(tmp_path, project.name, "outline", "screenplay_outline", outline)
+    write_checkpoint(tmp_path, project.name, "screenplay", "awaiting_human", {"screenplay": screenplay})
+    outline["episodes"][0]["beats"][0]["change"] = "Linh keeps the hidden room closed."
+    approve(tmp_path, project.name, "outline", "screenplay_outline", outline)
+    with pytest.raises(CheckpointValidationError, match="present a fresh draft"):
+        approve(tmp_path, project.name, "screenplay", "screenplay", screenplay)
+    screenplay["episodes"][0]["scenes"][0]["blocks"][0]["text"] = "Linh puts down the key."
+    write_checkpoint(tmp_path, project.name, "screenplay", "awaiting_human", {"screenplay": screenplay})
+    approve(tmp_path, project.name, "screenplay", "screenplay", screenplay)
+
+    output = project / "artifacts" / "screenplay.md"
+    command = [sys.executable, "-m", "lib.screenplay_writing", str(project), "--output", str(output)]
+    result = subprocess.run(command, capture_output=True, text=True, check=True)
+    original = output.read_bytes()
+    assert not result.stdout and b"Linh puts down the key." in original
+    approve(tmp_path, project.name, "outline", "screenplay_outline", outline)
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode == 2 and "latest brief and outline" in result.stderr
+    assert output.read_bytes() == original

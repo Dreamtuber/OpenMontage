@@ -38,7 +38,9 @@
               "required": ["id", "change"],
               "properties": {
                 "id": { "$ref": "#/$defs/text" },
-                "change": { "$ref": "#/$defs/text" }
+                "change": { "$ref": "#/$defs/text" },
+                "source_basis": { "$ref": "#/$defs/text" },
+                "knowledge_change": { "$ref": "#/$defs/text" }
               },
               "additionalProperties": false
             }

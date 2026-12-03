@@ -16,6 +16,7 @@
         "properties": {
           "number": { "type": "integer", "minimum": 1 },
           "title": { "$ref": "#/$defs/text" },
+          "runtime_deviation_reason": { "$ref": "#/$defs/text" },
           "entry_state": { "$ref": "#/$defs/state" },
           "exit_state": { "$ref": "#/$defs/state" },
           "scenes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/scene" } }

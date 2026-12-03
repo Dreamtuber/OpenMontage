@@ -26,13 +26,21 @@ Omitting `mode` and `episode_count` selects a single episode. For a series, set 
 
 Select a profile from the [audience guide](audience-research.md) or use `custom` and fill in the audience for this project. Add `audience_skill` to the writing settings to use a project Markdown file such as `skills/my-audience.md`. The stage agent reads the approved file alongside standard writing guidance. Keep findings tied to their source and on-screen choices tied to their beat.
 
+For genre craft, use the applicable sections of the [romance-drama](../../genres/romance-drama/script.md) or [fantasy](../../genres/fantasy/script.md) skill. Use the pacing agreed in the writing brief. The existing romance production pacing defaults apply when selected for production.
+
+To resume, pass the writing pipeline to `get_next_stage`. A revised input sends its dependent stages back through review.
+
+```sh
+python -c 'from pathlib import Path; from lib.checkpoint import get_next_stage; print(get_next_stage(Path("projects"), "my-film", "screenplay-writing") or "completed")'
+```
+
 ## Export for video production
 
 From the repository root, after approval of the writing stages:
 
 ```sh
-python -m lib.screenplay_writing projects/my-film --episode 1 > projects/my-film/artifacts/screenplay-01.md
-python -m lib.screenplay_writing projects/my-film --episode 1 --format script > projects/my-film/artifacts/screenplay-01-script.json
+python -m lib.screenplay_writing projects/my-film --episode 1 --output projects/my-film/artifacts/screenplay-01.md
+python -m lib.screenplay_writing projects/my-film --episode 1 --format script --output projects/my-film/artifacts/screenplay-01-script.json
 ```
 
 Create a film project from the Markdown as its screenplay source. Give its Script Director the accompanying JSON for the matching scene IDs, dialogue timings, and line IDs. The film proposal owns model selection and production style. The exported times are estimates based on the screenplay's action, dialogue and pauses. Refine them in the film workflow while preserving the approved lines. Export the specific episode again after approved changes.

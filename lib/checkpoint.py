@@ -573,17 +573,24 @@ def write_checkpoint(
         try:
             if stage == "idea":
                 writing_scope(artifacts["brief"], marker_path.parent)
-            elif stage == "outline":
+            else:
                 idea = read_checkpoint(pipeline_dir, project_id, "idea")
-                count = writing_scope(idea["artifacts"]["brief"], marker_path.parent)
-                validate_outline(artifacts["screenplay_outline"], count)
-            elif stage == "screenplay":
-                idea = read_checkpoint(pipeline_dir, project_id, "idea")
-                approved = read_checkpoint(pipeline_dir, project_id, "outline")
-                if datetime.fromisoformat(approved["timestamp"]) < datetime.fromisoformat(idea["timestamp"]):
-                    raise ValueError("Approve the outline against the latest brief before writing the screenplay")
-                validate_screenplay(artifacts["screenplay"], approved["artifacts"]["screenplay_outline"],
-                                    complete=status == "completed")
+                predecessor = idea
+                brief = idea["artifacts"]["brief"]
+                if stage == "outline":
+                    count = writing_scope(brief, marker_path.parent)
+                    validate_outline(artifacts["screenplay_outline"], count)
+                elif stage == "screenplay":
+                    predecessor = read_checkpoint(pipeline_dir, project_id, "outline")
+                    if datetime.fromisoformat(predecessor["timestamp"]) < datetime.fromisoformat(idea["timestamp"]):
+                        raise ValueError("Approve the outline against the latest brief before writing the screenplay")
+                    validate_screenplay(artifacts["screenplay"], predecessor["artifacts"]["screenplay_outline"],
+                                        complete=status == "completed", target_seconds=brief["target_duration_seconds"])
+                if status == "completed":
+                    previous = read_checkpoint(pipeline_dir, project_id, stage)
+                    if (previous and previous["status"] in {"awaiting_human", "completed"}
+                            and datetime.fromisoformat(previous["timestamp"]) < datetime.fromisoformat(predecessor["timestamp"])):
+                        raise ValueError(f"The approved input to {stage} changed; present a fresh draft for review first")
         except ValueError as exc:
             raise CheckpointValidationError(f"Invalid screenplay handoff: {exc}") from exc
 
