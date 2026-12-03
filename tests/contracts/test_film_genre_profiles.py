@@ -95,6 +95,36 @@ def test_legacy_proposal_resumes_with_drama_instructions(tmp_path):
     assert instructions["skills"][-1].endswith("/skills/genres/romance-drama/assets.md")
 
 
+def test_preview_profile_supplies_research_and_proposal_reads(tmp_path):
+    project = init_project("forest-story", title="Forest Story", pipeline_type=PIPELINE,
+                           pipeline_dir=tmp_path)
+    (project / "skills").mkdir()
+    (project / "skills" / "lore.md").write_text("# Lore references")
+    (project / "genre_profiles").mkdir()
+    (project / "genre_profiles" / "forest.yaml").write_text(yaml.safe_dump({
+        "stage_skills": {"research": ["skills/lore.md"], "proposal": ["skills/lore.md"]},
+    }))
+
+    for stage in ("research", "proposal"):
+        preview = project_stage_instructions(project, stage, preview_profile="forest")
+        assert preview["preview"] is True
+        assert Path(preview["skills"][-1]) == project / "skills" / "lore.md"
+
+    with pytest.raises(ValueError, match="approval"):
+        project_stage_instructions(project, "assets", preview_profile="forest")
+
+
+def test_visual_playbook_is_validated_without_an_explicit_genre(tmp_path):
+    project = init_project("film", title="Film", pipeline_type=PIPELINE, pipeline_dir=tmp_path)
+    write_checkpoint(tmp_path, project.name, "research", "completed",
+                     {"research_brief": sample_artifact("research_brief")})
+    proposal = sample_artifact("proposal_packet")
+    proposal["production_plan"].update(pipeline=PIPELINE, playbook="missing-playbook")
+    with pytest.raises(CheckpointValidationError, match="style_playbook"):
+        write_checkpoint(tmp_path, project.name, "proposal", "completed",
+                         {"proposal_packet": proposal}, human_approved=True)
+
+
 def test_project_profile_cannot_escape_its_skill_directory(tmp_path):
     project = init_project("forest-story", title="Forest Story", pipeline_type=PIPELINE,
                            pipeline_dir=tmp_path)

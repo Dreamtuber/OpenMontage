@@ -10,6 +10,8 @@ From the repository root, preview a profile for an initialized project.
 python -m lib.genre_profiles projects/my-film --profile fantasy
 ```
 
+If the candidate profile adds instructions for research or proposal, include `--stage research` or `--stage proposal` with `--profile` to see that candidate's reading list. Downstream stages resolve from the approved proposal.
+
 Store that JSON object in `proposal_packet.production_plan.genre_profile` and the selected playbook name in `production_plan.playbook`. Review the genre, style and optional pacing targets with the user in the same proposal. Existing proposals without a genre selection resolve to the built-in romance-drama profile. The approved proposal stores the stage skill list and dialogue defaults as a snapshot. Update the proposal and review affected downstream work when an approved genre or look changes.
 
 Before a stage, resolve the selected instructions.

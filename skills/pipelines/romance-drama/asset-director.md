@@ -1,6 +1,6 @@
 # Asset Director — Screenplay-Led Film
 
-Use the approved scene plan, selected genre asset instructions, visual playbook and locked tool choices. Create or reuse reference assets before generating picture. Keep originals, approved references, Blender files, media outputs and review records under the project directory. Work in the dependency order base asset, required states, camera views, then takes. Store the approved look references and identify the location or shot family they control. Use the exact camera view to check geometry and occupancy.
+Use the approved scene plan, selected genre asset instructions, visual playbook and locked tool choices. Create or reuse reference assets before generating picture. Keep originals, approved references, Blender files, media outputs and review records under the project directory. Work in the dependency order base asset, required states, camera views, then takes. Register approved look images as assets and list their IDs in `asset_manifest.metadata.look_references`, keyed by location-state or scene-family ID. Use the exact camera view to check geometry and occupancy.
 
 ## Preserve identity and state
 
@@ -19,7 +19,7 @@ When using Blender for spatially dependent shots, place the planned cast or prox
 
 Before paying for a take, compare the intended visible cast and guests, seat or standing marks, and opening posture with the rendered and derived references. Check the planned exit state against the next shot. For movement, play or sample the start, turns and stop against the overhead arrows to confirm the actor clears obstacles, remains on the intended floor or stair, and enters the next angle on the planned mark. A contradictory clean plate or missing occupancy anchor is a continuity defect to fix before generation. Check a representative transition or occupied wide in the sample before generating the batch.
 
-For difficult movement, contact or a tracking reveal, preview the rough scene through the named camera. Retain only the anchors needed to communicate the action, such as start, obstacle or contact, and end. Keep intermediate motion open to natural performance. Use the intermediate marker in the prompt and review when the approved route only accepts first and last frames. Compare the entire movement in the sample with the approved route and timing.
+For difficult movement, contact or a tracking reveal, preview the rough scene through the named camera. Retain only the anchors needed to communicate the action, such as start, obstacle or contact, and end. On the corresponding `camera_reference_provenance` entries, record the clip ID, planned shot number, time in the clip, and image asset ID for each exported marker. Keep intermediate motion open to natural performance. Use the intermediate marker in the prompt and review when the approved route only accepts first and last frames. Compare the entire movement in the sample with the approved route and timing.
 
 ## Generate and inspect
 

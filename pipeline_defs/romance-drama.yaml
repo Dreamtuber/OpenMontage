@@ -24,10 +24,12 @@ required_skills:
   - pipelines/romance-drama/script-director
   - pipelines/romance-drama/scene-director
   - pipelines/romance-drama/coverage-and-prompts
+  - pipelines/romance-drama/genre-and-style
   - pipelines/romance-drama/asset-director
   - pipelines/romance-drama/edit-director
   - pipelines/romance-drama/compose-director
   - pipelines/cinematic/publish-director
+  - pipelines/cinematic/compose-director
   - creative/directing/camera-angles
   - creative/directing/framing-and-coverage
   - creative/directing/transitions
@@ -50,7 +52,7 @@ stages:
 
   - name: proposal
     skill: pipelines/romance-drama/proposal-director
-    supporting_skills: [meta/taste-direction]
+    supporting_skills: [meta/taste-direction, pipelines/romance-drama/genre-and-style]
     required_artifacts_in: [research_brief]
     produces: [proposal_packet, decision_log]
     tools_available: []
@@ -157,6 +159,7 @@ stages:
 
   - name: compose
     skill: pipelines/romance-drama/compose-director
+    supporting_skills: [pipelines/cinematic/compose-director]
     required_artifacts_in: [proposal_packet, edit_decisions, asset_manifest]
     produces: [render_report, final_review]
     required_tools: [video_compose]
