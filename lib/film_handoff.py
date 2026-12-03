@@ -1,5 +1,7 @@
 """Validate film checkpoints across stage artifacts."""
 
+from math import isclose
+
 from tools.video.seedance_cinai_video import SeedanceCinaiVideo
 from tools.video.wan_cinai_video import WanCinaiVideo
 
@@ -24,7 +26,7 @@ def _positive(start, end, label):
         raise ValueError(f"{label} needs a positive time range")
 
 
-def _validate_route(clip, proposal):
+def _approved_route(clip, proposal):
     route_id = clip.get("video_route_id", proposal.get("default_video_route_id"))
     routes = proposal.get("video_routes")
     # Older projects may have a single approved route outside this map.
@@ -35,11 +37,18 @@ def _validate_route(clip, proposal):
     route = routes[route_id]
     if not isinstance(route, dict):
         raise ValueError(f"Video route {route_id!r} must be an object")
-    duration = clip["duration_seconds"]
-    tool_name = route.get("tool_name")
-    if not isinstance(tool_name, str) or not tool_name:
+    if not isinstance(route.get("tool_name"), str) or not route["tool_name"]:
         raise ValueError(f"Video route {route_id!r} needs a tool name")
-    tool = CINAI_TOOLS.get(tool_name)
+    return route_id, route
+
+
+def _validate_route(clip, proposal):
+    approved_route = _approved_route(clip, proposal)
+    if approved_route is None:
+        return
+    route_id, route = approved_route
+    duration = clip["duration_seconds"]
+    tool = CINAI_TOOLS.get(route["tool_name"])
     if tool is not None:
         bounds = tool.input_schema["properties"]["duration"]
         if not bounds["minimum"] <= duration <= bounds["maximum"] or int(duration) != duration:
@@ -105,7 +114,7 @@ def validate_scene_plan(plan, proposal):
             last_end = end
 
 
-def validate_asset_handoff(manifest, plan, *, complete):
+def validate_asset_handoff(manifest, plan, proposal, *, complete):
     clips = _index(_notes(plan).get("clips", []), "generation clip")
     if not clips:
         return
@@ -119,19 +128,26 @@ def validate_asset_handoff(manifest, plan, *, complete):
         asset = assets.get(take["asset_id"])
         if not asset or asset["type"] != "video":
             raise ValueError(f"Selected take for {clip_id} needs a known video asset")
+        route = _approved_route(clips[clip_id], _notes(proposal))
+        if route:
+            _, settings = route
+            expected_tool = settings["tool_name"]
+            if expected_tool != "video_selector" and asset["source_tool"] != expected_tool:
+                raise ValueError(f"Selected take for {clip_id} did not use the approved adapter")
+            if asset.get("model") and settings.get("model") and asset["model"] != settings["model"]:
+                raise ValueError(f"Selected take for {clip_id} did not use the approved model")
         if any(ref not in assets for ref in take["reference_asset_ids"]):
             raise ValueError(f"Selected take for {clip_id} references an unknown asset")
         shots = clips[clip_id]["shots"]
         ranges = take.get("shot_ranges")
-        if complete and clips[clip_id].get("coverage_mode") and (
-            not ranges or ranges.keys() != {str(number) for number in range(1, len(shots) + 1)}
-        ):
+        mode = clips[clip_id].get("coverage_mode")
+        if complete and mode and (not ranges or ranges.keys() != _shot_numbers(clips[clip_id])):
             raise ValueError(f"Selected take for {clip_id} needs an observed range for each planned shot")
         last_end = 0
         for number, spans in sorted((ranges or {}).items(), key=lambda item: int(item[0])):
             if int(number) > len(shots):
                 raise ValueError(f"Selected take for {clip_id} references unknown shot {number}")
-            if complete and shots[int(number) - 1].get("cut_reason") and not spans:
+            if complete and (mode or shots[int(number) - 1].get("cut_reason")) and not spans:
                 raise ValueError(f"Selected take for {clip_id} is missing required shot {number}")
             for span in spans:
                 start, end = span["in_seconds"], span["out_seconds"]
@@ -139,21 +155,24 @@ def validate_asset_handoff(manifest, plan, *, complete):
                 duration = asset.get("duration_seconds")
                 if duration is not None and end > duration:
                     raise ValueError(f"Observed shot {clip_id}/{number} ends outside its take")
-                if clips[clip_id].get("coverage_mode") == "multishot" and start < last_end:
+                if mode == "multishot" and start < last_end:
                     raise ValueError(f"Observed shot {clip_id}/{number} is out of order or overlaps another shot")
                 last_end = end
 
 
 def validate_edit_handoff(edit, manifest, plan):
     shot_map = _notes(edit).get("shot_map", {})
-    for clip in _notes(plan).get("clips", []):
-        if clip.get("coverage_mode") and _index_for_shots(clip) != shot_map.get(clip["id"], {}).keys():
-            raise ValueError(f"Edit needs a retained or omitted entry for each shot in {clip['id']}")
+    planned_clips = _index(_notes(plan).get("clips", []), "generation clip")
+    timed_clips = {clip_id for clip_id, clip in planned_clips.items() if clip.get("coverage_mode")}
+    for clip_id in timed_clips:
+        if _shot_numbers(planned_clips[clip_id]) != shot_map.get(clip_id, {}).keys():
+            raise ValueError(f"Edit needs a retained or omitted entry for each shot in {clip_id}")
     if not shot_map:
         return
     takes = _notes(manifest).get("selected_takes", {})
     assets = _index(manifest.get("assets", []), "asset")
     cuts = _index(edit["cuts"], "edit cut")
+    cut_starts = _concat_cut_starts(cuts) if timed_clips and edit["render_runtime"] == "ffmpeg" else {}
     for clip_id, shots in shot_map.items():
         if clip_id not in takes:
             raise ValueError(f"Edit shot map references unknown selected clip {clip_id}")
@@ -179,7 +198,44 @@ def validate_edit_handoff(edit, manifest, plan):
                     item["in_seconds"] <= start and end <= item["out_seconds"] for item in observed
                 ):
                     raise ValueError(f"Retained shot {clip_id}/{number} falls outside the observed shot")
+                if clip_id in timed_clips and cut_starts:
+                    for key, source_time in (("timeline_in_seconds", start), ("timeline_out_seconds", end)):
+                        expected = cut_starts[cut["id"]] + (source_time - cut["in_seconds"]) / cut.get("speed", 1)
+                        # Allow cumulative frame rounding across the concat segments.
+                        if not isclose(span[key], expected, rel_tol=0, abs_tol=(len(cuts) + 1) / 24):
+                            raise ValueError(f"Retained shot {clip_id}/{number} does not match the FFmpeg timeline")
+            if clip_id in timed_clips and asset and observed is not None:
+                _validate_retained_coverage(clip_id, number, shot, observed, asset, cuts)
 
 
-def _index_for_shots(clip):
+def _shot_numbers(clip):
     return {str(number) for number in range(1, len(clip["shots"]) + 1)}
+
+
+def _concat_cut_starts(cuts):
+    starts = {}
+    offset = 0
+    for cut_id, cut in cuts.items():
+        _positive(cut["in_seconds"], cut["out_seconds"], f"Cut {cut_id}")
+        starts[cut_id] = offset
+        offset += (cut["out_seconds"] - cut["in_seconds"]) / cut.get("speed", 1)
+    return starts
+
+
+def _validate_retained_coverage(clip_id, number, shot, observed, asset, cuts):
+    expected = []
+    for cut in cuts.values():
+        if cut["source"] in {asset["id"], asset["path"]}:
+            for item in observed:
+                start = max(cut["in_seconds"], item["in_seconds"])
+                end = min(cut["out_seconds"], item["out_seconds"])
+                if start < end:
+                    expected.append((cut["id"], start, end))
+    actual = [(span["cut_id"], span["source_in_seconds"], span["source_out_seconds"])
+              for span in shot["retained_ranges"]]
+    if len(expected) != len(actual) or any(
+        cut_a != cut_b or not isclose(start_a, start_b, abs_tol=1e-6)
+        or not isclose(end_a, end_b, abs_tol=1e-6)
+        for (cut_a, start_a, end_a), (cut_b, start_b, end_b) in zip(sorted(expected), sorted(actual))
+    ):
+        raise ValueError(f"Retained coverage for {clip_id}/{number} does not match the edit cuts")

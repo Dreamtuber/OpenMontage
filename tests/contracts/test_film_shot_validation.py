@@ -91,14 +91,33 @@ def test_handoff_checks_observed_and_retained_ranges(production):
     with pytest.raises(CheckpointValidationError, match="missing required shot"):
         write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": collapsed},
                          human_approved=True)
+    collapsed["metadata"]["romance_drama"]["selected_takes"]["clip-1"]["shot_ranges"] = {
+        "1": [], "2": [{"in_seconds": 12, "out_seconds": 24}],
+    }
+    with pytest.raises(CheckpointValidationError, match="missing required shot 1"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": collapsed},
+                         human_approved=True)
+    different_tool = deepcopy(manifest)
+    different_tool["assets"][0]["source_tool"] = "wan_cinai_video"
+    with pytest.raises(CheckpointValidationError, match="approved adapter"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": different_tool},
+                         human_approved=True)
     write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
     edit = {"version": "1.0", "render_runtime": "ffmpeg",
             "cuts": [{"id": "cut", "source": "take", "in_seconds": 0, "out_seconds": 24}],
             "metadata": {"romance_drama": {"shot_map": {"clip-1": {"1": {"retained_ranges": [
-                {"cut_id": "missing", "source_in_seconds": 1, "source_out_seconds": 11,
-                 "timeline_in_seconds": 0, "timeline_out_seconds": 10},
+                {"cut_id": "missing", "source_in_seconds": 0, "source_out_seconds": 12,
+                 "timeline_in_seconds": 0, "timeline_out_seconds": 12},
             ]}, "2": {"retained_ranges": [], "note": "Cutaway selected instead."}}}}}}
     with pytest.raises(CheckpointValidationError, match="Unknown cut"):
         write_checkpoint(folder, project, "edit", "completed", {"edit_decisions": edit})
-    edit["metadata"]["romance_drama"]["shot_map"]["clip-1"]["1"]["retained_ranges"][0]["cut_id"] = "cut"
+    retained = edit["metadata"]["romance_drama"]["shot_map"]["clip-1"]["1"]["retained_ranges"][0]
+    retained["cut_id"] = "cut"
+    with pytest.raises(CheckpointValidationError, match="does not match the edit cuts"):
+        write_checkpoint(folder, project, "edit", "completed", {"edit_decisions": edit})
+    edit["cuts"][0]["out_seconds"] = 12
+    retained.update(timeline_in_seconds=1000, timeline_out_seconds=1012)
+    with pytest.raises(CheckpointValidationError, match="timeline"):
+        write_checkpoint(folder, project, "edit", "completed", {"edit_decisions": edit})
+    retained.update(timeline_in_seconds=0, timeline_out_seconds=12)
     write_checkpoint(folder, project, "edit", "completed", {"edit_decisions": edit})

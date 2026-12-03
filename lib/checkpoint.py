@@ -575,7 +575,9 @@ def write_checkpoint(
                 validate_scene_plan(artifacts["scene_plan"], proposal["artifacts"]["proposal_packet"])
             elif stage == "assets":
                 plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
                 validate_asset_handoff(artifacts["asset_manifest"], plan["artifacts"]["scene_plan"],
+                                       proposal["artifacts"]["proposal_packet"],
                                        complete=status == "completed")
             elif stage == "edit":
                 assets = read_checkpoint(pipeline_dir, project_id, "assets")
