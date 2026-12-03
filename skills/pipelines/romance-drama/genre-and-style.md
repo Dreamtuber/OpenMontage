@@ -46,3 +46,10 @@ stage_skills:
 Use registered stage names. Add `dialogue_seconds_per_minute` with a `general` band and any named bands when the genre benefits from pacing defaults. OpenMontage takes the profile name from the filename. Built-in names such as `fantasy` and `romance-drama` resolve to the built-in files first. Use a distinct name for a project profile.
 
 For a different look within the same genre, select a different playbook from `styles/` or `styles/custom/` and approve the corresponding style references. For example, one fantasy profile can use either a realistic moonlit look or a watercolor look. Both can use the same spell trigger, rough motion markers and shot handoff.
+
+## Film references for playbooks
+
+Use Oklahoma State University's *Introduction to Film & TV* when defining how a playbook frames and covers a scene:
+
+- Frame size, camera angle and height, and camera movement. Use these when writing storyboard and camera notes. [Cinematography](https://open.library.okstate.edu/introfilmtv/part/cinematography/)
+- The action axis, matched eyelines, and shot/reverse shot. Use these when planning dialogue coverage and reviewing continuity at the cut. [Editing](https://open.library.okstate.edu/introfilmtv/part/editing/)
