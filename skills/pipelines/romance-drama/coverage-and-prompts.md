@@ -1,6 +1,6 @@
 # Screenplay-led film coverage and prompts
 
-Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See [framing and coverage](../../creative/directing/framing-and-coverage.md) for size, framing and shot purpose, [camera angles](../../creative/directing/camera-angles.md) for reproducible setups, and the [video prompting guide](../../creative/video-gen-prompting.md) for vocabulary.
+Read this in scene planning and asset generation alongside the corresponding stage director. Use the approved script as the handoff from writing, and use the shot plan and reference revisions as the source for each clip. See [framing and coverage](../../creative/directing/framing-and-coverage.md) for size, framing and shot purpose, [camera angles](../../creative/directing/camera-angles.md) for reproducible setups, and the [video prompting guide](../../creative/video-gen-prompting.md) for vocabulary.
 
 ## Direct the scene
 
