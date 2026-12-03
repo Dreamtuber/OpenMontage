@@ -126,6 +126,9 @@ Recommended metadata keys:
 > - Are confusable terms disambiguated? (dolly vs zoom, pan vs truck, bird's-eye vs aerial, fisheye vs barrel, full shot vs close-up)
 > - Are emotional adjectives ("epic", "moody", "cinematic") replaced with their visual causes (low-key lighting, slow push-in, anamorphic flare, deep shadows)?
 > - For multi-shot prompts and identity-anchored hero frames: is identity anchored verbatim across shots?
+> - For directed human performance, preserve the Outside appearance, playable
+>   actions, and timing from the scene plan. Treat Inside as acting context.
+>   Spoken and on-screen words follow the approved script and scene plan.
 >
 > **Step 3 — Post-caption pass.** Rewrite filling the missing aspects, fixing confusable terms, and replacing subjective language. The post-caption is what gets sent to the generation tool.
 >
