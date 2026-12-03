@@ -38,6 +38,11 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "genre_profile_default": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Default built-in genre profile for projects using this workflow."
+    },
     "production_modes": {
       "type": "array",
       "description": "Mutually exclusive ways this pipeline can be produced. The agent picks one at the idea stage and records it in the brief; the stage director skill reads it to constrain later choices (see skills/pipelines/screen-demo/idea-director.md).",
@@ -82,6 +87,12 @@
           "name": { "type": "string" },
           "agent": { "type": "string", "description": "Legacy: class name for Python-driven stages" },
           "skill": { "type": "string", "description": "Skill path for instruction-driven stages (e.g., pipelines/explainer/idea-director)" },
+          "supporting_skills": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true,
+            "description": "Shared skill paths read alongside the stage director."
+          },
           "required_artifacts_in": {
             "type": "array",
             "items": { "type": "string" },

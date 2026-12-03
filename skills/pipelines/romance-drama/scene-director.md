@@ -1,8 +1,8 @@
-# Scene Director — Romance Drama
+# Scene Director — Screenplay-Led Film
 
 Keep the canonical `scene_plan.scenes` ordered in final timeline time. In `scene_plan.metadata.romance_drama`, map those scenes to reusable location states, contiguous blocks and generation clips.
 
-Use [framing and coverage](../../creative/directing/framing-and-coverage.md) to choose shot sizes, setups and purposes. Apply them with the [romance coverage guide](coverage-and-prompts.md) to show each dramatic turn, the start state of each shot and the handoff between shots.
+Read the approved visual direction and selected genre's scene-planning instructions. Use [framing and coverage](../../creative/directing/framing-and-coverage.md) and the [coverage guide](coverage-and-prompts.md) to choose shot sizes, setups and purposes. Pair each storyboard thumbnail with a short note on camera and action, speech or sound, and the state reached at the end. Reserve the reference IDs needed once staging is approved.
 
 ## Location continuity
 
@@ -17,6 +17,7 @@ Use [framing and coverage](../../creative/directing/framing-and-coverage.md) to 
 - For each meaningful change, record the triggering scene or beat, previous and next positions, the path of movement, which seats remain occupied or become empty, and moving props. Use the planned shot's `entry_state` and `exit_state` to carry those facts forward. For blocking that affects a cut or reveal, add timed waypoints at turns, pauses, doorways or obstructions, with starting and ending body direction. A person moving within the room can share the same location block and generation clip.
 - Plan occupied and changed-occupancy reference variants whenever a wide, reverse or action shot should show them. Give each needed variant a view ID in `camera_views` and keep the same named camera for views that differ only in occupancy. Bind the exact occupied reference as the location input for the matching shot. For a shot with a seating transition, plan the correct opening reference, motivate the movement on screen, and anchor the next shot to the resulting occupancy.
 - When a usable Blender set exists, use the saved scene to place the people or their proxies and plan the named cameras for spatially dependent shots. Plan an overhead proof plus the actual perspectives for establishing views, reverse angles and blocked actions. On the overhead, draw labeled arrows for each character's movement between the blocking marks. Give the camera path its own labeled line if it moves. Check travel direction, passable clearance around furniture and people, and any crossing of the action axis. Track exit and entry direction at the two cameras when movement crosses a cut. If Blender coverage is unavailable, show the top-down layout and matching stills used to verify the change at the scene-plan review.
+- Review the proposed camera perspective in addition to the overhead. Note which actors, props and landmarks are visible, which are occluded, and when those states change during a move. Carry off-screen objects and people in the blocking record. Include their off-screen sound in prompt notes when it matters.
 
 ## Scene transitions
 

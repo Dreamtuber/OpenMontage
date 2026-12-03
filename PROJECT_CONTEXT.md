@@ -96,7 +96,7 @@ Each tool's `agent_skills[]` field bridges Layer 1 → Layer 3. See `skills/INDE
 | `clip-factory` | `pipeline_defs/clip-factory.yaml` | Short-form batch extraction |
 | `podcast-repurpose` | `pipeline_defs/podcast-repurpose.yaml` | Podcast repurposing |
 | `cinematic` | `pipeline_defs/cinematic.yaml` | Cinematic edit |
-| `romance-drama` | `pipeline_defs/romance-drama.yaml` | Screenplay-led relationship drama |
+| `romance-drama` | `pipeline_defs/romance-drama.yaml` | Screenplay-led films with selectable genre profiles and visual playbooks |
 | `documentary-montage` | `pipeline_defs/documentary-montage.yaml` | Retrieval-first documentary montage |
 | `animation` | `pipeline_defs/animation.yaml` | Animation-first |
 | `character-animation` | `pipeline_defs/character-animation.yaml` | Local rigged character animation |

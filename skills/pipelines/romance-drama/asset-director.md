@@ -1,6 +1,6 @@
-# Asset Director — Romance Drama
+# Asset Director — Screenplay-Led Film
 
-Use the approved scene plan and locked tool choices. Create or reuse reference assets before generating picture. Keep originals, approved references, Blender files, media outputs and review records under the project directory. Work in the dependency order base asset, required states, camera views, then takes.
+Use the approved scene plan, selected genre asset instructions, visual playbook and locked tool choices. Create or reuse reference assets before generating picture. Keep originals, approved references, Blender files, media outputs and review records under the project directory. Work in the dependency order base asset, required states, camera views, then takes. Store the approved look references and identify the location or shot family they control. Use the exact camera view to check geometry and occupancy.
 
 ## Preserve identity and state
 
@@ -18,6 +18,8 @@ For a shot with people, derive its occupied location still from that angle's cle
 When using Blender for spatially dependent shots, place the planned cast or proxies in the versioned scene and export the overhead proof and each needed named perspective at the correct state or frame. For moving characters, draw floor-plane curves with arrowheads through the approved marks on the overhead. Label the actor, start, turns, stop and timing. Use a separate Blender collection for the arrows and labels. Export one annotated overhead for blocking review and clean camera perspectives from the same set for submitted geometry inputs or derived stills. In `asset_manifest.metadata.camera_reference_provenance`, record the exact `.blend` asset, camera name, frame, rendered image ID, derived image ID when applicable, and the shot or take that used the reference. Show these outputs next to the approved stills during asset review. Count Blender as used for a shot when its rendered reference is submitted or is an input to the submitted still. Record the approved geometry evidence used for any alternate route.
 
 Before paying for a take, compare the intended visible cast and guests, seat or standing marks, and opening posture with the rendered and derived references. Check the planned exit state against the next shot. For movement, play or sample the start, turns and stop against the overhead arrows to confirm the actor clears obstacles, remains on the intended floor or stair, and enters the next angle on the planned mark. A contradictory clean plate or missing occupancy anchor is a continuity defect to fix before generation. Check a representative transition or occupied wide in the sample before generating the batch.
+
+For difficult movement, contact or a tracking reveal, preview the rough scene through the named camera. Retain only the anchors needed to communicate the action, such as start, obstacle or contact, and end. Keep intermediate motion open to natural performance. Use the intermediate marker in the prompt and review when the approved route only accepts first and last frames. Compare the entire movement in the sample with the approved route and timing.
 
 ## Generate and inspect
 

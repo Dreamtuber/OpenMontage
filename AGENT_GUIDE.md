@@ -56,6 +56,7 @@ When the user asks to make, create, produce, or generate any video content — a
 2. **Read the pipeline manifest.** `pipeline_defs/<pipeline>.yaml` — know the stages, tools, and quality gates.
 3. **Run preflight.** Discover available tools via the registry. Present the capability menu.
 4. **Execute stage by stage.** For EACH stage, read the stage director skill (`skills/pipelines/<pipeline>/<stage>-director.md`) BEFORE doing any work in that stage.
+   When the manifest has `genre_profile_default`, run `python -m lib.genre_profiles projects/<project-id> --stage <stage>` and read the returned stage director, shared skills and selected genre skills. Use the returned playbook if selected.
 5. **Read Layer 3 skills before calling tools.** Before using any tool with an `agent_skills` field, read the referenced skill in `.agents/skills/`. These contain provider-specific prompting guidance, parameter optimization, and quality techniques that dramatically improve output.
 
 **Do NOT:**
@@ -251,7 +252,7 @@ If the folder has tracks, the proposal and asset stages should present them as o
 | `clip-factory` | Many clips from one long source | beta |
 | `podcast-repurpose` | Podcast highlights and derivatives | beta |
 | `cinematic` | Trailer, teaser, and mood-led edits | production |
-| `romance-drama` | Screenplay-led romance and family drama with directed dialogue and reusable location continuity | beta |
+| `romance-drama` | Screenplay-led films with selectable genre instructions, visual playbooks and reusable location continuity | beta |
 | `documentary-montage` | Retrieval-first montage of real footage from free stock and open archives | beta |
 | `animation` | Motion-graphics and animation-first videos | production |
 | `character-animation` | Local rigged cartoon characters and reusable character acting | beta |
@@ -262,6 +263,8 @@ If the folder has tracks, the proposal and asset stages should present them as o
 | `framework-smoke` | Test: minimal 2-stage smoke test | test |
 
 > **Beta pipelines** have not been fully audited. They work, but expect rough edges. Mention this when the user selects one.
+
+For screenplay-led films, use the same `romance-drama` pipeline for romance, fantasy and custom genre profiles. The [film profile guide](skills/pipelines/romance-drama/genre-and-style.md) explains the proposal choices and how to retrieve the Markdown reading list before each stage.
 
 ## Mandatory Preflight
 

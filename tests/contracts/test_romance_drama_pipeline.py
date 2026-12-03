@@ -40,10 +40,7 @@ def test_romance_drama_is_discoverable_and_motion_led():
     assert {stage["skill"] for stage in manifest["stages"]} <= set(manifest["required_skills"])
     for stage in ("proposal", "script", "scene_plan", "assets", "publish"):
         assert get_stage_human_approval_default(manifest, stage) is True
-    assert manifest["metadata"]["dialogue_seconds_per_minute"] == {
-        "general": [36, 40],
-        "confrontation": [43, 50],
-    }
+    assert manifest["genre_profile_default"] == "romance-drama"
     assert {
         "minimax_video", "wan_fal_video", "wan_atlas_video", "wan_cinai_video",
         "wan_replicate_video",

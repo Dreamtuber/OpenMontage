@@ -229,9 +229,9 @@ Stage director skills teach the agent HOW to execute each pipeline stage. Each s
 | Compose Director | `pipelines/cinematic/compose-director.md` | `compose` | Grade and mix finishing, frame-treatment judgment |
 | Publish Director | `pipelines/cinematic/publish-director.md` | `publish` | Hero vs teaser packaging, poster-frame concepts |
 
-### Romance Drama Pipeline (`pipelines/romance-drama/`) — beta
+### Screenplay-Led Film Pipeline (`pipelines/romance-drama/`) — beta
 
-Use `romance-drama` for a supplied romance or family-drama screenplay. The [manifest](../pipeline_defs/romance-drama.yaml) links the stage directors and approval gates. The [scene director](pipelines/romance-drama/scene-director.md) plans long clips with several timed shots and reusable location states. The [asset director](pipelines/romance-drama/asset-director.md) tracks original and derived references, camera views, and approved takes. The [coverage and prompts guide](pipelines/romance-drama/coverage-and-prompts.md) connects blocking and shot choices to Wan 3.0 and MiniMax H3 prompts.
+Use `romance-drama` for a supplied screenplay and select a [genre profile and visual playbook](pipelines/romance-drama/genre-and-style.md). The [manifest](../pipeline_defs/romance-drama.yaml) links the shared stage directors and approval gates. The [scene director](pipelines/romance-drama/scene-director.md) plans long clips with several timed shots and reusable location states. The [asset director](pipelines/romance-drama/asset-director.md) tracks original and derived references, camera views, and approved takes. The [coverage and prompts guide](pipelines/romance-drama/coverage-and-prompts.md) connects blocking and shot choices to Wan 3.0 and MiniMax H3 prompts.
 
 ### Animation Pipeline (`pipelines/animation/`) — v2.0
 

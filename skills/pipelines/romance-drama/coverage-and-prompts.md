@@ -1,4 +1,4 @@
-# Romance drama coverage and prompts
+# Screenplay-led film coverage and prompts
 
 Read this with the script, scene and asset directors. Use the approved script, shot plan and reference revisions as the source for each clip. See [framing and coverage](../../creative/directing/framing-and-coverage.md) for size, framing and shot purpose, [camera angles](../../creative/directing/camera-angles.md) for reproducible setups, and the [video prompting guide](../../creative/video-gen-prompting.md) for vocabulary.
 
@@ -17,9 +17,10 @@ For example, a shot can open on the occupied chair in a medium-wide view. The ch
 
 ## Translate the approved shots
 
-- **Storyboard still.** Freeze the instant the shot opens. Show the correct hand, prop state, gaze and camera framing at that instant. Put any move or spoken line in the video prompt. Compare the still with the exact Blender view when geometry or contact matters.
+- **Storyboard still.** Freeze the instant the shot opens. Show the correct hand, prop state, gaze and camera framing at that instant. Add a short caption for action, camera, speech or sound, and end state. Carry that caption into the timed video prompt. Compare the still with the exact Blender view when geometry or contact matters.
 - **Video.** Choose from the approved route's actual modes. With a first frame, describe how the next action grows out of that pose. With two frames, describe the action between them and the state it reaches. In multi-reference mode, label each attachment by its submitted order and say which identity, costume, location, prop state or voice it controls. Use the storyboard as an external picture input only where the selected route supports that role.
 - **Timeline.** Turn the clip's ordered shot ranges into the provider's prompt syntax. In each shot carry the approved visible action, speaker and exact words, gaze, camera, and relevant sound. For voice heard across a cut, identify the speaker and whether their mouth is visible. A silent listener or B-roll insert can carry the previous voice and room tone. Preserve the original spoken language. State the approved accent per speaker, such as General American English (en-US), alongside the approved voice reference.
+- **Picture and sound.** Use the camera visibility notes to name the elements the audience should see and the sounds it should hear, including off-screen dialogue or effects. Reference the approved look for color and lighting, and put the hard constraints on movement, visibility and timing into the prompt.
 - **Handoff.** Compare the outgoing and incoming states for gaze, posture, hand, prop position, light and ambience. For a new clip that continues action, choose a frame from the accepted take with clean identity and the right story state. Use it only in the reference role supported by the next route. For a reverse angle, anchor geography with that camera's approved view. Verify the join with the actual takes after trimming.
 
 The accepted-frame practice adapts a concept from [StoryMem](https://github.com/Kevin-thu/StoryMem), which conditions new shots on selected frames from earlier shots.

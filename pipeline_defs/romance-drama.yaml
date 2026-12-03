@@ -1,16 +1,13 @@
 name: romance-drama
 version: "1.0"
 description: >
-  Screenplay-led romance and family drama with directed dialogue, longer multi-shot
-  generation clips, and reusable character, prop, and location states.
+  Screenplay-led films with selectable genre profiles, directed performance, and
+  reusable character, prop, and location states.
 category: cinematic
 stability: beta
 default_checkpoint_policy: guided
 
-metadata:
-  dialogue_seconds_per_minute:
-    general: [36, 40]
-    confrontation: [43, 50]
+genre_profile_default: romance-drama
 
 extensions:
   custom_scripts: true
@@ -35,6 +32,7 @@ required_skills:
   - creative/directing/framing-and-coverage
   - creative/directing/transitions
   - meta/reviewer
+  - meta/taste-direction
   - meta/checkpoint-protocol
   - meta/animation-runtime-selector
 
@@ -52,6 +50,7 @@ stages:
 
   - name: proposal
     skill: pipelines/romance-drama/proposal-director
+    supporting_skills: [meta/taste-direction]
     required_artifacts_in: [research_brief]
     produces: [proposal_packet, decision_log]
     tools_available: []
@@ -70,12 +69,17 @@ stages:
     checkpoint_required: true
     human_approval_default: true
     review_focus:
-      - Dialogue seconds per minute and emotional escalation are reviewed against the approved brief
+      - Performance timing and any dialogue targets are reviewed against the approved brief
     success_criteria:
       - Schema-valid script with exact lines, acting notes, dialogue timing, and state changes
 
   - name: scene_plan
     skill: pipelines/romance-drama/scene-director
+    supporting_skills:
+      - creative/directing/framing-and-coverage
+      - creative/directing/camera-angles
+      - creative/directing/transitions
+      - pipelines/romance-drama/coverage-and-prompts
     required_artifacts_in: [proposal_packet, script]
     produces: [scene_plan]
     tools_available: [frame_sampler]
@@ -86,6 +90,7 @@ stages:
       - Moving actors have direction arrows and waypoints on the overhead proof with clear routes through the set
       - Planned views identify occupied and changed-occupancy stills and any required Blender camera renders
       - Every shot specifies its opening framing, camera hold or timed move, and any cut to the next shot
+      - Storyboard notes and camera visibility agree with the planned blocking and sound
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
@@ -94,6 +99,7 @@ stages:
 
   - name: assets
     skill: pipelines/romance-drama/asset-director
+    supporting_skills: [pipelines/romance-drama/coverage-and-prompts]
     required_artifacts_in: [proposal_packet, script, scene_plan]
     produces: [asset_manifest]
     required_tools: [video_selector]
@@ -127,6 +133,7 @@ stages:
     review_focus:
       - Originals and variants resolve to the planned state and approved asset revision
       - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
+      - Approved look references and any timed previs markers agree with the submitted references
       - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
       - Selected takes link the submitted prompt and ordered references to the observed range of each planned shot
       - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
@@ -135,6 +142,7 @@ stages:
 
   - name: edit
     skill: pipelines/romance-drama/edit-director
+    supporting_skills: [creative/directing/transitions]
     required_artifacts_in: [proposal_packet, script, scene_plan, asset_manifest]
     produces: [edit_decisions]
     tools_available: [transcriber, frame_sampler]

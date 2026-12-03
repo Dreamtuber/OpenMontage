@@ -1,4 +1,4 @@
-# Compose Director — Romance Drama
+# Compose Director — Screenplay-Led Film
 
 Read the [cinematic compose director](../cinematic/compose-director.md) for the shared grade, audio and render-report checks. Call `video_compose` with `operation: render`, the approved proposal, `scene_plan.scenes` as the `scene_plan` input, edit decisions, asset manifest and an explicit project output path. The edit decisions carry the locked `render_runtime`, `renderer_family`, `composition_mode` and delivery promise. Resolve project-relative media before rendering. Run from the project directory with OpenMontage importable, or pass a transient copy of the asset manifest with verified absolute media paths. Keep the persisted paths project-relative.
 

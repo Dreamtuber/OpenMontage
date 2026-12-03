@@ -565,6 +565,20 @@ def write_checkpoint(
 
     validate_checkpoint(checkpoint)
 
+    if stage == "proposal" and status in {"awaiting_human", "completed"}:
+        plan = artifacts["proposal_packet"]["production_plan"]
+        profile = plan.get("genre_profile")
+        if profile is not None:
+            from lib.genre_profiles import validate_genre_profile
+            from lib.pipeline_loader import load_pipeline_readonly
+
+            try:
+                manifest = load_pipeline_readonly(pipeline_type or plan["pipeline"])
+                validate_genre_profile(manifest, profile, project_dir=marker_path.parent)
+            except (ValueError, OSError, jsonschema.ValidationError) as exc:
+                raise CheckpointValidationError(f"Invalid proposal genre profile: {exc}") from exc
+            _validate_style_playbook(plan.get("playbook"))
+
     # Reject invalid stage/artifact payloads before persisting their decisions.
     if "decision_log" in artifacts and isinstance(artifacts["decision_log"], dict):
         _merge_decision_log(pipeline_dir, project_id, artifacts["decision_log"])
