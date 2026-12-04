@@ -231,6 +231,8 @@ def _build_stage_rail(
 ARTIFACT_FILES = {
     "research_brief": "research_brief.json",
     "brief": "brief.json",
+    "screenplay_outline": "screenplay_outline.json",
+    "screenplay": "screenplay.json",
     "proposal_packet": "proposal_packet.json",
     "script": "script.json",
     "scene_plan": "scene_plan.json",

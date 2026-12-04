@@ -1,0 +1,5 @@
+# US Contemporary Drama — reference and take review
+
+Reuse the approved source state, wall and window placement, wardrobe and character reference for all angles. Build the practical/window relationship with proxies first when blocking or visibility needs proof. Use named camera renders for the master, the reverses and detail shots. Make the clean picture from the approved look and replace proxy materials and people with the correct production references.
+
+Review angles together. Locate the source and shadow side in world space, compare the relative brightness and color of faces, and check texture and background visibility. Confirm that moving reflections, screen light and light from an opening door change only on the planned cue. Look at a reverse cut and any held reaction at playback speed. Check for an unplanned hue swing and a face or hand that loses detail. Record observations with the reference asset IDs in the [lighting handoff](../../creative/directing/lighting-plan.md#work-an-example).

@@ -14,6 +14,8 @@ ARTIFACT_NAMES = [
     "research_brief",
     "proposal_packet",
     "brief",
+    "screenplay_outline",
+    "screenplay",
     "script",
     "character_design",
     "rig_plan",

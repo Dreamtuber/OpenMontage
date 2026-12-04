@@ -252,6 +252,7 @@ If the folder has tracks, the proposal and asset stages should present them as o
 | `clip-factory` | Many clips from one long source | beta |
 | `podcast-repurpose` | Podcast highlights and derivatives | beta |
 | `cinematic` | Trailer, teaser, and mood-led edits | production |
+| `screenplay-writing` | Rough script or premise to an approved screenplay, single episode by default or a selected series | beta |
 | `romance-drama` | Screenplay-led films with selectable genre instructions, visual playbooks and reusable location continuity | beta |
 | `documentary-montage` | Retrieval-first montage of real footage from free stock and open archives | beta |
 | `animation` | Motion-graphics and animation-first videos | production |
@@ -265,6 +266,8 @@ If the folder has tracks, the proposal and asset stages should present them as o
 > **Beta pipelines** have not been fully audited. They work, but expect rough edges. Mention this when the user selects one.
 
 For screenplay-led films, use the same `romance-drama` pipeline for romance, fantasy and custom genre profiles. The [film profile guide](skills/pipelines/romance-drama/genre-and-style.md) explains the proposal choices and how to retrieve the Markdown reading list before each stage.
+
+When the user wants to develop a rough draft into a screenplay, use [screenplay-writing](skills/pipelines/screenplay-writing/guide.md). It stops at the approved screenplay and its production export.
 
 ## Mandatory Preflight
 

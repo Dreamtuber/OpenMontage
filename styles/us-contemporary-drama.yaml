@@ -1,0 +1,37 @@
+identity:
+  name: US Contemporary Drama
+  category: cinematic
+  mood: Observational, intimate, grounded
+  pace: deliberate
+  best_for: Contemporary relationship and family films with visible, believable sources of light
+visual_language:
+  color_palette:
+    primary: ["#DBCCC0", "#9DB1B9"]
+    accent: ["#DAAA73", "#89A796"]
+    background: "#20272C"
+    text: "#FFF1E5"
+  composition: Ground the characters in ordinary spaces and let reaction dictate reframing.
+  texture: Natural skin and garment texture, lived-in interiors, restrained grain.
+typography:
+  headings: {font: Inter, weight: 600}
+  body: {font: Inter, weight: 400}
+motion:
+  transitions: [cut, dissolve]
+  animation_style: Restrained movement driven by blocking or attention.
+  pacing_rules: {}
+audio:
+  voice_style: Use each approved character voice and dialect.
+  music_mood: Sparse cues with room tone and dialogue in front.
+  music_volume: 0.12
+asset_generation:
+  image_prompt_prefix: Photographic contemporary drama with motivated light and natural skin detail.
+  consistency_anchors:
+    - Preserve the world-side direction and color of the approved source.
+    - Keep faces readable through a cut by matching shadow detail and exposure intent.
+quality_rules:
+  - Compare clean matched angles against one approved look reference for each lighting state.
+film_direction:
+  require_scene_lighting: true
+  stage_skills:
+    scene_plan: [film-looks/us-contemporary-drama/scene-plan]
+    assets: [film-looks/us-contemporary-drama/assets]

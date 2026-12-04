@@ -19,7 +19,7 @@ from schemas.artifacts import ARTIFACT_NAMES, validate_artifact
 # All known stages across all pipelines (used only for artifact name lookup).
 ALL_KNOWN_STAGES = frozenset([
     "research", "proposal", "idea", "script", "scene_plan",
-    "assets", "edit", "compose", "publish",
+    "assets", "edit", "compose", "publish", "outline", "screenplay",
 ])
 
 # Backward-compatible alias — existing code / tests that import STAGES still work.
@@ -31,6 +31,8 @@ CANONICAL_STAGE_ARTIFACTS = {
     "research": "research_brief",
     "proposal": "proposal_packet",
     "idea": "brief",
+    "outline": "screenplay_outline",
+    "screenplay": "screenplay",
     "script": "script",
     "scene_plan": "scene_plan",
     "assets": "asset_manifest",
@@ -326,7 +328,9 @@ def _enforce_stage_prerequisites(
 
     incomplete: list[str] = []
     unapproved: list[str] = []
-    for predecessor in stages[: stages.index(stage)]:
+    approved_predecessors = {}
+    preceding = stages[: stages.index(stage)]
+    for predecessor in preceding:
         path = _checkpoint_path(pipeline_dir, project_id, predecessor)
         if not path.exists():
             incomplete.append(predecessor)
@@ -352,6 +356,8 @@ def _enforce_stage_prerequisites(
             "human_approved"
         ):
             unapproved.append(predecessor)
+        else:
+            approved_predecessors[predecessor] = checkpoint
 
     if incomplete or unapproved:
         details = []
@@ -364,6 +370,12 @@ def _enforce_stage_prerequisites(
             + "; ".join(details)
             + f". Pipeline order: {stages}."
         )
+    if pipeline_type == "romance-drama" and "scene_plan" in approved_predecessors:
+        from lib.film_lighting import stale_lighting_stage
+
+        stale = stale_lighting_stage(approved_predecessors)
+        if stale in preceding:
+            raise CheckpointValidationError(f"Reapprove {stale} for the current film lighting plan")
 
 
 def _archive_superseded_checkpoint(path: Path, stage: str) -> None:
@@ -565,26 +577,72 @@ def write_checkpoint(
 
     validate_checkpoint(checkpoint)
 
+    if pipeline_type == "screenplay-writing" and status in {"awaiting_human", "completed"}:
+        from lib.screenplay_writing import validate_outline, validate_screenplay, writing_scope
+
+        try:
+            if stage == "idea":
+                writing_scope(artifacts["brief"], marker_path.parent)
+            else:
+                idea = read_checkpoint(pipeline_dir, project_id, "idea")
+                predecessor = idea
+                brief = idea["artifacts"]["brief"]
+                if stage == "outline":
+                    count = writing_scope(brief, marker_path.parent)
+                    validate_outline(artifacts["screenplay_outline"], count)
+                elif stage == "screenplay":
+                    predecessor = read_checkpoint(pipeline_dir, project_id, "outline")
+                    if datetime.fromisoformat(predecessor["timestamp"]) < datetime.fromisoformat(idea["timestamp"]):
+                        raise ValueError("Approve the outline against the latest brief before writing the screenplay")
+                    validate_screenplay(artifacts["screenplay"], predecessor["artifacts"]["screenplay_outline"],
+                                        complete=status == "completed", target_seconds=brief["target_duration_seconds"])
+                if status == "completed":
+                    previous = read_checkpoint(pipeline_dir, project_id, stage)
+                    if (previous and previous["status"] in {"awaiting_human", "completed"}
+                            and datetime.fromisoformat(previous["timestamp"]) < datetime.fromisoformat(predecessor["timestamp"])):
+                        raise ValueError(f"The approved input to {stage} changed; present a fresh draft for review first")
+        except ValueError as exc:
+            raise CheckpointValidationError(f"Invalid screenplay handoff: {exc}") from exc
+
     if (pipeline_type == "romance-drama" and stage in {"scene_plan", "assets", "edit"}
             and status in {"awaiting_human", "completed"}):
         from lib.film_handoff import validate_asset_handoff, validate_edit_handoff, validate_scene_plan
+        from lib.film_lighting import film_direction, lighting_requirements, validate_lighting_reviews
 
         try:
+            if stage in {"scene_plan", "assets"}:
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")["artifacts"]["proposal_packet"]
+                chosen = proposal["production_plan"].get("playbook") or style_playbook
+                lighting_required = film_direction(chosen).get("require_scene_lighting", False)
             if stage == "scene_plan":
-                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
-                validate_scene_plan(artifacts["scene_plan"], proposal["artifacts"]["proposal_packet"])
+                validate_scene_plan(artifacts["scene_plan"], proposal)
+                lighting_requirements(artifacts["scene_plan"], playbook=chosen, required=lighting_required)
             elif stage == "assets":
-                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
-                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
-                validate_asset_handoff(artifacts["asset_manifest"], plan["artifacts"]["scene_plan"],
-                                       proposal["artifacts"]["proposal_packet"],
-                                       complete=status == "completed")
+                scene = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                plan = scene["artifacts"]["scene_plan"]
+                complete = status == "completed"
+                validate_asset_handoff(artifacts["asset_manifest"], plan, proposal, complete=complete)
+                snapshot = validate_lighting_reviews(
+                    artifacts["asset_manifest"], plan, project_dir=marker_path.parent,
+                    playbook=chosen, required=lighting_required,
+                )
+                if snapshot:
+                    snapshot["scene_plan_timestamp"] = scene["timestamp"]
+                    checkpoint["metadata"] = {**checkpoint.get("metadata", {}), "lighting_review_snapshot": snapshot}
+                if complete:
+                    pending = read_checkpoint(pipeline_dir, project_id, "assets")
+                    if pending and pending["status"] == "awaiting_human":
+                        reviewed = pending.get("metadata", {}).get("lighting_review_snapshot")
+                        if reviewed != snapshot:
+                            raise ValueError("Changes to the plan or images require you to present the revised lighting review")
+                    elif snapshot:
+                        raise ValueError("Present lighting references at the asset review before completing assets")
             elif stage == "edit":
                 assets = read_checkpoint(pipeline_dir, project_id, "assets")
                 plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
                 validate_edit_handoff(artifacts["edit_decisions"], assets["artifacts"]["asset_manifest"],
                                       plan["artifacts"]["scene_plan"])
-        except ValueError as exc:
+        except (ValueError, OSError, jsonschema.ValidationError) as exc:
             raise CheckpointValidationError(f"Invalid film handoff: {exc}") from exc
 
     if stage == "proposal" and status in {"awaiting_human", "completed"}:
@@ -676,6 +734,8 @@ def get_completed_stages(
     """
     stages_to_check = get_pipeline_stages(pipeline_type)
     completed = []
+    checkpoints = {}
+    last_approved_at = None
     for stage in stages_to_check:
         cp = read_checkpoint(pipeline_dir, project_id, stage)
         if (
@@ -683,7 +743,21 @@ def get_completed_stages(
             and cp.get("status") == "completed"
             and (pipeline_type is None or cp.get("pipeline_type") == pipeline_type)
         ):
+            if pipeline_type == "screenplay-writing":
+                approved_at = datetime.fromisoformat(cp["timestamp"])
+                if last_approved_at is not None and approved_at < last_approved_at:
+                    break
+                last_approved_at = approved_at
             completed.append(stage)
+            if pipeline_type == "romance-drama":
+                checkpoints[stage] = cp
+        elif pipeline_type == "screenplay-writing":
+            break
+    if "scene_plan" in checkpoints:
+        from lib.film_lighting import stale_lighting_stage
+
+        if stale := stale_lighting_stage(checkpoints):
+            return [stage for stage in stages_to_check[:stages_to_check.index(stale)] if stage in checkpoints]
     return completed
 
 
