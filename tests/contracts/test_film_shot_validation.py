@@ -2,7 +2,8 @@ from copy import deepcopy
 
 import pytest
 
-from lib.checkpoint import CheckpointValidationError, init_project, write_checkpoint
+from lib.checkpoint import CheckpointValidationError, init_project, read_checkpoint, write_checkpoint
+from lib.genre_profiles import project_stage_instructions
 from tests.contracts.test_phase0_contracts import sample_artifact
 
 
@@ -69,6 +70,79 @@ def test_checkpoint_rejects_invalid_shot_plans(production, change, message):
         item[field] = value
     with pytest.raises(CheckpointValidationError, match=message):
         write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+
+
+def test_playbook_loads_its_stage_skills_and_requires_scene_lighting(production):
+    folder, project, plan = production
+    proposal = read_checkpoint(folder, project, "proposal")["artifacts"]["proposal_packet"]
+    proposal["production_plan"]["playbook"] = "us-contemporary-drama"
+    write_checkpoint(folder, project, "proposal", "completed", {"proposal_packet": proposal}, human_approved=True)
+    instructions = project_stage_instructions(folder / project, "scene_plan")
+    assert instructions["playbook"] == "us-contemporary-drama"
+    assert instructions["skills"][-1].endswith("/film-looks/us-contemporary-drama/scene-plan.md")
+    assert project_stage_instructions(folder / project, "assets")["skills"][-1].endswith(
+        "/film-looks/us-contemporary-drama/assets.md"
+    )
+    plan["style_playbook"] = "us-contemporary-drama"
+
+    with pytest.raises(CheckpointValidationError, match="lighting state"):
+        write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+    note = plan["metadata"]["romance_drama"]
+    lighting = {
+        "location_state_id": "room", "mood": "Trust gives way to distance",
+        "sources": [{"id": "L1", "source": "Window by the door", "direction": "From room west",
+                     "quality": "Soft", "color": "Neutral daylight"}],
+        "exposure_anchor": "Keep both faces legible in the reverse angles",
+        "look_reference_asset_id": "day-look",
+    }
+    note["lighting_states"] = {"day": lighting, "night": {
+        **lighting, "mood": "The room recedes", "look_reference_asset_id": "night-look",
+    }}
+    note["lighting_by_scene"] = {"S1": "day"}
+    write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+    shot = note["clips"][0]["shots"][1]
+    shot["lighting_change"] = {"state_id": "night", "at_seconds": 11, "cue": "Door closes"}
+    with pytest.raises(CheckpointValidationError, match="lighting change"):
+        write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+    shot["lighting_change"]["at_seconds"] = 18
+    write_checkpoint(folder, project, "scene_plan", "completed", {"scene_plan": plan}, human_approved=True)
+
+    def image(asset_id):
+        return {"id": asset_id, "type": "image", "path": f"assets/{asset_id}.png",
+                "source_tool": "blender_world", "scene_id": "S1"}
+
+    manifest = {
+        "version": "1.0",
+        "assets": [image(name) for name in ("day-look", "day-wide", "day-reverse", "night-look", "night-reverse")] + [
+            {"id": "take", "type": "video", "path": "assets/take.mp4", "source_tool": "seedance_cinai_video",
+             "scene_id": "S1", "duration_seconds": 24}
+        ],
+        "metadata": {"romance_drama": {"selected_takes": {"clip-1": {
+            "asset_id": "take", "reference_asset_ids": ["day-look"],
+            "shot_ranges": {"1": [{"in_seconds": 0, "out_seconds": 12}],
+                            "2": [{"in_seconds": 12, "out_seconds": 24}]},
+        }}}},
+    }
+    with pytest.raises(CheckpointValidationError, match="lighting review"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
+    manifest["metadata"]["lighting_reviews"] = {"day": {
+        "camera_refs": {"two-shot": "day-wide", "reverse": "day-reverse"},
+        "notes": "Matched window direction and shadow detail.",
+    }}
+    with pytest.raises(CheckpointValidationError, match="lighting review for night"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
+    manifest["metadata"]["lighting_reviews"]["night"] = {
+        "camera_refs": {"reverse": "night-reverse"},
+        "notes": "The key dims at the door cue, with both faces still readable.",
+    }
+    write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
+    proposal["production_plan"]["playbook"] = "fantasy-adventure"
+    write_checkpoint(folder, project, "proposal", "completed", {"proposal_packet": proposal}, human_approved=True)
+    assert project_stage_instructions(folder / project, "scene_plan")["skills"][-1].endswith(
+        "/film-looks/fantasy-adventure/scene-plan.md"
+    )
+    with pytest.raises(CheckpointValidationError, match="current approved style playbook"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
 
 
 def test_handoff_checks_observed_and_retained_ranges(production):

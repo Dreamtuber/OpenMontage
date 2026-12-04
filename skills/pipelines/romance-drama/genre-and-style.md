@@ -47,6 +47,8 @@ Use registered stage names. Add `dialogue_seconds_per_minute` with a `general` b
 
 For a different look within the same genre, select a different playbook from `styles/` or `styles/custom/` and approve the corresponding style references. For example, one fantasy profile can use either a realistic moonlit look or a watercolor look. Both can use the same spell trigger, rough motion markers and shot handoff.
 
+For screenplay-led production, `us-contemporary-drama` and `fantasy-adventure` add their own Markdown instructions to the scene and asset stages. Other playbooks can declare the same `film_direction.stage_skills` lists using existing skill paths under `skills/`. When `film_direction.require_scene_lighting` is enabled, the scene-plan approval requires a [lighting decision for each planned scene](../../creative/directing/lighting-plan.md), and asset completion requires comparisons using that scene's actual camera views.
+
 ## Film references for playbooks
 
 The manifest gives every genre the shared [Film and Television Direction guide](../../creative/directing/film-language.md) at script, scene plan and edit. It applies Graig Uhlin's *Introduction to Film & TV* to viewer knowledge, staging, camera, cuts, sound, documentary evidence and episode structure.

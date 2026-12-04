@@ -121,6 +121,8 @@ def load_approved_episode(project, number):
 
 def _scene_text(scene, cast):
     paragraphs = []
+    if scene.get("lighting_cue"):
+        paragraphs.append(f"LIGHT — {scene['lighting_cue']}")
     for block in scene["blocks"]:
         if block["kind"] == "dialogue":
             lines = [cast[block["speaker_id"]]["name"]]

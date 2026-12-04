@@ -81,6 +81,23 @@
     "metadata": {
       "type": "object",
       "properties": {
+        "lighting_reviews": {
+          "type": "object",
+          "description": "Reference images reviewed for each approved lighting state.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["camera_refs", "notes"],
+            "properties": {
+              "camera_refs": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": { "type": "string", "minLength": 1 }
+              },
+              "notes": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
         "romance_drama": {
           "type": "object",
           "required": ["selected_takes"],

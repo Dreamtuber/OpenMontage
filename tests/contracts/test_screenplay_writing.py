@@ -43,6 +43,7 @@ def artifacts(count=1, target=11):
         screenplay["episodes"].append({
             "number": number, "title": f"Episode {number}", "entry_state": entry, "exit_state": exit_state,
             "scenes": [{"id": f"E{number}-S1", "heading": "INT. WORKSHOP - NIGHT",
+                        "lighting_cue": "The hall light comes on when the key turns.",
                         "beat_ids": [f"beat-{number}"], "blocks": [
                             {"id": f"E{number}-A1", "kind": "action", "text": "Linh turns the key.",
                              "seconds": 7.5},
@@ -69,10 +70,13 @@ def test_single_episode_default_and_production_handoff(tmp_path):
     approve(tmp_path, project.name, "screenplay", "screenplay", screenplay)
 
     selected, cast = load_approved_episode(project, 1)
-    assert "Linh\nI thought you’d locked this forever." in render_screenplay(selected, cast)
+    rendered = render_screenplay(selected, cast)
+    assert "Linh\nI thought you’d locked this forever." in rendered
+    assert "LIGHT — The hall light comes on when the key turns." in rendered
     production = to_production_script(selected, cast)
     validate_artifact("script", production)
     assert production["sections"][0]["id"] == "E1-S1"
+    assert "The hall light comes on when the key turns." in production["sections"][0]["text"]
     assert production["total_duration_seconds"] == 11
     lines = production["metadata"]["romance_drama"]["line_intervals"]
     assert lines[0]["id"] == "E1-L1" and lines[0]["speaker"] == "Linh"

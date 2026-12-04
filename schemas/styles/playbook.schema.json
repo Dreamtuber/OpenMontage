@@ -194,6 +194,21 @@
       "minItems": 1
     },
     "taste_profile": { "$ref": "#/$defs/taste_profile" },
+    "film_direction": {
+      "type": "object",
+      "properties": {
+        "require_scene_lighting": { "type": "boolean" },
+        "stage_skills": {
+          "type": "object",
+          "properties": {
+            "scene_plan": { "$ref": "#/$defs/film_skill_paths" },
+            "assets": { "$ref": "#/$defs/film_skill_paths" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "chart_palette": {
       "description": "Ordered array of hex colors for chart data series.",
       "type": "array",
@@ -250,6 +265,11 @@
     }
   },
   "$defs": {
+    "film_skill_paths": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^([a-z0-9-]+/)*[a-z0-9-]+$" },
+      "uniqueItems": true
+    },
     "font_spec": {
       "type": "object",
       "required": ["font"],

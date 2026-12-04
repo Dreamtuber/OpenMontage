@@ -1,0 +1,37 @@
+identity:
+  name: Fantasy Adventure
+  category: cinematic
+  mood: Tactile, adventurous, with selective wonder
+  pace: moderate
+  best_for: Fantasy with distinct natural, practical and story-driven magical light
+visual_language:
+  color_palette:
+    primary: ["#ADC0AE", "#C3C9D2"]
+    accent: ["#F0BD78", "#86CBD1"]
+    background: "#1C2530"
+    text: "#FCF4DF"
+  composition: Use depth and visible routes, then isolate the detail that reveals a rule.
+  texture: Weathered natural materials, readable silhouettes and controlled atmosphere.
+typography:
+  headings: {font: Georgia, weight: 700}
+  body: {font: Inter, weight: 400}
+motion:
+  transitions: [cut, dissolve]
+  animation_style: Give entrances and discoveries readable beginnings, reveals and holds.
+  pacing_rules: {}
+audio:
+  voice_style: Use the approved voices and spoken languages for the setting.
+  music_mood: Leave space for natural ambience, practical sound and story-significant effects.
+  music_volume: 0.14
+asset_generation:
+  image_prompt_prefix: Cinematic fantasy adventure with tactile materials, clear silhouettes and motivated light.
+  consistency_anchors:
+    - Separate the base source from an emitter that appears only during a cue.
+    - Carry the established hue, reach and time of the emitter across matching views.
+quality_rules:
+  - Verify the base look and cue-driven variants from the cameras that use them.
+film_direction:
+  require_scene_lighting: true
+  stage_skills:
+    scene_plan: [film-looks/fantasy-adventure/scene-plan]
+    assets: [film-looks/fantasy-adventure/assets]

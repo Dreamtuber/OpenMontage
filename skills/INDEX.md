@@ -102,6 +102,7 @@ Key capability families to look for in the output:
 | Camera Angles | `creative/directing/camera-angles.md` | Angle, eyeline and framing choices for character, power and space | — |
 | Framing and Coverage | `creative/directing/framing-and-coverage.md` | Shot sizes, framing setups, inserts, cutaways and reactions | — |
 | Scene Transitions | `creative/directing/transitions.md` | Picture joins, coverage for hidden cuts and separate sound leads or tails | — |
+| Lighting Plans | `creative/directing/lighting-plan.md` | Source direction, approved look states, timed changes and camera reference review | `blender_world` |
 | Enhancement Strategy | `creative/enhancement-strategy.md` | Overlay placement and density | `ffmpeg` |
 | Data Visualization | `creative/data-visualization.md` | Chart type selection, animation, label placement | `d3-viz`, `remotion-best-practices` |
 | Video Stitching | `creative/video-stitching.md` | Multi-clip assembly, AI clip chaining, spatial composition | `ffmpeg`, `video-toolkit` |

@@ -1,0 +1,21 @@
+# US Contemporary Drama — scene and lighting
+
+Use this look for a contemporary photographic setting and intimate performance. Apply the project's actual audience and character choices. Build visual distance or closeness through where people sit, what each can see, and when either leaves the shared frame.
+
+## Choose the condition
+
+| Setting | Start with | Decide for this scene |
+| --- | --- | --- |
+| Home by day | Window light, with room surfaces contributing bounce | Whether the people share the window side and whether the background remains legible. |
+| Home at night | A lamp, doorway or kitchen fixture already motivated by the room | Where the light pool stops, whose face needs shadow detail and whether a character can move into or out of the source. |
+| Institutional interior | Ceiling fixtures, a window, or both when the space calls for it | Which source dominates the faces and what the cooler or flatter room does to the encounter. |
+| Exterior night or dark interior | Street, porch or vehicle light tied to a visible location | Which sources are steady, which pass through and when any change should affect the action. |
+
+## Plan the shot family
+
+1. Name the matter at stake and decide what the audience should read at the turn, such as a held look, a hand withdrawing, or another person's reaction. Protect that cue when tightening the shot.
+2. Record the main source in room coordinates, its height, softness and apparent color. Describe the relative fill and any shadow detail to keep. Check each subject's skin texture, specular highlight and separation from the background against that subject's reference.
+3. Block the master and the reverses under the same condition. Mark where the source appears in each setup, whether it is off screen, and which visible object makes the direction accountable. Review a cut across the two camera views before adding an insert.
+4. When a practical source switches or a person crosses a light boundary, plan the trigger and the start and end conditions. For a purely creative change, record its purpose and the angle or beat that earns it.
+
+For example, an aggrieved sibling sits beside the kitchen doorway while the other stays at the table. A single warm ceiling fixture pools on the table. The doorway side of the first face remains readable from wall bounce. Let the master establish those positions, then use the reverse to show who steps into the light when the balance changes. [ASC case study on motivated source lighting](https://theasc.com/article/la-confidential/)

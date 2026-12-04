@@ -124,12 +124,16 @@ def project_stage_instructions(
     profile = plan.get("genre_profile") if preview_profile is None else None
     if profile is None:
         profile = load_genre_profile(manifest, preview_profile, project_dir=project_dir)
+    from lib.film_lighting import film_direction
+
+    playbook = plan.get("playbook") or marker.get("style_playbook")
+    skills = stage_skill_paths(manifest, stage_name, profile, project_dir=project_dir)
+    for skill in film_direction(playbook).get("stage_skills", {}).get(stage_name, []):
+        skills.append(_skill_path(ROOT, f"skills/{skill}.md"))
     instructions = {
         "genre_profile": profile,
-        "playbook": plan.get("playbook") or marker.get("style_playbook"),
-        "skills": [str(path) for path in stage_skill_paths(
-            manifest, stage_name, profile, project_dir=project_dir,
-        )],
+        "playbook": playbook,
+        "skills": list(dict.fromkeys(str(path) for path in skills)),
     }
     if preview_profile is not None:
         instructions["preview"] = True

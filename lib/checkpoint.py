@@ -597,23 +597,28 @@ def write_checkpoint(
     if (pipeline_type == "romance-drama" and stage in {"scene_plan", "assets", "edit"}
             and status in {"awaiting_human", "completed"}):
         from lib.film_handoff import validate_asset_handoff, validate_edit_handoff, validate_scene_plan
+        from lib.film_lighting import film_direction, lighting_requirements, validate_lighting_reviews
 
         try:
+            if stage in {"scene_plan", "assets"}:
+                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")["artifacts"]["proposal_packet"]
+                chosen = proposal["production_plan"].get("playbook") or style_playbook
+                lighting_required = film_direction(chosen).get("require_scene_lighting", False)
             if stage == "scene_plan":
-                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
-                validate_scene_plan(artifacts["scene_plan"], proposal["artifacts"]["proposal_packet"])
+                validate_scene_plan(artifacts["scene_plan"], proposal)
+                lighting_requirements(artifacts["scene_plan"], playbook=chosen, required=lighting_required)
             elif stage == "assets":
-                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
-                proposal = read_checkpoint(pipeline_dir, project_id, "proposal")
-                validate_asset_handoff(artifacts["asset_manifest"], plan["artifacts"]["scene_plan"],
-                                       proposal["artifacts"]["proposal_packet"],
-                                       complete=status == "completed")
+                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")["artifacts"]["scene_plan"]
+                complete = status == "completed"
+                validate_asset_handoff(artifacts["asset_manifest"], plan, proposal, complete=complete)
+                validate_lighting_reviews(artifacts["asset_manifest"], plan,
+                                          playbook=chosen, required=lighting_required, complete=complete)
             elif stage == "edit":
                 assets = read_checkpoint(pipeline_dir, project_id, "assets")
                 plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
                 validate_edit_handoff(artifacts["edit_decisions"], assets["artifacts"]["asset_manifest"],
                                       plan["artifacts"]["scene_plan"])
-        except ValueError as exc:
+        except (ValueError, OSError, jsonschema.ValidationError) as exc:
             raise CheckpointValidationError(f"Invalid film handoff: {exc}") from exc
 
     if stage == "proposal" and status in {"awaiting_human", "completed"}:
