@@ -104,6 +104,9 @@ def test_playbook_loads_its_stage_skills_and_requires_scene_lighting(production)
     unlit["scenes"].append({**plan["scenes"][0], "id": "S2"})
     with pytest.raises(CheckpointValidationError, match="lighting state: S2"):
         write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": unlit})
+    unlit["metadata"]["romance_drama"]["lighting_by_scene"]["S2"] = "day"
+    with pytest.raises(CheckpointValidationError, match="camera shots: S2"):
+        write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": unlit})
     write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
     shot = note["clips"][0]["shots"][1]
     shot["lighting_change"] = {"state_id": "night", "at_seconds": 11, "cue": "Door closes"}
@@ -163,6 +166,19 @@ def test_playbook_loads_its_stage_skills_and_requires_scene_lighting(production)
     changed["metadata"]["lighting_reviews"]["night"]["camera_refs"]["reverse"] = "night-reverse-alt"
     with pytest.raises(CheckpointValidationError, match="present the revised lighting review"):
         write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": changed}, human_approved=True)
+    same_id = deepcopy(manifest)
+    next(asset for asset in same_id["assets"] if asset["id"] == "night-reverse")["path"] = "assets/night-reverse-alt.png"
+    with pytest.raises(CheckpointValidationError, match="present the revised lighting review"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": same_id}, human_approved=True)
+    plan["metadata"]["romance_drama"]["lighting_states"]["day"]["mood"] = "A new approved interpretation"
+    write_checkpoint(folder, project, "scene_plan", "completed", {"scene_plan": plan}, human_approved=True)
+    with pytest.raises(CheckpointValidationError, match="present the revised lighting review"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
+    write_checkpoint(folder, project, "assets", "awaiting_human", {"asset_manifest": manifest})
+    Image.new("RGB", (8, 8), "#333333").save(folder / project / "assets/night-reverse.png")
+    with pytest.raises(CheckpointValidationError, match="present the revised lighting review"):
+        write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
+    write_checkpoint(folder, project, "assets", "awaiting_human", {"asset_manifest": manifest})
     write_checkpoint(folder, project, "assets", "completed", {"asset_manifest": manifest}, human_approved=True)
     proposal["production_plan"]["playbook"] = "fantasy-adventure"
     write_checkpoint(folder, project, "proposal", "completed", {"proposal_packet": proposal}, human_approved=True)

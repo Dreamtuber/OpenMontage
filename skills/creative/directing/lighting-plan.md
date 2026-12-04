@@ -26,3 +26,5 @@ Two people talk at a kitchen table. A doorway fixture lights the room at the sta
 ```
 
 Before the asset review, register the look image and separate project image files for each camera and lighting-state pair. For a change in one shot, show both conditions through that camera. In `asset_manifest.metadata.lighting_reviews`, key the records by lighting state, enter `camera_refs` as a camera-view-ID to image-asset-ID map, and write `notes` describing what was reviewed. Check readable faces, source direction, retained shadow detail and the exposure or color changes specified by the plan. Inspect the representative video join for the same cues before batching. A different approved look or a revised scene plan returns the relevant downstream stages to review.
+
+The pending asset checkpoint records the approved scene-plan version and a fingerprint of each image. Present the comparison again when the scene plan or the reviewed files change. For typed film resume, call `get_next_stage(pipeline_dir, project_name, "romance-drama")` so a stale lighting review is surfaced.

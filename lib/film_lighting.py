@@ -1,6 +1,7 @@
 """Validate per-scene film lighting and its reference handoff."""
 
 from datetime import datetime
+from hashlib import sha256
 
 from styles.playbook_loader import load_playbook
 
@@ -72,6 +73,10 @@ def lighting_requirements(plan, *, playbook=None, required=False):
             filmed.update(block["scene_ids"])
         if missing := sorted(filmed - assignments.keys()):
             raise ValueError(f"Scenes need a default lighting state: {', '.join(missing)}")
+        generated = {scene["id"] for scene in plan["scenes"] if scene["type"] == "generated"}
+        covered = {shot["scene_id"] for clip in clips for shot in clip["shots"]}
+        if missing := sorted(generated - covered):
+            raise ValueError(f"Generated scenes need planned camera shots: {', '.join(missing)}")
 
     expected = {}
     active_states = {}
@@ -107,7 +112,7 @@ def lighting_requirements(plan, *, playbook=None, required=False):
 
 
 def validate_lighting_reviews(manifest, plan, *, project_dir, playbook=None, required=False):
-    """Check the look and comparable camera images exist before asset approval."""
+    """Validate and fingerprint the exact images and notes for asset approval."""
     expected = lighting_requirements(plan, playbook=playbook, required=required)
     reviews = manifest.get("metadata", {}).get("lighting_reviews", {})
     if expected.keys() - reviews.keys():
@@ -117,6 +122,7 @@ def validate_lighting_reviews(manifest, plan, *, project_dir, playbook=None, req
     images = {asset["id"]: asset["path"] for asset in manifest["assets"] if asset["type"] == "image"}
     root = project_dir.resolve()
     used_camera_paths = set()
+    reviewed_paths = {}
     for state_id, review in reviews.items():
         if state_id not in expected:
             raise ValueError(f"Lighting review references unused or unknown state {state_id!r}")
@@ -129,8 +135,24 @@ def validate_lighting_reviews(manifest, plan, *, project_dir, playbook=None, req
         paths = {ref: (root / images[ref]).resolve() for ref in refs}
         if any(not path.is_relative_to(root) or not path.is_file() for path in paths.values()):
             raise ValueError(f"Lighting review {state_id!r} needs each image file inside the project")
+        reviewed_paths.update(paths)
         for asset_id in cameras.values():
             path = paths[asset_id]
             if path in used_camera_paths:
                 raise ValueError(f"Lighting review {state_id!r} needs a distinct camera image for each state and view")
             used_camera_paths.add(path)
+    if reviews:
+        return {
+            "reviews": reviews,
+            "images": {asset_id: {"path": path.relative_to(root).as_posix(), "sha256": _digest(path)}
+                       for asset_id, path in reviewed_paths.items()},
+        }
+    return None
+
+
+def _digest(path):
+    fingerprint = sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            fingerprint.update(chunk)
+    return fingerprint.hexdigest()

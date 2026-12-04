@@ -618,19 +618,25 @@ def write_checkpoint(
                 validate_scene_plan(artifacts["scene_plan"], proposal)
                 lighting_requirements(artifacts["scene_plan"], playbook=chosen, required=lighting_required)
             elif stage == "assets":
-                plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")["artifacts"]["scene_plan"]
+                scene = read_checkpoint(pipeline_dir, project_id, "scene_plan")
+                plan = scene["artifacts"]["scene_plan"]
                 complete = status == "completed"
                 validate_asset_handoff(artifacts["asset_manifest"], plan, proposal, complete=complete)
-                validate_lighting_reviews(artifacts["asset_manifest"], plan,
-                                          project_dir=marker_path.parent,
-                                          playbook=chosen, required=lighting_required)
+                snapshot = validate_lighting_reviews(
+                    artifacts["asset_manifest"], plan, project_dir=marker_path.parent,
+                    playbook=chosen, required=lighting_required,
+                )
+                if snapshot:
+                    snapshot["scene_plan_timestamp"] = scene["timestamp"]
+                    checkpoint["metadata"] = {**checkpoint.get("metadata", {}), "lighting_review_snapshot": snapshot}
                 if complete:
                     pending = read_checkpoint(pipeline_dir, project_id, "assets")
                     if pending and pending["status"] == "awaiting_human":
-                        previous = pending["artifacts"]["asset_manifest"].get("metadata", {}).get("lighting_reviews", {})
-                        current = artifacts["asset_manifest"].get("metadata", {}).get("lighting_reviews", {})
-                        if previous != current:
-                            raise ValueError("Changes to reference images need you to present the revised lighting review")
+                        reviewed = pending.get("metadata", {}).get("lighting_review_snapshot")
+                        if reviewed != snapshot:
+                            raise ValueError("Changes to the plan or images require you to present the revised lighting review")
+                    elif snapshot:
+                        raise ValueError("Present lighting references at the asset review before completing assets")
             elif stage == "edit":
                 assets = read_checkpoint(pipeline_dir, project_id, "assets")
                 plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
