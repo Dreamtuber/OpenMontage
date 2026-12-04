@@ -49,6 +49,8 @@ For difficult movement, contact or a tracking reveal, preview the rough scene th
 
 ## Generate and inspect
 
+Before a paid sample or batch, estimate the approved work that remains to be submitted on the selected route. Include known reference-media charges and any approved retry allowance. When the provider exposes a balance, compare the available credits in the same units and record when they were checked. Record an unavailable balance or unpriced inputs explicitly. If there is a known shortfall, hold the affected sample or batch and surface the blocker. Record any approved change in scope. Keep the estimate, completed outputs, submitted job IDs, exact references and unsent clip IDs in the asset checkpoint metadata. Update the job record when an ID becomes available. On resume, reconcile the recorded jobs before submitting more clips.
+
 Carry the shot's **Inside / Outside** direction into the timed prompt. Use the character's intention as acting context and preserve the planned appearance, action and trigger. Keep the approved words and any off-screen speech assignments. In the selected take, verify that the filmed cue reads at the planned moment.
 
 Use the [provider prompt examples](coverage-and-prompts.md#wan-30-and-minimax-h3-examples) to translate the approved coverage and dialogue into the selected route's prompt syntax. Copy shot size, hold or movement, movement timing and cut points from the shot-level camera plan. Resolve any conflict between the plan, attached reference and prompt before submitting a take. Preserve planned audio handles for transitions between clips. For an internal sound lead, assign the incoming voice or sound once and specify when it begins under the previous picture and who is off screen.

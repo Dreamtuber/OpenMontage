@@ -2,6 +2,8 @@
 
 Propose the source scene range, target runtime and frame format, audience, audience-facing hook, and dramatic ending. Ground the options in the same screenplay and call out any proposed dialogue or story changes for approval. The delivery promise is motion-led and requires motion. Include the intended cast, prop states, reusable locations, and the smallest sample that tests both a performance turn and a continuity join.
 
+When proposing the US Contemporary Drama playbook (`us-contemporary-drama`), record the intended opening response, the specific sight or sound that prompts it, and the question or choice that carries the viewer into the next beat in `proposal_packet.metadata.opening_review`. Use the [opening review guide](../../../docs/us-contemporary-drama-production-review.md#opening) to keep the decision tied to the screenplay.
+
 Select the [genre profile and visual playbook](genre-and-style.md) separately. Read the script brief and [taste direction](../../meta/taste-direction.md) before proposing the look. Show a representative mood reference for each major look when it matters to continuity. Load the selected genre profile into `production_plan.genre_profile` and set the approved playbook name in `production_plan.playbook` when using one. Log the genre with category `pipeline_selection` and subject `Genre profile`, and log the playbook separately.
 
 Present any genre dialogue targets with the requested acting style and long-clip approach. Record project-specific bands in `proposal_packet.metadata.romance_drama.dialogue_seconds_per_minute` when they are approved. Estimate both initial generation and selective retries. Treat the generation clip as a provider request and the final cut as an editorial decision.

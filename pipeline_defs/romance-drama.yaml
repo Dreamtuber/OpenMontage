@@ -69,6 +69,7 @@ stages:
     human_approval_default: true
     review_focus:
       - Approve delivery scope, spoken language and accent, acting direction, provider and render runtime
+      - With the US Contemporary Drama playbook the opening review identifies an audience response, a visible or audible cue, and a reason to continue
     success_criteria:
       - Schema-valid proposal_packet with a motion-required delivery promise
 
@@ -83,6 +84,7 @@ stages:
     review_focus:
       - Performance timing and any dialogue targets are reviewed against the approved brief
       - Each planned reveal has a cue and a clear point in the viewer's experience
+      - With the US Contemporary Drama playbook the script locates the opening cue and identifies who speaks, who listens, and where a response needs time
     success_criteria:
       - Schema-valid script with exact lines, acting notes, dialogue timing, and state changes
 
@@ -111,6 +113,7 @@ stages:
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
+      - With the US Contemporary Drama playbook each low-information hold is reviewed against its story purpose and motivated performance holds retain time to read
       - Clip boundaries identify the incoming coverage or planned seamless continuation, carried action state and any geometry or motion evidence needed
       - Visible lead shots identify a single body-left and face-right sheet per appearance state, standing height, and the cues that change states
     success_criteria:
@@ -161,6 +164,7 @@ stages:
       - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
       - Selected takes link the submitted prompt and ordered references to the observed range of each planned shot
       - Selected takes pass shot-specific visual, accent, dialogue, and adjacent-cut continuity review
+      - For paid generation the remaining estimate, available balance status, and records needed to resume are reviewed before the applicable sample or batch
     success_criteria:
       - Schema-valid asset_manifest with lineage and selected takes pointing to existing files
 
@@ -175,6 +179,7 @@ stages:
     review_focus:
       - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
       - Generated clip joins preserve action and sound through the planned coverage change at the actual cut
+      - Continuity-sensitive joins record adjacent cut evidence and dialogue timing checks preserve intentional pauses
       - Establishing coverage and split edits make the new scene readable and preserve continuous sound
       - The shot map traces kept shots to source and final intervals and explains editorial omissions
     success_criteria:
