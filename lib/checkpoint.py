@@ -328,7 +328,9 @@ def _enforce_stage_prerequisites(
 
     incomplete: list[str] = []
     unapproved: list[str] = []
-    for predecessor in stages[: stages.index(stage)]:
+    approved_predecessors = {}
+    preceding = stages[: stages.index(stage)]
+    for predecessor in preceding:
         path = _checkpoint_path(pipeline_dir, project_id, predecessor)
         if not path.exists():
             incomplete.append(predecessor)
@@ -354,6 +356,8 @@ def _enforce_stage_prerequisites(
             "human_approved"
         ):
             unapproved.append(predecessor)
+        else:
+            approved_predecessors[predecessor] = checkpoint
 
     if incomplete or unapproved:
         details = []
@@ -366,6 +370,12 @@ def _enforce_stage_prerequisites(
             + "; ".join(details)
             + f". Pipeline order: {stages}."
         )
+    if pipeline_type == "romance-drama" and "scene_plan" in approved_predecessors:
+        from lib.film_lighting import stale_lighting_stage
+
+        stale = stale_lighting_stage(approved_predecessors)
+        if stale in preceding:
+            raise CheckpointValidationError(f"Reapprove {stale} for the current film lighting plan")
 
 
 def _archive_superseded_checkpoint(path: Path, stage: str) -> None:
@@ -612,7 +622,15 @@ def write_checkpoint(
                 complete = status == "completed"
                 validate_asset_handoff(artifacts["asset_manifest"], plan, proposal, complete=complete)
                 validate_lighting_reviews(artifacts["asset_manifest"], plan,
-                                          playbook=chosen, required=lighting_required, complete=complete)
+                                          project_dir=marker_path.parent,
+                                          playbook=chosen, required=lighting_required)
+                if complete:
+                    pending = read_checkpoint(pipeline_dir, project_id, "assets")
+                    if pending and pending["status"] == "awaiting_human":
+                        previous = pending["artifacts"]["asset_manifest"].get("metadata", {}).get("lighting_reviews", {})
+                        current = artifacts["asset_manifest"].get("metadata", {}).get("lighting_reviews", {})
+                        if previous != current:
+                            raise ValueError("Changes to reference images need you to present the revised lighting review")
             elif stage == "edit":
                 assets = read_checkpoint(pipeline_dir, project_id, "assets")
                 plan = read_checkpoint(pipeline_dir, project_id, "scene_plan")
@@ -710,6 +728,7 @@ def get_completed_stages(
     """
     stages_to_check = get_pipeline_stages(pipeline_type)
     completed = []
+    checkpoints = {}
     last_approved_at = None
     for stage in stages_to_check:
         cp = read_checkpoint(pipeline_dir, project_id, stage)
@@ -724,8 +743,15 @@ def get_completed_stages(
                     break
                 last_approved_at = approved_at
             completed.append(stage)
+            if pipeline_type == "romance-drama":
+                checkpoints[stage] = cp
         elif pipeline_type == "screenplay-writing":
             break
+    if "scene_plan" in checkpoints:
+        from lib.film_lighting import stale_lighting_stage
+
+        if stale := stale_lighting_stage(checkpoints):
+            return [stage for stage in stages_to_check[:stages_to_check.index(stale)] if stage in checkpoints]
     return completed
 
 

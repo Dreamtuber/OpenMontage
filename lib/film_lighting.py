@@ -1,11 +1,41 @@
 """Validate per-scene film lighting and its reference handoff."""
 
+from datetime import datetime
+
 from styles.playbook_loader import load_playbook
 
 
 def film_direction(playbook):
     """Return optional film-specific guidance for the selected visual playbook."""
     return load_playbook(playbook).get("film_direction", {}) if playbook else {}
+
+
+def stale_lighting_stage(checkpoints):
+    """Find a film stage that needs reapproval after its visual input changes."""
+    proposal, scene = checkpoints.get("proposal"), checkpoints.get("scene_plan")
+    if not proposal or not scene:
+        return None
+    playbook = proposal["artifacts"]["proposal_packet"]["production_plan"].get("playbook")
+    playbook = playbook or proposal.get("style_playbook")
+    plan = scene["artifacts"]["scene_plan"]
+    states = plan.get("metadata", {}).get("romance_drama", {}).get("lighting_states")
+    assets = checkpoints.get("assets", {}).get("artifacts", {}).get("asset_manifest", {})
+    previous_reviews = assets.get("metadata", {}).get("lighting_reviews")
+    required = film_direction(playbook).get("require_scene_lighting", False)
+    if not (states or required or previous_reviews):
+        return None
+    if (states or required) and plan.get("style_playbook") != playbook:
+        return "scene_plan"
+    prior = datetime.fromisoformat(scene["timestamp"])
+    for stage in ("assets", "edit", "compose", "publish"):
+        checkpoint = checkpoints.get(stage)
+        if not checkpoint:
+            return stage
+        timestamp = datetime.fromisoformat(checkpoint["timestamp"])
+        if timestamp < prior:
+            return stage
+        prior = timestamp
+    return None
 
 
 def lighting_requirements(plan, *, playbook=None, required=False):
@@ -37,12 +67,14 @@ def lighting_requirements(plan, *, playbook=None, required=False):
 
     blocks = {block["id"]: block for block in data.get("blocks", [])}
     if required:
+        filmed = {scene["id"] for scene in plan["scenes"] if scene["type"] in {"generated", "broll"}}
         for block in blocks.values():
-            for scene_id in block["scene_ids"]:
-                if scene_id not in assignments:
-                    raise ValueError(f"Scene {scene_id!r} needs a default lighting state")
+            filmed.update(block["scene_ids"])
+        if missing := sorted(filmed - assignments.keys()):
+            raise ValueError(f"Scenes need a default lighting state: {', '.join(missing)}")
 
     expected = {}
+    active_states = {}
     for clip in clips:
         block = blocks.get(clip["block_id"])
         if not block:
@@ -50,7 +82,12 @@ def lighting_requirements(plan, *, playbook=None, required=False):
         location = block["location_state_id"]
         for index, shot in enumerate(clip["shots"], start=1):
             label = f"Clip {clip['id']} shot {index}"
-            state_id = shot.get("lighting_state_id") or assignments.get(shot["scene_id"])
+            scene_id = shot["scene_id"]
+            default = assignments.get(scene_id)
+            if default and states[default]["location_state_id"] != location:
+                raise ValueError(f"Default lighting state for scene {scene_id!r} belongs to another location")
+            key = (block["id"], scene_id)
+            state_id = shot.get("lighting_state_id") or active_states.get(key, default)
             change = shot.get("lighting_change")
             if change and (
                 state_id is None or change["state_id"] == state_id
@@ -65,23 +102,35 @@ def lighting_requirements(plan, *, playbook=None, required=False):
                 if not state or state["location_state_id"] != location:
                     raise ValueError(f"{label} uses an unknown lighting state or one from another location")
                 expected.setdefault(each, set()).add(shot["camera_view_id"])
+            active_states[key] = used[-1]
     return expected
 
 
-def validate_lighting_reviews(manifest, plan, *, playbook=None, required=False, complete):
-    """Check the look and comparable camera images exist before completing assets."""
+def validate_lighting_reviews(manifest, plan, *, project_dir, playbook=None, required=False):
+    """Check the look and comparable camera images exist before asset approval."""
     expected = lighting_requirements(plan, playbook=playbook, required=required)
     reviews = manifest.get("metadata", {}).get("lighting_reviews", {})
-    if complete and expected.keys() - reviews.keys():
+    if expected.keys() - reviews.keys():
         missing = ", ".join(sorted(expected.keys() - reviews.keys()))
         raise ValueError(f"Missing lighting review for {missing}")
     states = plan.get("metadata", {}).get("romance_drama", {}).get("lighting_states", {})
-    images = {asset["id"] for asset in manifest["assets"] if asset["type"] == "image"}
+    images = {asset["id"]: asset["path"] for asset in manifest["assets"] if asset["type"] == "image"}
+    root = project_dir.resolve()
+    used_camera_paths = set()
     for state_id, review in reviews.items():
         if state_id not in expected:
             raise ValueError(f"Lighting review references unused or unknown state {state_id!r}")
         cameras = review["camera_refs"]
-        if cameras.keys() - expected[state_id] or (complete and expected[state_id] - cameras.keys()):
+        if cameras.keys() != expected[state_id]:
             raise ValueError(f"Lighting review {state_id!r} needs references for its planned camera views")
-        if states[state_id]["look_reference_asset_id"] not in images or set(cameras.values()) - images:
+        refs = {states[state_id]["look_reference_asset_id"], *cameras.values()}
+        if refs - images.keys():
             raise ValueError(f"Lighting review {state_id!r} needs registered look and camera image assets")
+        paths = {ref: (root / images[ref]).resolve() for ref in refs}
+        if any(not path.is_relative_to(root) or not path.is_file() for path in paths.values()):
+            raise ValueError(f"Lighting review {state_id!r} needs each image file inside the project")
+        for asset_id in cameras.values():
+            path = paths[asset_id]
+            if path in used_camera_paths:
+                raise ValueError(f"Lighting review {state_id!r} needs a distinct camera image for each state and view")
+            used_camera_paths.add(path)

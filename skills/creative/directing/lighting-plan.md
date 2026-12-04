@@ -8,7 +8,7 @@ Record the approved style in `scene_plan.style_playbook`. In `scene_plan.metadat
 
 Put the sources on the annotated overhead or set notes relative to fixed landmarks. Compare the master, reverses and inserts through their named cameras. Screen-left and screen-right may change across reverses. Keep the apparent world source in the expected place. A camera-specific bounce or flag can serve the performance while preserving the source relationship agreed for the scene.
 
-Set a shot's optional `lighting_state_id` when it opens in a different state from the scene default. For a change within the shot, record `lighting_change.state_id`, `at_seconds` from the generation clip start, and the cue. The next shot must start in the appropriate approved condition. Consider whether the cut should reveal the changed light or hold the change and response in the same view.
+Set a shot's optional `lighting_state_id` for an intentional change at a cut. For a change within the shot, record `lighting_change.state_id`, `at_seconds` from the generation clip start, and the cue. The state carries forward to later shots of that scene in the same location block, including across generation clips. Review the opening condition and any explicit overrides against the intended story action.
 
 ## Work an example
 
@@ -25,4 +25,4 @@ Two people talk at a kitchen table. A doorway fixture lights the room at the sta
 }
 ```
 
-Before the asset review, register the look image and clean images from the cameras using each state. For a change in one shot, show both conditions through that camera. In `asset_manifest.metadata.lighting_reviews`, key the records by lighting state, enter `camera_refs` as a camera-view-ID to image-asset-ID map, and write `notes` describing what was reviewed. Check readable faces, source direction, retained shadow detail and the exposure or color changes specified by the plan. Inspect the representative video join for the same cues before batching.
+Before the asset review, register the look image and separate project image files for each camera and lighting-state pair. For a change in one shot, show both conditions through that camera. In `asset_manifest.metadata.lighting_reviews`, key the records by lighting state, enter `camera_refs` as a camera-view-ID to image-asset-ID map, and write `notes` describing what was reviewed. Check readable faces, source direction, retained shadow detail and the exposure or color changes specified by the plan. Inspect the representative video join for the same cues before batching. A different approved look or a revised scene plan returns the relevant downstream stages to review.
