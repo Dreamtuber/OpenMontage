@@ -4,14 +4,16 @@ Use the approved scene plan, selected genre asset instructions, visual playbook 
 
 ## Preserve identity and state
 
-For recurring on-screen characters, prepare separate **head and body sheets** before
-video preflight. The head sheet uses sharp front, three-quarter and profile angles,
-with the relevant sides and expressions. Frame it to exclude jewelry and costume.
-The neck-down body sheet supplies front, back and profile on a shared floor line,
-with any extra angle justified by planned coverage. Mark approved standing height
-from floor to crown on the review sheet and record it with the asset. Use the head as the `identity` input and the
-body state as the `wardrobe` input. Review portraits and look-development images as
-casting or lighting evidence. A portrait alone leaves the body sheet unresolved.
+For recurring on-screen characters, prepare one **character sheet image per
+visible state** before video preflight. Put neck-down body views on the left and
+sharp face views on the right. The body uses front, back and profile views on a
+shared floor line. Mark approved standing height from floor to crown on the
+review sheet and record it with the asset. Use front, three-quarter and profile
+face views for the sides and expressions the coverage needs. Keep jewelry and
+costume outside the face crops. Attach the sheet once and identify the regions
+separately in the prompt. The left controls wardrobe and proportions. The right
+controls identity. Review standalone portraits and look-development images as
+casting or lighting evidence.
 
 1. Register each original in `asset_manifest.assets` with a stable ID and its own file. For reusable characters, props and locations set `continuity.entity_id`, `entity_type`, `state`, and `revision`. An original has no parent.
 2. For a derived state or revised reference, create a new ID and file, keep the same entity ID, and pin `parent_asset_id` to the exact approved source revision. Set `change` and `preserve`. For an on-screen event, add `trigger_scene_id` and carry its state into later shots until a script action changes it. A new revision of the same state keeps the state key. A story change receives its own state key.
@@ -20,9 +22,9 @@ casting or lighting evidence. A portrait alone leaves the body sheet unresolved.
 
 Each visible change in costume, injury, makeup, hair, bandaging or a carried prop
 needs the approved derived asset for that state wherever the camera reveals it.
-Reuse an approved state when it recurs. For a body-only change, reuse the head
-sheet and edit only the body views affected by the change. For a facial change,
-derive the affected head views and preserve unaffected details. Keep both approved IDs
+Reuse an approved state when it recurs. For a body-only change, assemble the new
+sheet with the same approved face panel and edit only affected body views. For a
+facial change, reuse the body panel and derive only affected face views. Keep both approved IDs
 for an on-screen transition and bind each one to its planned range. The prompt specifies
 the action and cue. Hold submission for affected shots while a required sheet or state is
 missing, unapproved, or incompatible with the attached reference order.

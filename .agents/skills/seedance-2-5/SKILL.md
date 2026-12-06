@@ -158,19 +158,21 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**Two sheets per recurring performer.** Use a neck-down body sheet for proportions and
-wardrobe, with aligned front, back and profile views and another angle only when the
-coverage needs it. Keep a common floor line and mark standing height from floor to
-crown on the review sheet. Keep the measurement in the sheet record for reuse.
-Use a separate, sharp head sheet with front, three-quarter
-and profile views, using the sides the coverage actually needs. Include a natural smile
-if the performance shows one. Keep collars, jewelry and costume cues outside the head
-sheet. Bind the head sheet to identity and the body sheet to wardrobe or visible body state.
+**One character sheet per visible state.** Put the neck-down body views on the
+left and the sharp face views on the right of the same image. Align front, back
+and profile body views to a common floor line. Mark standing height from floor to
+crown on the review sheet and record it with the asset. For the right panel use
+front, three-quarter and needed profile views, with a natural smile if the
+performance calls for one. Keep collars, jewelry and costume cues outside the
+face crops. Attach the composite once. Assign the left panel to wardrobe and
+proportions and the right panel to identity in the prompt.
 
 **One asset per visible state.** Derive each needed change from its approved parent.
 A jacket put on, soaked or torn, bandage replaced, or visible wound acquired each needs
-the appropriate reference revision. Reuse the head sheet for body changes. Edit only the
-affected sheet or views and keep the approved height, silhouette and unaffected details.
+the appropriate reference revision. For body changes, assemble the new image
+with the unchanged approved face panel. For facial changes, reuse the unchanged
+body panel. Edit only the affected views and keep the approved height, silhouette
+and unaffected details.
 Bind the states to their shot ranges. The timed prompt describes the action that causes
 the change and points to the correct refs. Check a representative sample in the actual
 coverage and repeat only where likeness or the changed state remains unresolved.
