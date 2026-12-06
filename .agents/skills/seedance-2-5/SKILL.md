@@ -160,8 +160,9 @@ The piece is won or lost here, before any video generates.
 
 **Two sheets per recurring performer.** Use a neck-down body sheet for proportions and
 wardrobe, with aligned front, back and profile views and another angle only when the
-coverage needs it. Keep a common floor line and record standing height from floor to
-crown in the sheet record. Use a separate, sharp head sheet with front, three-quarter
+coverage needs it. Keep a common floor line and mark standing height from floor to
+crown on the review sheet. Keep the measurement in the sheet record for reuse.
+Use a separate, sharp head sheet with front, three-quarter
 and profile views, using the sides the coverage actually needs. Include a natural smile
 if the performance shows one. Keep collars, jewelry and costume cues outside the head
 sheet. Bind the head sheet to identity and the body sheet to wardrobe or visible body state.

@@ -8,8 +8,8 @@ For recurring on-screen characters, prepare separate **head and body sheets** be
 video preflight. The head sheet uses sharp front, three-quarter and profile angles,
 with the relevant sides and expressions. Frame it to exclude jewelry and costume.
 The neck-down body sheet supplies front, back and profile on a shared floor line,
-with any extra angle justified by planned coverage. Record approved standing height
-from floor to crown in the sheet record. Use the head as the `identity` input and the
+with any extra angle justified by planned coverage. Mark approved standing height
+from floor to crown on the review sheet and record it with the asset. Use the head as the `identity` input and the
 body state as the `wardrobe` input. Review portraits and look-development images as
 casting or lighting evidence. A portrait alone leaves the body sheet unresolved.
 
