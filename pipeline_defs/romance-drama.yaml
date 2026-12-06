@@ -111,6 +111,7 @@ stages:
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
+      - Clip boundaries identify the incoming coverage or planned seamless continuation, carried action state and any geometry or motion evidence needed
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
 
@@ -153,6 +154,7 @@ stages:
       - Originals and variants resolve to the planned state and approved asset revision
       - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
       - Approved look references and any timed previs markers agree with the submitted references
+      - Cross-clip references reuse approved assets and any derived position sketch is traceable and bound as geometry for the new angle
       - Required lighting states have a look image and reviewed camera images
       - Submitted prompts and selected takes preserve approved shot sizes, camera motion, and cut points
       - Selected takes link the submitted prompt and ordered references to the observed range of each planned shot
@@ -170,6 +172,7 @@ stages:
     human_approval_default: false
     review_focus:
       - Picture and sound cuts preserve dialogue, accent, reactions, and occupancy changes
+      - Generated clip joins preserve action and sound through the planned coverage change at the actual cut
       - Establishing coverage and split edits make the new scene readable and preserve continuous sound
       - The shot map traces kept shots to source and final intervals and explains editorial omissions
     success_criteria:
