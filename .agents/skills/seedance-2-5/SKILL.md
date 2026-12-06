@@ -158,17 +158,21 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**Character sheet: three plates, face on only one.** Full body front with the face
-removed, full body back, and a 3/4 close-up carrying the face in two versions, smiling and
-neutral. The face is stripped from the full-body plates because in a wide shot it is small
-and blurry and the model copies that blur; if the only face in the set is a sharp
-close-up, that is the one it uses. Without the smiling version the model invents teeth.
+**Two sheets per recurring performer.** Use a neck-down body sheet for proportions and
+wardrobe, with aligned front, back and profile views and another angle only when the
+coverage needs it. Keep a common floor line and record standing height from floor to
+crown in the sheet record. Use a separate, sharp head sheet with front, three-quarter
+and profile views, using the sides the coverage actually needs. Include a natural smile
+if the performance shows one. Keep collars, jewelry and costume cues outside the head
+sheet. Bind the head sheet to identity and the body sheet to wardrobe or visible body state.
 
-**One asset per state.** Variations are split into separate assets rather than noted in
-the prompt: clean jacket, soaked, and bloodied. Splitting is cheaper than arguing.
-
-**The rule of 10.** Before accepting an asset, generate it ten times across different poses
-and lighting. It must stay recognizable all ten.
+**One asset per visible state.** Derive each needed change from its approved parent.
+A jacket put on, soaked or torn, bandage replaced, or visible wound acquired each needs
+the appropriate reference revision. Reuse the head sheet for body changes. Edit only the
+affected sheet or views and keep the approved height, silhouette and unaffected details.
+Bind the states to their shot ranges. The timed prompt describes the action that causes
+the change and points to the correct refs. Check a representative sample in the actual
+coverage and repeat only where likeness or the changed state remains unresolved.
 
 **Locations.** Do not generate a head-on still. Generate a video of the empty space with
 the camera moving slowly, then derive the other sides of the room from that footage. A

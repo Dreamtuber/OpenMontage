@@ -4,10 +4,28 @@ Use the approved scene plan, selected genre asset instructions, visual playbook 
 
 ## Preserve identity and state
 
+For recurring on-screen characters, prepare separate **head and body sheets** before
+video preflight. The head sheet uses sharp front, three-quarter and profile angles,
+with the relevant sides and expressions. Frame it to exclude jewelry and costume.
+The neck-down body sheet supplies front, back and profile on a shared floor line,
+with any extra angle justified by planned coverage. Record approved standing height
+from floor to crown in the sheet record. Use the head as the `identity` input and the
+body state as the `wardrobe` input. Review portraits and look-development images as
+casting or lighting evidence. A portrait alone leaves the body sheet unresolved.
+
 1. Register each original in `asset_manifest.assets` with a stable ID and its own file. For reusable characters, props and locations set `continuity.entity_id`, `entity_type`, `state`, and `revision`. An original has no parent.
 2. For a derived state or revised reference, create a new ID and file, keep the same entity ID, and pin `parent_asset_id` to the exact approved source revision. Set `change` and `preserve`. For an on-screen event, add `trigger_scene_id` and carry its state into later shots until a script action changes it. A new revision of the same state keeps the state key. A story change receives its own state key.
 3. A lead's clean costume can parent a stained variant, which can parent a torn-and-stained variant. A phone with an intact screen can parent its cracked version. Keep matching face, garment construction, phone case, scale and invariant details. Retain approved parent files and their provenance. New generations use the pinned version and require a fresh check if it changes. A clean location plate can parent an occupied reference and later occupancy states. Preserve the layout, furnishings and light when adding the people specified by the blocking map.
 4. Check lineage IDs and paths before spending. Each parent exists, belongs to the same entity, and traces to a root without cycles. Inspect the expected change and preserved details side by side. Select states based on story order, even when jobs run out of order.
+
+Each visible change in costume, injury, makeup, hair, bandaging or a carried prop
+needs the approved derived asset for that state wherever the camera reveals it.
+Reuse an approved state when it recurs. For a body-only change, reuse the head
+sheet and edit only the body views affected by the change. For a facial change,
+derive the affected head views and preserve unaffected details. Keep both approved IDs
+for an on-screen transition and bind each one to its planned range. The prompt specifies
+the action and cue. Hold submission for affected shots while a required sheet or state is
+missing, unapproved, or incompatible with the attached reference order.
 
 ## Build location references
 
