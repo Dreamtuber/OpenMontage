@@ -20,7 +20,8 @@ file, enter **Collection**, and select the named asset. The vehicles face
 local −X, with their wheels at ground level. Road segments repeat along X.
 Building entrances face local −Y.
 
-For a vehicle shot, place the sidewalks and curb first, animate the vehicle
-body along the lane, then inspect both an overhead view and the planned camera
-angle. The kit provides static geometry proxies with simple materials. Build
-motion and final lighting in the shot scene.
+For a vehicle shot, place the sidewalks and curb first. Animate a collection
+instance or parent the appended vehicle's root objects to an Empty and animate
+the Empty. Inspect the motion from overhead and from the planned camera.
+The kit provides static geometry proxies with simple materials. Build motion
+and final lighting in the shot scene.
