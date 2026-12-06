@@ -112,6 +112,7 @@ stages:
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
       - Clip boundaries identify the incoming coverage or planned seamless continuation, carried action state and any geometry or motion evidence needed
+      - Visible lead shots identify a single body-left and face-right sheet per appearance state, standing height, and the cues that change states
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
 
@@ -152,6 +153,7 @@ stages:
     human_approval_default: true
     review_focus:
       - Originals and variants resolve to the planned state and approved asset revision
+      - Each submitted shot attaches the reviewed composite character sheet once per visible state and binds any derived revision to the correct shot range
       - Occupied stills agree with the seat map and the submitted Blender reference lineage is traceable where used
       - Approved look references and any timed previs markers agree with the submitted references
       - Cross-clip references reuse approved assets and any derived position sketch is traceable and bound as geometry for the new angle

@@ -158,17 +158,28 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**Character sheet: three plates, face on only one.** Full body front with the face
-removed, full body back, and a 3/4 close-up carrying the face in two versions, smiling and
-neutral. The face is stripped from the full-body plates because in a wide shot it is small
-and blurry and the model copies that blur; if the only face in the set is a sharp
-close-up, that is the one it uses. Without the smiling version the model invents teeth.
+**One character sheet per visible state.** Put the neck-down body views on the
+left and the sharp face views on the right of the same image. Align front, back
+and profile body views to a common floor line and crop at the collar, below the
+jaw. Record standing height from floor to crown with the asset. Show it as a plain
+label in review and supply the clean image to Seedance. For the right panel use
+front, three-quarter and needed profile views, with a natural smile if the
+performance calls for one. Keep collars, jewelry and costume cues outside the
+face crops. Attach the composite once. Assign the left panel to wardrobe and
+proportions and the right panel to identity in the prompt.
 
-**One asset per state.** Variations are split into separate assets rather than noted in
-the prompt: clean jacket, soaked, and bloodied. Splitting is cheaper than arguing.
+Use the [character sheet prompt template](reference/character-sheet-prompt.md)
+to generate the asset and bind it to the correct shot ranges.
 
-**The rule of 10.** Before accepting an asset, generate it ten times across different poses
-and lighting. It must stay recognizable all ten.
+**One asset per visible state.** Derive each needed change from its approved parent.
+A jacket put on, soaked or torn, bandage replaced, or visible wound acquired each needs
+the appropriate reference revision. For body changes, assemble the new image
+with the unchanged approved face panel. For facial changes, reuse the unchanged
+body panel. Edit only the affected views and keep the approved height, silhouette
+and unaffected details.
+Bind the states to their shot ranges. The timed prompt describes the action that causes
+the change and points to the correct refs. Check a representative sample in the actual
+coverage and repeat only where likeness or the changed state remains unresolved.
 
 **Locations.** Do not generate a head-on still. Generate a video of the empty space with
 the camera moving slowly, then derive the other sides of the room from that footage. A
