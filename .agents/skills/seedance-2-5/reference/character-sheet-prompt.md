@@ -30,8 +30,8 @@ Output the clean composite with a clear gap between the halves. Keep the
 background plain and leave out type, rulers, logos and decorative graphics.
 ```
 
-Record the standing height in the asset record and show it as a plain label
-in the review presentation, alongside the image. Use one unlabelled image
+Record standing height from floor to crown in the asset's `generation_summary`
+and show it as a plain label alongside the image during review. Use one unlabelled image
 for the video input. Check for chin or hair on the left, cropped shoes, unequal
 body scale across angles, and changes to likeness or wardrobe before approving it.
 
