@@ -111,7 +111,7 @@ stages:
       - One-takes have a clear narrative purpose and defined start, continuous action and end states
       - Location and time changes have a clear picture cue and planned audio timing where used
       - Each size change, reaction or B-roll shot has a purpose and longer multi-shot clips fit the selected endpoint
-      - Clip boundaries identify the incoming B-roll setup, carried action state and any geometry or motion evidence needed
+      - Clip boundaries identify the incoming coverage or planned seamless continuation, carried action state and any geometry or motion evidence needed
     success_criteria:
       - Schema-valid scene_plan with location states, scene blocks, and timed generation clips
 
