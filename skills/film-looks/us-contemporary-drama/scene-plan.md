@@ -2,6 +2,12 @@
 
 Use this look for a contemporary photographic setting and intimate performance. Apply the project's actual audience and character choices. Build visual distance or closeness through where people sit, what each can see, and when either leaves the shared frame.
 
+## Opening and shot pace
+
+Use the approved opening cue from the script. For an older script, identify the cue that delivers the approved hook. Note what each establishing shot, insert and reaction contributes in the shot's storyboard caption. Around three seconds, reconsider a descriptive B-roll shot or a low-information hold. Look for a shorter cut when the viewer already has the information. Give a sustained reaction, reveal or audible cue the time it needs, and name what the audience can notice during the hold. Judge these intervals independently of the provider clip's requested duration.
+
+Give an emotional turn a playable action, a trigger and a framing that makes the response readable. For early dialogue, show or establish the relationship, then time pauses and off-screen responses in the prompt. Keep the visual or audible cue that motivates each cut.
+
 ## Choose the condition
 
 | Setting | Start with | Decide for this scene |
