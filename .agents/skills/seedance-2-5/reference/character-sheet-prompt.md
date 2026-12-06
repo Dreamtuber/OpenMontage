@@ -46,8 +46,12 @@ use the same approved face panel in both composites.
 for the character's face.
 @Image2 shows the coat removed. Use its left half for the uncovered hoodie
 and preserve the same face from the matching right panel.
-00–04 s. Start in the closed coat from @Image1. The character unzips it.
-04–06 s. At the end of the removal, the visible outfit matches @Image2.
+00.0–02.0 s. Start in the closed coat from @Image1. Unzip it while both
+shoulders and arms are still inside the coat.
+02.0–04.0 s. Pull the same coat off the shoulders and slide both arms out.
+The empty coat drops below the frame by 04.0 s.
+04.0–06.0 s. Cut after the coat clears the frame. The outfit now matches
+the uncovered hoodie in @Image2.
 ```
 
 Public examples informed the angle list and lighting consistency. Validate
