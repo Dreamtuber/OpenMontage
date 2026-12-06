@@ -1,0 +1,7 @@
+Create one landscape photoreal character reference image for Ethan, a fictional original character, age 28, in his kitchen wardrobe before putting on a coat. He is an everyday Northeastern US man with lean, ordinary proportions, an oval narrow face, short dark-brown hair in a soft side part, dark hazel eyes, light stubble, natural skin texture, and a subdued neutral expression. Keep the same person, proportions and clothing in every view. Use a light neutral gray seamless background, soft even lighting and consistent perspective.
+
+Left half: Arrange front, back and true side body views at the same scale on one floor line. Show the complete wardrobe to the soles, including full shoes. End each body crop precisely at the collar line, below the jaw, with blank background above each crop: no chin, face, head or hair in these body views. The wardrobe is a plain washed charcoal navy long-sleeve Henley, straight dark indigo jeans, and worn understated brown casual boots. No jewelry or props.
+
+Right half: Show sharp face closeups from the front, three-quarter angle and true profile. Preserve the same distinctive face and hair features across all three views. Use a neutral expression and face direction appropriate for each angle. Leave collars, jewelry and clothing outside the crops.
+
+Output one clean composite with a clear gap between the halves. Keep the background plain and leave out all text, rulers, logos and decorative graphics.
