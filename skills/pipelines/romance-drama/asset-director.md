@@ -7,8 +7,9 @@ Use the approved scene plan, selected genre asset instructions, visual playbook 
 For recurring on-screen characters, prepare one **character sheet image per
 visible state** before video preflight. Put neck-down body views on the left and
 sharp face views on the right. The body uses front, back and profile views on a
-shared floor line. Mark approved standing height from floor to crown on the
-review sheet and record it with the asset. Use front, three-quarter and profile
+shared floor line, with the collar line as the upper crop and the jaw out of frame.
+Record approved standing height from floor to crown and show it as a plain label
+in the review presentation. Submit the clean image as the reference. Use front, three-quarter and profile
 face views for the sides and expressions the coverage needs. Keep jewelry and
 costume outside the face crops. Attach the sheet once and identify the regions
 separately in the prompt. The left controls wardrobe and proportions. The right

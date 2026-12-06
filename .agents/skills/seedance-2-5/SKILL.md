@@ -160,12 +160,16 @@ The piece is won or lost here, before any video generates.
 
 **One character sheet per visible state.** Put the neck-down body views on the
 left and the sharp face views on the right of the same image. Align front, back
-and profile body views to a common floor line. Mark standing height from floor to
-crown on the review sheet and record it with the asset. For the right panel use
+and profile body views to a common floor line and crop at the collar, below the
+jaw. Record standing height from floor to crown with the asset. Show it as a plain
+label in review and supply the clean image to Seedance. For the right panel use
 front, three-quarter and needed profile views, with a natural smile if the
 performance calls for one. Keep collars, jewelry and costume cues outside the
 face crops. Attach the composite once. Assign the left panel to wardrobe and
 proportions and the right panel to identity in the prompt.
+
+Use the [character sheet prompt template](reference/character-sheet-prompt.md)
+to generate the asset and bind it to the correct shot ranges.
 
 **One asset per visible state.** Derive each needed change from its approved parent.
 A jacket put on, soaked or torn, bandage replaced, or visible wound acquired each needs
