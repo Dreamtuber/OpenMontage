@@ -138,6 +138,80 @@ function announce(msg) {
   if (liveStatus) liveStatus.textContent = msg;
 }
 
+const PROMPT_STATE_KEY = 'om_prompt_states_christmas_ch01_v2';
+
+// Synchronous SHA-256 (first 16 hex chars) matching Python hashlib.sha256(...).hexdigest()[:16]
+function sha256Hex16(message) {
+  const bytes = new TextEncoder().encode(message);
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+  ];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen = bytes.length * 8;
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+  const padded = new Uint8Array(paddedLen);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  const W = new Uint32Array(64);
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < paddedLen; off += 64) {
+    for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(W[i - 15], 7) ^ rotr(W[i - 15], 18) ^ (W[i - 15] >>> 3);
+      const s1 = rotr(W[i - 2], 17) ^ rotr(W[i - 2], 19) ^ (W[i - 2] >>> 10);
+      W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  return H.slice(0, 2).map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+function computeRefsHash(assigned) {
+  const canonical = assigned
+    .map(({ slot, item }) => `${slot}|${item.id}|${item.path ?? ''}`)
+    .join('\n');
+  return sha256Hex16(canonical);
+}
+
+function loadPromptStates() {
+  try {
+    return JSON.parse(localStorage.getItem(PROMPT_STATE_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePromptStates(states) {
+  try {
+    localStorage.setItem(PROMPT_STATE_KEY, JSON.stringify(states));
+  } catch {
+    // ignore storage errors
+  }
+}
+
 function loadOverrides() {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -167,6 +241,7 @@ try {
   let poolPage = 1;
   const POOL_PAGE_SIZE = 6;
   let userOverrides = loadOverrides();
+  let promptStates = loadPromptStates();
   let copyNotice = '';
   let lastExportCmd = '';
   let wireObserver = null;
@@ -434,9 +509,90 @@ try {
     render();
   }
 
+  function getPromptGateState(clip, assigned) {
+    const activeHash = computeRefsHash(assigned);
+    const saved = promptStates[clip.id];
+    if (saved) {
+      const hashesMatch = saved.prompt_refs_hash === activeHash;
+      const status = !hashesMatch
+        ? 'stale_needs_regen'
+        : (saved.approved_by_user ? 'approved' : 'awaiting_user_confirm');
+      return {
+        status,
+        active_refs_hash: activeHash,
+        prompt_refs_hash: saved.prompt_refs_hash,
+        prompt_text: saved.prompt_text,
+        approved_by_user: hashesMatch && Boolean(saved.approved_by_user),
+        approved_at: hashesMatch && saved.approved_by_user ? saved.approved_at : null,
+      };
+    }
+
+    const defaultAssigned = assignSlots(getAgentDefaults(clip));
+    const defaultHash = computeRefsHash(defaultAssigned);
+    const defaultPrompt = buildFinalModelPrompt(clip, defaultAssigned);
+    const hashesMatch = defaultHash === activeHash;
+    const fromCheckpoint = clip.prompt_state;
+    if (fromCheckpoint && fromCheckpoint.prompt_refs_hash === activeHash) {
+      const approved = Boolean(fromCheckpoint.approved_by_user) && fromCheckpoint.status === 'approved';
+      return {
+        status: approved ? 'approved' : 'awaiting_user_confirm',
+        active_refs_hash: activeHash,
+        prompt_refs_hash: fromCheckpoint.prompt_refs_hash,
+        prompt_text: clip.prompt || defaultPrompt,
+        approved_by_user: approved,
+        approved_at: fromCheckpoint.approved_at ?? null,
+      };
+    }
+
+    return {
+      status: hashesMatch ? 'approved' : 'stale_needs_regen',
+      active_refs_hash: activeHash,
+      prompt_refs_hash: defaultHash,
+      prompt_text: defaultPrompt,
+      approved_by_user: hashesMatch,
+      approved_at: null,
+    };
+  }
+
+  function regeneratePromptForClip(clip) {
+    const assigned = assignSlots(getActivePicks(clip));
+    const activeHash = computeRefsHash(assigned);
+    const freshPrompt = buildFinalModelPrompt(clip, assigned);
+    promptStates[clip.id] = {
+      prompt_refs_hash: activeHash,
+      prompt_text: freshPrompt,
+      approved_by_user: false,
+      approved_at: null,
+    };
+    savePromptStates(promptStates);
+    copyNotice = 'Đã gen lại Prompt theo node mới — cần bạn xác nhận duyệt (Bước 2) trước khi gửi.';
+    announce(copyNotice);
+    render();
+  }
+
+  function confirmPromptForClip(clip) {
+    const assigned = assignSlots(getActivePicks(clip));
+    const activeHash = computeRefsHash(assigned);
+    const current = promptStates[clip.id];
+    if (!current || current.prompt_refs_hash !== activeHash) {
+      copyNotice = 'Node đã thay đổi — hãy bấm Gen lại Prompt trước.';
+      announce(copyNotice);
+      render();
+      return;
+    }
+    current.approved_by_user = true;
+    current.approved_at = new Date().toISOString();
+    savePromptStates(promptStates);
+    copyNotice = 'Đã xác nhận duyệt Prompt mới cho ' + clip.id + ' (mở khóa gửi model).';
+    announce(copyNotice);
+    render();
+  }
+
   function resetClipPicks(clip) {
     delete userOverrides[clip.id];
+    delete promptStates[clip.id];
     saveOverrides(userOverrides);
+    savePromptStates(promptStates);
     copyNotice = 'Đã khôi phục mặc định của Agent cho clip này.';
     announce(copyNotice);
     render();
@@ -447,6 +603,7 @@ try {
     const defaults = new Set(getAgentDefaults(clip));
     const counts = countKinds(assigned);
     const drift = getSlotDrift(clip);
+    const gate = getPromptGateState(clip, assigned);
     return {
       clip_id: clip.id,
       scene_id: clip.scene_id,
@@ -454,8 +611,16 @@ try {
       duration_seconds: clip.duration_seconds,
       selection_source: isModified(clip) ? 'user_edited' : 'agent_default',
       counts,
-      prompt_rebind_required: drift.length > 0,
+      prompt_rebind_required: gate.status !== 'approved' || drift.length > 0,
       slot_changes: drift,
+      prompt: gate.prompt_text,
+      prompt_state: {
+        status: gate.status,
+        active_refs_hash: gate.active_refs_hash,
+        prompt_refs_hash: gate.prompt_refs_hash,
+        approved_by_user: gate.approved_by_user,
+        approved_at: gate.approved_at,
+      },
       references: assigned.map(({ slot, item }) => ({
         slot,
         asset_id: item.id,
@@ -739,13 +904,37 @@ try {
                     </div>`;
                   }).join('') : '<div class="clip-out-port"><span>Chưa có cổng input</span></div>'}
                 </div>
-                <div class="node-prompt-box">
-                  <div class="node-prompt-head">
-                    <strong>Prompt cuối gửi AI (Seedance 2.5 Flash · đồng bộ slot live)</strong>
-                    <button type="button" class="btn btn-ghost" id="copy-node-prompt">Copy Prompt</button>
-                  </div>
-                  <pre class="node-prompt-pre" id="node-prompt-text">${escape(buildFinalModelPrompt(clip, assigned))}</pre>
-                </div>
+                ${(() => {
+                  const gate = getPromptGateState(clip, assigned);
+                  const boxClass = gate.status === 'stale_needs_regen'
+                    ? ' is-stale'
+                    : (gate.status === 'awaiting_user_confirm' ? ' is-unconfirmed' : '');
+                  const copyDisabled = gate.status !== 'approved' ? ' disabled' : '';
+                  const copyLabel = gate.status === 'stale_needs_regen'
+                    ? '🔒 Khóa — cần gen lại'
+                    : (gate.status === 'awaiting_user_confirm' ? '🔒 Chờ xác nhận' : 'Copy Prompt');
+                  const gateBar = gate.status === 'stale_needs_regen'
+                    ? `<div class="prompt-gate-bar stale" role="alert">
+                        <span><strong>🔒 Bước 1/2:</strong> Node vừa thay đổi (<code>${escape(gate.active_refs_hash)}</code> ≠ <code>${escape(gate.prompt_refs_hash)}</code>). Đã khóa gửi prompt cũ.</span>
+                        <button type="button" class="btn btn-primary btn-ghost" id="regen-node-prompt">↻ Gen lại Prompt theo node mới</button>
+                      </div>`
+                    : gate.status === 'awaiting_user_confirm'
+                      ? `<div class="prompt-gate-bar confirm" role="alert">
+                          <span><strong>⚠ Bước 2/2 (bắt buộc):</strong> Đã gen lại Prompt khớp node (<code>${escape(gate.active_refs_hash)}</code>). Kiểm tra rồi xác nhận để mở khóa.</span>
+                          <button type="button" class="btn btn-primary btn-ghost" id="confirm-node-prompt">✓ Xác nhận duyệt Prompt mới</button>
+                        </div>`
+                      : `<div class="prompt-gate-bar approved">
+                          <span><strong>✓ Sẵn sàng gửi AI</strong> · Khớp node (<code>${escape(gate.active_refs_hash)}</code>)${gate.approved_at ? ' · Bạn đã xác nhận' : ' · Mặc định Agent'}</span>
+                        </div>`;
+                  return `<div class="node-prompt-box${boxClass}">
+                    <div class="node-prompt-head">
+                      <strong>Prompt cuối gửi AI (Seedance 2.5 Flash)</strong>
+                      <button type="button" class="btn btn-ghost" id="copy-node-prompt"${copyDisabled}>${copyLabel}</button>
+                    </div>
+                    ${gateBar}
+                    <pre class="node-prompt-pre" id="node-prompt-text">${escape(gate.prompt_text)}</pre>
+                  </div>`;
+                })()}
                 ${outPreview}
                 <div class="clip-out-meta">
                   <div><strong>Trạng thái vào:</strong> ${escape(clip.entry_state)}</div>
@@ -960,7 +1149,9 @@ try {
 
     main.querySelector('#reset-all-picks')?.addEventListener('click', () => {
       userOverrides = {};
+      promptStates = {};
       saveOverrides(userOverrides);
+      savePromptStates(promptStates);
       copyNotice = 'Đã khôi phục toàn bộ về mặc định của Agent.';
       announce(copyNotice);
       render();
@@ -969,17 +1160,6 @@ try {
     main.querySelectorAll('[data-preview-src]').forEach(btn => btn.addEventListener('click', () => {
       openLightbox(btn.dataset.previewTitle || 'Preview', btn.dataset.previewSrc, 'image');
     }));
-
-    main.querySelector('#copy-node-prompt')?.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(clip.prompt);
-        copyNotice = 'Đã copy Prompt gửi AI của ' + clip.id + '.';
-      } catch {
-        copyNotice = 'Không copy tự động được — hãy bôi đen trong khung Prompt.';
-      }
-      announce(copyNotice);
-      render();
-    });
 
     main.querySelector('#download-all-picks')?.addEventListener('click', downloadAllPicks);
   }
@@ -1169,6 +1349,8 @@ try {
     }));
 
     main.querySelector('#reset-clip-picks')?.addEventListener('click', () => resetClipPicks(clip));
+    main.querySelector('#regen-node-prompt')?.addEventListener('click', () => regeneratePromptForClip(clip));
+    main.querySelector('#confirm-node-prompt')?.addEventListener('click', () => confirmPromptForClip(clip));
 
     function flashCopyFeedback(btn, okText, noticeText) {
       const fb = main.querySelector('#copy-feedback');

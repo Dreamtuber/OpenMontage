@@ -156,11 +156,20 @@ figcaption strong{color:var(--text);display:block;margin-bottom:2px}
 .port-dot.out{right:-5px;top:50%;transform:translateY(-50%)}
 .port-dot.in{left:-16px;top:50%;transform:translateY(-50%)}
 
-/* In-Node AI Prompt Box */
+/* In-Node AI Prompt Box & 2-Step Lock Gate */
 .node-prompt-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
-.node-prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel-alt);font-size:.78rem}
+.node-prompt-box.is-stale{border-color:var(--warn-line)}
+.node-prompt-box.is-unconfirmed{border-color:var(--amber-line)}
+.node-prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);background:var(--panel-alt);font-size:.78rem;flex-wrap:wrap}
 .node-prompt-head strong{color:var(--text)}
+.node-prompt-head button:disabled{opacity:.48;cursor:not-allowed}
+.prompt-gate-bar{padding:9px 11px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-size:.79rem}
+.prompt-gate-bar.stale{background:var(--warn-soft);color:var(--warn);border-bottom-color:var(--warn-line)}
+.prompt-gate-bar.confirm{background:var(--amber-soft);color:var(--amber);border-bottom-color:var(--amber-line)}
+.prompt-gate-bar.approved{background:var(--ok-soft);color:var(--ok);border-bottom-color:var(--ok-line)}
+.prompt-gate-bar code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.73rem;background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.08);padding:1px 5px;border-radius:4px}
 .node-prompt-pre{margin:0;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--panel);color:var(--text-soft);border:0;border-radius:0}
+.node-prompt-box.is-stale .node-prompt-pre{opacity:.52;background:#f9fafb}
 
 .clip-out-preview{border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#e5e7eb}
 .clip-out-preview video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#111827}
