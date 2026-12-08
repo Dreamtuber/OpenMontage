@@ -8,32 +8,54 @@ face views. Keep the body views at the same scale, within their half of the shee
 ## Image model prompt
 
 Replace the bracketed fields with approved details and remove instructions for
-any attachment you do not supply.
+any attachment you do not supply. Lock every sheet to a **3:2 landscape** canvas
+with a **52% left / 48% right** split and a fixed **1-over-2 head triangle** on
+the right so character sheets stay visually uniform across the entire film.
 
 ```text
-Create one landscape photoreal character reference image for [character]
-in [visible state]. Image 1 pins the face and hair. [Image 2 pins the costume.]
-Keep the same person, proportions and clothing in every view. Use a neutral
-seamless background, soft even lighting and consistent perspective.
+Use case: identity-preserve, photorealistic-natural production character reference sheet.
+Canvas & Backdrop: Strict 3:2 landscape aspect ratio. Uniform flat light neutral gray
+seamless studio background (#DCDCDC), soft even diffused studio lighting, consistent
+perspective. No borders, no grid lines, no vertical ruler lines, no logos, no watermarks.
 
-Left half. Arrange front, back and true side body views at the same scale
-on one floor line. Show the complete wardrobe to the soles. End each crop at
-the collar line, below the jaw. Fill the space above each crop with background.
-Keep [visible wardrobe, injury or prop details precise to this state].
+TEXT LABEL (top-left corner only):
+- Place ONLY the small, clean, crisp dark-charcoal sans-serif text "Height: [standing height] cm"
+  in the top-left corner with generous padding from the edges.
+- NO vertical measurement ruler line (avoid implying height stops at the neck), NO arrows,
+  NO other text anywhere on the canvas.
 
-Right half. Show sharp face crops from the front, three-quarter angle and
-profile. Preserve [distinctive face and hair features] from Image 1. Use a
-neutral expression and face direction appropriate for each angle. Leave
-collars, jewelry and clothing outside the crops.
+STRICT TWO-ZONE LAYOUT (evenly balanced):
+1. LEFT ZONE (left 52% of the canvas): Three evenly spaced, same-scale headless full-body
+   wardrobe views arranged in one horizontal row from left to right: [Front], [Back], [Profile].
+   All three figures stand on the exact same subtle horizontal floor line near the bottom
+   and share identical body height and natural proportions.
+   - CRITICAL NECK CROP: Flat-crop cleanly at the collar/base of the neck — absolutely no
+     chin, jaw, mouth or head above the collar, leaving empty gray background above the neckline.
+   - Wardrobe (identical across all 3 views): [visible wardrobe, injury or prop details precise
+     to this state], complete down to fully visible shoes.
 
-Output the clean composite with a clear gap between the halves. Keep the
-background plain and leave out type, rulers, logos and decorative graphics.
+2. RIGHT ZONE (right 48% of the canvas): Three evenly sized, sharp head-only portrait views
+   of [character] from Image 1, arranged in a fixed 1-over-2 triangle layout with generous
+   even spacing:
+   - TOP ROW (centered in the right zone): One large neutral front-facing head portrait.
+   - BOTTOM ROW (two heads side-by-side beneath the top head, evenly aligned): Left =
+     three-quarter view, Right = clean profile view.
+   - All three heads share the exact same crown-to-chin scale and soft neutral lighting.
+   - Preserve [distinctive face and hair features] from Image 1.
+   - Crop cleanly at the upper neck — no collar, scarf, jewelry or clothing in any head view.
 ```
 
-Record standing height from floor to crown in the asset's `generation_summary`
-and show it as a plain label alongside the image during review. Use one unlabelled image
-for the video input. Check for chin or hair on the left, cropped shoes, unequal
-body scale across angles, and changes to likeness or wardrobe before approving it.
+### Real-world scale label convention (Character vs Prop / Asset)
+
+- **Characters:** print `"Height: <N> cm"` (full floor-to-crown standing height) in the top-left corner, without any vertical ruler line. Also record `height_cm` in the asset manifest / `generation_summary`.
+- **Props / reusable assets:** use the same flat `#DCDCDC` studio sheet and top-left corner label with `"Size: <W × H × D cm>"` (or the relevant real-world dimension) so scale is immediately legible to both human reviewers and video models.
+
+Before approving a sheet, check for:
+- strict 3:2 framing matching other approved sheets in the project,
+- zero chin, jaw or hair peeking above the collar on the left body views,
+- consistent 1-over-2 head scale and alignment on the right,
+- accurate top-left `Height:` / `Size:` label with no misleading ruler line,
+- preserved likeness and wardrobe details down to the soles.
 
 ## Video prompt with a visible change
 
