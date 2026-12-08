@@ -28,11 +28,11 @@ const CATEGORIES = [
 ];
 
 const CATEGORY_COLORS = {
-  character: '#2563eb',
-  prop: '#b45309',
-  location: '#15803d',
-  previs: '#7c3aed',
-  audio: '#be185d',
+  character: '#4c6ef5',
+  prop: '#b07d3b',
+  location: '#2f855a',
+  previs: '#6b46c1',
+  audio: '#b83280',
 };
 
 const SCENE_TITLES = {
@@ -102,6 +102,22 @@ try {
       toggleSidebarBtn.textContent = collapsed ? '☰ Hiện danh sách' : '☰ Ẩn danh sách';
       requestAnimationFrame(() => drawClipWires());
     });
+  }
+
+  const lightbox = document.querySelector('#lightbox');
+  const lightboxTitle = document.querySelector('#lightbox-title');
+  const lightboxBody = document.querySelector('#lightbox-body');
+  document.querySelector('#lightbox-close')?.addEventListener('click', () => lightbox?.close());
+  lightbox?.addEventListener('click', e => {
+    if (e.target === lightbox) lightbox.close();
+  });
+  function openLightbox(title, src, kind = 'image') {
+    if (!lightbox || !lightboxTitle || !lightboxBody) return;
+    lightboxTitle.textContent = title;
+    lightboxBody.innerHTML = kind === 'video'
+      ? `<video controls autoplay playsinline src="${path(src)}"></video>`
+      : `<img src="${path(src)}" alt="${escape(title)}">`;
+    lightbox.showModal();
   }
 
   // Build unified AI Reference Catalog from character_plan.assets + data.refs + audio_refs
@@ -491,14 +507,31 @@ try {
 
   function renderClipRefNode({ slot, item }, index, total, defaultsSet) {
     const isAgentDefault = defaultsSet.has(item.id);
-    const color = isAgentDefault ? (CATEGORY_COLORS[item.category] ?? '#2563eb') : '#d97706';
-    const thumb = item.path
-      ? (item.kind === 'video'
-        ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
-        : item.kind === 'audio'
-          ? `<span>♪ Audio</span>`
-          : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
-      : `<span>${escape(item.id)}</span>`;
+    const color = isAgentDefault ? (CATEGORY_COLORS[item.category] ?? '#4c6ef5') : '#d97706';
+
+    let mediaHtml;
+    if (item.path && item.kind === 'video') {
+      mediaHtml = `<div class="clip-ref-media"><video controls muted playsinline preload="metadata" src="${path(item.path)}" aria-label="${escape(item.label)}"></video></div>`;
+    } else if (item.path && item.kind === 'audio') {
+      mediaHtml = `<div class="clip-ref-media" style="aspect-ratio:auto;padding:10px 12px">
+        <audio class="audio-mini" controls preload="metadata" src="${path(item.path)}"></audio>
+      </div>`;
+    } else if (item.path) {
+      mediaHtml = `<div class="clip-ref-media">
+        <button type="button" class="preview-trigger" data-preview-src="${escape(item.path)}" data-preview-title="${escape(slot + ' · ' + item.id + ' · ' + item.label)}" aria-label="Phóng to ${escape(item.label)}">
+          <img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}">
+          <span class="zoom-hint">Phóng to</span>
+        </button>
+      </div>`;
+    } else {
+      const parentInfo = item.parentId ? `Phái sinh từ ${item.parentId}` : 'Chưa có file ảnh';
+      mediaHtml = `<div class="clip-ref-media" style="aspect-ratio:auto;min-height:84px">
+        <div class="clip-ref-missing">
+          <strong>${escape(item.id)} · Chưa sinh ảnh</strong>
+          <span>${escape(parentInfo)}</span>
+        </div>
+      </div>`;
+    }
 
     return `<article class="clip-ref-node${isAgentDefault ? '' : ' is-custom'}">
       <div class="clip-ref-node-head">
@@ -512,13 +545,10 @@ try {
           ${statusBadge(item.status)}
         </div>
       </div>
-      <div class="clip-ref-node-body">
-        <div class="graph-node-thumb">${thumb}</div>
-        <div class="graph-node-text">
-          <div class="graph-node-title">${escape(item.label)}</div>
-          <div class="graph-node-sub">${escape(item.metric || item.role)}</div>
-          ${item.kind === 'audio' && item.path ? `<audio class="audio-mini" controls preload="metadata" src="${path(item.path)}"></audio>` : ''}
-        </div>
+      ${mediaHtml}
+      <div class="clip-ref-node-info">
+        <div class="graph-node-title">${escape(item.label)}</div>
+        <div class="graph-node-sub">${escape(item.metric || item.role)}</div>
       </div>
       <div class="clip-ref-node-foot">
         <span class="pill ${isAgentDefault ? '' : 'amber'}">${isAgentDefault ? 'Agent chọn' : 'Bạn thêm'}</span>
@@ -615,13 +645,20 @@ try {
                 <div class="clip-out-ports">
                   ${assigned.length ? assigned.map(({ slot, item }) => {
                     const isDef = defaultsSet.has(item.id);
-                    const color = isDef ? (CATEGORY_COLORS[item.category] ?? '#2563eb') : '#d97706';
+                    const color = isDef ? (CATEGORY_COLORS[item.category] ?? '#4c6ef5') : '#d97706';
                     return `<div class="clip-out-port">
                       <span class="port-dot in" data-single-in="${escape(item.id)}" style="background:${color}"></span>
                       <strong>${escape(slot)}</strong>
                       <span>${escape(item.id)} · ${escape(item.label)}</span>
                     </div>`;
                   }).join('') : '<div class="clip-out-port"><span>Chưa có cổng input</span></div>'}
+                </div>
+                <div class="node-prompt-box">
+                  <div class="node-prompt-head">
+                    <strong>Prompt gửi AI (Seedance 2.5 Flash)${drift.length ? ' · ⚠ cần rebind slot' : ''}</strong>
+                    <button type="button" class="btn btn-ghost" id="copy-node-prompt">Copy Prompt</button>
+                  </div>
+                  <pre class="node-prompt-pre">${escape(clip.prompt)}</pre>
                 </div>
                 ${outPreview}
                 <div class="clip-out-meta">
@@ -695,12 +732,7 @@ try {
       </div>
     </details>`;
 
-    const promptSection = `<details${drift.length ? ' open' : ''}>
-      <summary>Prompt nháp theo timecode${drift.length ? ' (⚠ cần cập nhật lại slot @Image/@Video)' : ''}</summary>
-      <pre>${escape(clip.prompt)}</pre>
-    </details>`;
-
-    return pickerBar + driftBanner + missingBanner + handoffBanner + nodeGraphSection + poolSection + rulesSection + promptSection;
+    return pickerBar + driftBanner + missingBanner + handoffBanner + nodeGraphSection + poolSection + rulesSection;
   }
 
   function renderLibraryView() {
@@ -828,6 +860,21 @@ try {
       userOverrides = {};
       saveOverrides(userOverrides);
       copyNotice = 'Đã khôi phục toàn bộ về mặc định của Agent.';
+      announce(copyNotice);
+      render();
+    });
+
+    main.querySelectorAll('[data-preview-src]').forEach(btn => btn.addEventListener('click', () => {
+      openLightbox(btn.dataset.previewTitle || 'Preview', btn.dataset.previewSrc, 'image');
+    }));
+
+    main.querySelector('#copy-node-prompt')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(clip.prompt);
+        copyNotice = 'Đã copy Prompt gửi AI của ' + clip.id + '.';
+      } catch {
+        copyNotice = 'Không copy tự động được — hãy bôi đen trong khung Prompt.';
+      }
       announce(copyNotice);
       render();
     });
@@ -1016,6 +1063,21 @@ try {
         copyNotice = 'Đã copy JSON slot của ' + clip.id + '.';
       } catch {
         copyNotice = 'Không copy tự động được — hãy dùng nút Tải picks & lệnh lưu.';
+      }
+      announce(copyNotice);
+      render();
+    });
+
+    main.querySelectorAll('[data-preview-src]').forEach(btn => btn.addEventListener('click', () => {
+      openLightbox(btn.dataset.previewTitle || 'Preview', btn.dataset.previewSrc, 'image');
+    }));
+
+    main.querySelector('#copy-node-prompt')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(clip.prompt);
+        copyNotice = 'Đã copy Prompt gửi AI của ' + clip.id + '.';
+      } catch {
+        copyNotice = 'Không copy tự động được — hãy bôi đen trong khung Prompt.';
       }
       announce(copyNotice);
       render();
