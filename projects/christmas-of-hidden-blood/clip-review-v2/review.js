@@ -88,6 +88,8 @@ try {
   let activeCategory = 'all';
   let libraryCategory = 'all';
   let poolQuery = '';
+  let poolPage = 1;
+  const POOL_PAGE_SIZE = 6;
   let userOverrides = loadOverrides();
   let copyNotice = '';
   let lastExportCmd = '';
@@ -677,47 +679,63 @@ try {
       </div>
     </div>`;
 
-    const poolSection = `<div>
+    const totalPages = Math.max(1, Math.ceil(filteredPool.length / POOL_PAGE_SIZE));
+    if (poolPage > totalPages) poolPage = totalPages;
+    if (poolPage < 1) poolPage = 1;
+    const pageStart = (poolPage - 1) * POOL_PAGE_SIZE;
+    const pageItems = filteredPool.slice(pageStart, pageStart + POOL_PAGE_SIZE);
+
+    const poolSection = `<section class="pool-section" aria-label="Kho chọn item tham chiếu">
       <div class="pool-controls">
         <h3>Kho chọn item tham chiếu (${filteredPool.length}/${catalog.length})</h3>
         <input type="search" id="pool-search" class="pool-search" value="${escape(poolQuery)}" placeholder="Tìm theo ID, nhân vật, đạo cụ, audio..." aria-label="Tìm item tham chiếu">
       </div>
-      <div class="filter-bar" style="margin-bottom:10px">
+      <div class="filter-bar">
         <div class="filter-pills" role="group" aria-label="Lọc kho tham chiếu">
           ${CATEGORIES.map(([key, label]) =>
             `<button type="button" class="filter-btn" data-cat="${key}" aria-pressed="${activeCategory === key}">${label}</button>`
           ).join('')}
         </div>
       </div>
-      <div class="pool-grid">
-        ${filteredPool.map(item => {
-          const checked = activeSet.has(item.id);
-          const isDef = defaultsSet.has(item.id);
-          const thumb = item.path
-            ? (item.kind === 'video'
-              ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
-              : item.kind === 'audio'
-                ? `<span>♪ Audio</span>`
-                : `<img loading="lazy" src="${path(item.path)}" alt="">`)
-            : `<span>${escape(item.id)}</span>`;
-          return `<label class="pick-card${checked ? ' is-picked' : ''}">
-            <div class="pick-card-top">
-              <input type="checkbox" data-toggle-pick="${escape(item.id)}"${checked ? ' checked' : ''}>
-              <div class="pick-card-thumb">${thumb}</div>
-              <div class="pick-card-info">
-                <strong>${escape(item.id)} · ${escape(item.label)}</strong>
-                <div class="pick-card-badges">
-                  ${checked ? `<span class="pill slot">${escape(slotById[item.id])}</span>` : ''}
-                  ${statusBadge(item.status)}
-                  ${isDef ? '<span class="pill">Agent đề xuất</span>' : ''}
+      <div class="pool-scroll-box">
+        <div class="pool-grid">
+          ${pageItems.length ? pageItems.map(item => {
+            const checked = activeSet.has(item.id);
+            const isDef = defaultsSet.has(item.id);
+            const thumb = item.path
+              ? (item.kind === 'video'
+                ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
+                : item.kind === 'audio'
+                  ? `<span>♪ Audio</span>`
+                  : `<img loading="lazy" src="${path(item.path)}" alt="">`)
+              : `<span>${escape(item.id)}</span>`;
+            return `<label class="pick-card${checked ? ' is-picked' : ''}">
+              <div class="pick-card-top">
+                <input type="checkbox" data-toggle-pick="${escape(item.id)}"${checked ? ' checked' : ''}>
+                <div class="pick-card-thumb">${thumb}</div>
+                <div class="pick-card-info">
+                  <strong>${escape(item.id)} · ${escape(item.label)}</strong>
+                  <div class="pick-card-badges">
+                    ${checked ? `<span class="pill slot">${escape(slotById[item.id])}</span>` : ''}
+                    ${statusBadge(item.status)}
+                    ${isDef ? '<span class="pill">Agent đề xuất</span>' : ''}
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="pick-card-desc">${escape(item.metric ? item.metric + ' — ' : '')}${escape(item.note)}</div>
-          </label>`;
-        }).join('')}
+              <div class="pick-card-desc">${escape(item.metric ? item.metric + ' — ' : '')}${escape(item.note)}</div>
+            </label>`;
+          }).join('') : '<p class="label">Không tìm thấy item nào khớp bộ lọc.</p>'}
+        </div>
       </div>
-    </div>`;
+      <div class="pool-pagination">
+        <span>Hiển thị ${filteredPool.length ? `${pageStart + 1}–${Math.min(pageStart + POOL_PAGE_SIZE, filteredPool.length)}` : '0'} / ${filteredPool.length} mục</span>
+        <div class="pool-page-btns">
+          <button type="button" class="btn btn-ghost" id="pool-prev"${poolPage <= 1 ? ' disabled' : ''}>← Trước</button>
+          <span>Trang ${poolPage} / ${totalPages}</span>
+          <button type="button" class="btn btn-ghost" id="pool-next"${poolPage >= totalPages ? ' disabled' : ''}>Sau →</button>
+        </div>
+      </div>
+    </section>`;
 
     const rulesSection = `<details>
       <summary>Quy chuẩn sheet 3:2 (Height / Size) & biên bản duyệt</summary>
@@ -1021,13 +1039,25 @@ try {
 
     main.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => {
       activeCategory = btn.dataset.cat;
+      poolPage = 1;
       render();
     }));
+
+    main.querySelector('#pool-prev')?.addEventListener('click', () => {
+      poolPage = Math.max(1, poolPage - 1);
+      render();
+    });
+
+    main.querySelector('#pool-next')?.addEventListener('click', () => {
+      poolPage += 1;
+      render();
+    });
 
     const searchInput = main.querySelector('#pool-search');
     if (searchInput) {
       searchInput.addEventListener('input', e => {
         poolQuery = e.target.value;
+        poolPage = 1;
         const caret = e.target.selectionStart;
         render();
         const nextInput = main.querySelector('#pool-search');
