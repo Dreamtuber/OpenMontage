@@ -110,11 +110,13 @@ figcaption strong{color:var(--text);display:block;margin-bottom:2px}
 .copy-feedback{font-size:.78rem;color:var(--ok);font-weight:500}
 
 /* Alerts */
-.alert-banner{padding:10px 13px;border-radius:8px;font-size:.82rem;display:grid;gap:4px;border:1px solid}
+.alert-banner{padding:10px 14px;border-radius:8px;font-size:.83rem;line-height:1.55;border:1px solid}
+.alert-banner > p + p,.alert-banner > ul,.alert-banner > .handoff-cmd{margin-top:6px}
 .alert-banner.warn{border-color:var(--warn-line);background:var(--warn-soft);color:var(--warn)}
 .alert-banner.info{border-color:var(--line-strong);background:var(--bg);color:var(--text-soft)}
-.alert-banner code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere;color:var(--text)}
-.drift-list{margin:0;padding-left:18px;font-size:.79rem}
+.alert-banner code{display:inline;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.77rem;background:var(--panel);border:1px solid var(--line);padding:1px 6px;border-radius:4px;color:var(--text)}
+.alert-banner .handoff-cmd{display:block;padding:6px 9px;overflow-wrap:anywhere}
+.drift-list{margin:6px 0 0;padding-left:18px;font-size:.8rem}
 
 /* FULL-WIDTH Per-Clip Node Canvas */
 .clip-node-canvas-wrap{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background-color:var(--canvas);background-image:radial-gradient(var(--dot) 1.15px,transparent 1.15px);background-size:20px 20px;padding:20px}

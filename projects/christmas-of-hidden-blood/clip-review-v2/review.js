@@ -613,8 +613,8 @@ try {
 
     const handoffBanner = lastExportCmd
       ? `<div class="alert-banner info">
-          <strong>Khép kín vòng handoff về <code>checkpoint.json</code>:</strong> Chạy lệnh sau để nạp lựa chọn vừa tải vào checkpoint và kiểm tra quota / slot drift:
-          <code>${escape(lastExportCmd)}</code>
+          <p><strong>Khép kín vòng handoff về <code>checkpoint.json</code>:</strong> Chạy lệnh sau để nạp lựa chọn vừa tải vào checkpoint và kiểm tra quota / slot drift:</p>
+          <code class="handoff-cmd">${escape(lastExportCmd)}</code>
         </div>`
       : '';
 
