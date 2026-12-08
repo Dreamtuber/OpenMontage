@@ -7,6 +7,10 @@ face views. Keep the body views at the same scale, within their half of the shee
 
 ## Image model prompt
 
+**HARD RULE:** Always write the final prompt submitted to the image or video model
+strictly in **English** — never mix Vietnamese or other non-English review notes,
+state cues, or acting directions into the model prompt.
+
 Replace the bracketed fields with approved details and remove instructions for
 any attachment you do not supply. Lock every sheet to a **3:2 landscape** canvas
 with a **52% left / 48% right** split and a fixed **1-over-2 head triangle** on

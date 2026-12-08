@@ -158,6 +158,12 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
+**HARD RULE — English-only model prompts:** Every prompt sent to an image, video,
+or audio generation model MUST be written strictly in English, regardless of the
+conversation language or localized UI labels. Translate any non-English acting notes,
+state cues, or review notes into natural English before assembling the model prompt
+(the only exception is an explicitly scripted non-English spoken line or on-screen sign).
+
 **One character sheet per visible state (strict 3:2 grid).** Use a flat `#DCDCDC`
 neutral studio backdrop split **52% left / 48% right**. Put three neck-down body views
 (front, back, profile) on one shared floor line on the left, flat-cropped at the collar
