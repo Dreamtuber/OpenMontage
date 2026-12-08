@@ -174,9 +174,10 @@ neutral studio backdrop split **52% left / 48% right**. Put three neck-down body
 (front, back, profile) on one shared floor line on the left, flat-cropped at the collar
 with zero chin or jaw visible. Put three matched-scale head-only views on the right in a
 fixed **1-over-2 triangle layout** (centered front on top; three-quarter left and profile
-right below) so every sheet across a film stays uniform. Place a single clean top-left
-scale label with no vertical ruler line: `"Height: <N> cm"` (floor to crown) for
-characters, or `"Size: <W × H × D cm>"` for standalone prop/asset sheets. Keep collars,
+right below) so every sheet across a film stays uniform. Place a single clean top-left scale label with no vertical ruler line: `"Height: <N> cm"` (floor to crown) for
+characters, or `"Size: <W × H × D cm>"` for standalone prop/asset sheets. In video prompts,
+explicitly instruct the model to ignore the top-left scale label on reference sheets, and
+verify zero top-left text-bleed during sample review. Keep collars,
 jewelry and costume cues outside the face crops. Attach the composite once and bind the
 left zone to wardrobe/proportions and the right zone to identity in the prompt.
 
