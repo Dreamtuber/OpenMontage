@@ -2,11 +2,13 @@ const summary = document.querySelector('#summary');
 const globalNav = document.querySelector('#global-nav');
 const nav = document.querySelector('#clips');
 const main = document.querySelector('#main');
+const liveStatus = document.querySelector('#live-status');
 const checkpointURL = new URL('../artifacts/chapter-01-v2/checkpoint.json', location.href);
 const projectURL = new URL('../', location.href);
 const STORAGE_KEY = 'om_ref_picks_christmas_ch01_v2';
 const MAX_IMAGES = 10;
 const MAX_VIDEOS = 5;
+const MAX_AUDIOS = 5;
 
 const tabs = [
   ['refs', 'Node & Reference'],
@@ -22,7 +24,29 @@ const CATEGORIES = [
   ['prop', 'Đạo cụ (Size)'],
   ['location', 'Bối cảnh'],
   ['previs', 'Hình học & Previs'],
+  ['audio', 'Âm thanh / Giọng (@Audio)'],
 ];
+
+const CATEGORY_COLORS = {
+  character: '#b0dad8',
+  prop: '#f0cb92',
+  location: '#8ed1a4',
+  previs: '#c9a8f0',
+  audio: '#f2a7c3',
+};
+
+const SCENE_TITLES = {
+  'C01-S01': 'Tiệm bánh cuối ca',
+  'C01-S02': 'Phố Mill Street',
+  'C01-S03': 'Trạm xe buýt',
+};
+
+const PROP_SIZES = {
+  'P-C1': 'Size: áo khoác nữ size M · dài ~74 cm',
+  'P-C2': 'Size: áo khoác mở rộng vai ~55 × 74 cm',
+  'L-T1': 'Size: cận bàn tay · băng dán ~7 × 2 cm',
+  'L-T2': 'Size: cận bàn tay · băng mới ~7 × 2 cm',
+};
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
@@ -34,12 +58,9 @@ const speakerLabel = speaker => ({
   'Lily (off-screen)': 'Lily · ngoài hình',
 })[speaker] ?? speaker;
 
-const PROP_SIZES = {
-  'P-C1': 'Size: áo khoác nữ size M · dài ~74 cm',
-  'P-C2': 'Size: áo khoác mở rộng vai ~55 × 74 cm',
-  'L-T1': 'Size: cận bàn tay · băng dán ~7 × 2 cm',
-  'L-T2': 'Size: cận bàn tay · băng mới ~7 × 2 cm',
-};
+function announce(msg) {
+  if (liveStatus) liveStatus.textContent = msg;
+}
 
 function loadOverrides() {
   try {
@@ -66,20 +87,16 @@ try {
   let tab = tabs.some(([key]) => key === requestedTab) ? requestedTab : 'refs';
   let activeCategory = 'all';
   let libraryCategory = 'all';
+  let poolQuery = '';
   let userOverrides = loadOverrides();
   let copyNotice = '';
+  let lastExportCmd = '';
   let selectedNode = { type: 'clip', id: 'stop-02' };
   let wireFocusOnly = false;
   let graphZoom = 1;
+  let wireObserver = null;
 
-  const CATEGORY_COLORS = {
-    character: '#b0dad8',
-    prop: '#f0cb92',
-    location: '#8ed1a4',
-    previs: '#c9a8f0',
-  };
-
-  // Build unified AI Reference Catalog from character_plan.assets + data.refs
+  // Build unified AI Reference Catalog from character_plan.assets + data.refs + audio_refs
   const samplesByAssetId = Object.fromEntries(
     (data.character_plan?.sample_review?.samples ?? []).map(sample => [sample.asset_id, sample])
   );
@@ -88,11 +105,12 @@ try {
   const catalogById = {};
 
   const addCatalogItem = item => {
+    if (catalogById[item.id]) return;
     catalog.push(item);
     catalogById[item.id] = item;
   };
 
-  // 1. Characters & Props from character_plan.assets
+  // 1. Characters & Props
   for (const [id, asset] of Object.entries(data.character_plan?.assets ?? {})) {
     const sample = samplesByAssetId[id];
     const character = data.character_plan?.characters?.[asset.character];
@@ -112,24 +130,26 @@ try {
       path: sample?.path ?? null,
       promptPath: sample?.prompt_path ?? null,
       parentId: asset.parent_asset_id ?? asset.source_asset_id ?? null,
-      note: sample?.review_summary ?? asset.change ?? asset.preserve ?? 'Asset nhân vật/đạo cụ trong kế hoạch Chapter 1 V2.',
+      note: sample?.review_summary ?? asset.change ?? asset.preserve ?? 'Asset nhân vật/đạo cụ trong kế hoạch.',
     });
   }
 
-  // 2. Locations, Geometry & Motion Previs from data.refs
+  // 2. Locations, Geometry, Motion & Audio from data.refs
   for (const [id, ref] of Object.entries(data.refs ?? {})) {
-    const category = ref.role === 'location' ? 'location' : 'previs';
-    const roleLabel = ref.role === 'location' ? 'Bối cảnh'
+    const isAudio = ref.kind === 'audio' || ref.role === 'audio' || ref.role === 'voice';
+    const category = isAudio ? 'audio' : (ref.role === 'location' ? 'location' : 'previs');
+    const roleLabel = isAudio ? 'Audio / Giọng mẫu'
+      : ref.role === 'location' ? 'Bối cảnh'
       : ref.role === 'geometry' ? 'Hình học Blender'
       : ref.role === 'motion' ? 'Video chuyển động' : ref.role;
     addCatalogItem({
       id,
       label: ref.label,
       category,
-      kind: ref.kind,
+      kind: isAudio ? 'audio' : ref.kind,
       role: roleLabel,
       status: 'ready',
-      metric: ref.kind === 'video' ? 'Video previs · 12 fps' : (ref.role === 'location' ? 'Location ref' : 'Geometry ref'),
+      metric: isAudio ? 'Audio ref · @Audio' : (ref.kind === 'video' ? 'Video previs · 12 fps' : (ref.role === 'location' ? 'Location ref' : 'Geometry ref')),
       path: ref.path,
       promptPath: null,
       parentId: null,
@@ -137,8 +157,61 @@ try {
     });
   }
 
+  // 3. Explicit audio_refs or Chapter 1 existing audio stems for @Audio1..5 conditioning
+  const audioRefs = data.audio_refs ?? [
+    {
+      id: 'A-VOICE-01',
+      label: 'Thoại nháp tiếng Anh Mỹ (en-US)',
+      kind: 'audio',
+      role: 'Voice / Accent ref',
+      status: 'ready',
+      metric: 'Audio · FLAC · General American',
+      path: 'assets/audio/chapter-01/thoai-nhap-en-us.flac',
+      note: 'Tham chiếu nhịp thoại và giọng tiếng Anh Mỹ cho các cảnh có đối thoại (tùy chọn gắn @Audio).',
+    },
+    {
+      id: 'A-AMB-01',
+      label: 'Ambience & Foley đêm mùa đông',
+      kind: 'audio',
+      role: 'Ambience / SFX ref',
+      status: 'ready',
+      metric: 'Audio · FLAC · Foley nháp',
+      path: 'assets/audio/chapter-01/ambience-foley-nhap.flac',
+      note: 'Tiếng gió đêm, quạt lò và bước chân nền cho các cảnh chuyển ngoài phố.',
+    },
+    {
+      id: 'A-PACE-01',
+      label: 'Bản nghe nhịp tổng Chapter 1 (3:10)',
+      kind: 'audio',
+      role: 'Pacing ref',
+      status: 'ready',
+      metric: 'Audio · MP3 · 03:10',
+      path: 'assets/audio/chapter-01/nghe-nhip-chapter-01.mp3',
+      note: 'Bản mix nhịp toàn chương dùng tham chiếu tiết tấu khi cần.',
+    },
+  ];
+  for (const aud of audioRefs) {
+    addCatalogItem({
+      id: aud.id,
+      label: aud.label,
+      category: 'audio',
+      kind: 'audio',
+      role: aud.role ?? 'Audio / Giọng mẫu',
+      status: aud.status ?? 'ready',
+      metric: aud.metric ?? 'Audio ref',
+      path: aud.path ?? null,
+      promptPath: null,
+      parentId: null,
+      note: aud.note ?? 'Tham chiếu âm thanh / giọng nói cho Seedance 2.5 Flash (@Audio1..5).',
+    });
+  }
+
   // Compute Agent's default recommended picks per clip
+  // IMPORTANT: preserve clip.inputs FIRST so @Image1..N / @Video1 match clip.prompt!
   function getAgentDefaults(clip) {
+    if (Array.isArray(clip.selected_references) && clip.selected_references.length) {
+      return clip.selected_references.map(r => r.asset_id).filter(id => Boolean(catalogById[id]));
+    }
     const ordered = [];
     const seen = new Set();
     const push = id => {
@@ -147,9 +220,8 @@ try {
         ordered.push(id);
       }
     };
-    // Priority order: Character sheets & Props needed for this clip -> Locations -> Geometry -> Motion Videos
-    for (const id of (clip.pending_character_refs ?? [])) push(id);
     for (const input of (clip.inputs ?? [])) push(input.asset_id);
+    for (const id of (clip.pending_character_refs ?? [])) push(id);
     return ordered;
   }
 
@@ -171,12 +243,43 @@ try {
   function assignSlots(ids) {
     let imgIdx = 0;
     let vidIdx = 0;
+    let audIdx = 0;
     return ids.map(id => {
       const item = catalogById[id];
       if (!item) return null;
-      const slot = item.kind === 'video' ? `@Video${++vidIdx}` : `@Image${++imgIdx}`;
+      const slot = item.kind === 'video'
+        ? `@Video${++vidIdx}`
+        : item.kind === 'audio'
+          ? `@Audio${++audIdx}`
+          : `@Image${++imgIdx}`;
       return { slot, item };
     }).filter(Boolean);
+  }
+
+  function countKinds(assigned) {
+    return {
+      images: assigned.filter(s => s.item.kind !== 'video' && s.item.kind !== 'audio').length,
+      videos: assigned.filter(s => s.item.kind === 'video').length,
+      audios: assigned.filter(s => s.item.kind === 'audio').length,
+    };
+  }
+
+  function getSlotDrift(clip) {
+    const assigned = assignSlots(getActivePicks(clip));
+    const currentById = Object.fromEntries(assigned.map(s => [s.item.id, s.slot]));
+    const shifts = [];
+    for (const inp of (clip.inputs ?? [])) {
+      const now = currentById[inp.asset_id];
+      if (now !== inp.slot) {
+        shifts.push({
+          asset_id: inp.asset_id,
+          label: catalogById[inp.asset_id]?.label ?? inp.asset_id,
+          old_slot: inp.slot,
+          new_slot: now ?? 'đã gỡ',
+        });
+      }
+    }
+    return shifts;
   }
 
   function togglePick(clip, assetId) {
@@ -184,12 +287,48 @@ try {
     const idx = current.indexOf(assetId);
     if (idx >= 0) {
       current.splice(idx, 1);
+      copyNotice = '';
     } else {
+      const item = catalogById[assetId];
+      if (!item) return;
+      const counts = countKinds(assignSlots(current));
+      if (item.kind === 'video' && counts.videos >= MAX_VIDEOS) {
+        copyNotice = `Đã đạt giới hạn tối đa ${MAX_VIDEOS} video ref cho ${clip.id}.`;
+        announce(copyNotice);
+        render();
+        return;
+      }
+      if (item.kind === 'audio' && counts.audios >= MAX_AUDIOS) {
+        copyNotice = `Đã đạt giới hạn tối đa ${MAX_AUDIOS} audio ref cho ${clip.id}.`;
+        announce(copyNotice);
+        render();
+        return;
+      }
+      if (item.kind !== 'video' && item.kind !== 'audio' && counts.images >= MAX_IMAGES) {
+        copyNotice = `Đã đạt giới hạn tối đa ${MAX_IMAGES} ảnh ref cho ${clip.id}. Hãy gỡ bớt 1 ảnh trước.`;
+        announce(copyNotice);
+        render();
+        return;
+      }
       current.push(assetId);
+      copyNotice = '';
     }
     userOverrides[clip.id] = current;
     saveOverrides(userOverrides);
-    copyNotice = '';
+    announce(`Đã cập nhật tham chiếu cho ${clip.id}.`);
+    render();
+  }
+
+  function movePick(clip, assetId, delta) {
+    const current = [...getActivePicks(clip)];
+    const idx = current.indexOf(assetId);
+    const nextIdx = idx + delta;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= current.length) return;
+    [current[idx], current[nextIdx]] = [current[nextIdx], current[idx]];
+    userOverrides[clip.id] = current;
+    saveOverrides(userOverrides);
+    copyNotice = `Đã đổi vị trí ${assetId} trong ${clip.id}. Kiểm tra lại chỉ số slot trong Prompt.`;
+    announce(copyNotice);
     render();
   }
 
@@ -197,22 +336,25 @@ try {
     delete userOverrides[clip.id];
     saveOverrides(userOverrides);
     copyNotice = 'Đã khôi phục mặc định của Agent cho clip này.';
+    announce(copyNotice);
     render();
   }
 
   function buildClipExport(clip) {
-    const slots = assignSlots(getActivePicks(clip));
+    const assigned = assignSlots(getActivePicks(clip));
     const defaults = new Set(getAgentDefaults(clip));
+    const counts = countKinds(assigned);
+    const drift = getSlotDrift(clip);
     return {
       clip_id: clip.id,
+      scene_id: clip.scene_id,
       label: clip.label,
       duration_seconds: clip.duration_seconds,
       selection_source: isModified(clip) ? 'user_edited' : 'agent_default',
-      counts: {
-        images: slots.filter(s => s.item.kind !== 'video').length,
-        videos: slots.filter(s => s.item.kind === 'video').length,
-      },
-      references: slots.map(({ slot, item }) => ({
+      counts,
+      prompt_rebind_required: drift.length > 0,
+      slot_changes: drift,
+      references: assigned.map(({ slot, item }) => ({
         slot,
         asset_id: item.id,
         label: item.label,
@@ -282,6 +424,13 @@ try {
       + '</details>';
   }
 
+  function disconnectWireObserver() {
+    if (wireObserver) {
+      wireObserver.disconnect();
+      wireObserver = null;
+    }
+  }
+
   function drawClipWires() {
     const canvas = main.querySelector('#clip-node-canvas');
     const svg = main.querySelector('#clip-node-wires');
@@ -317,13 +466,30 @@ try {
     svg.innerHTML = paths.join('');
   }
 
-  function renderClipRefNode({ slot, item }, defaultsSet) {
+  function observeClipWires() {
+    disconnectWireObserver();
+    const canvas = main.querySelector('#clip-node-canvas');
+    if (!canvas) return;
+    requestAnimationFrame(() => drawClipWires());
+    if (typeof ResizeObserver !== 'undefined') {
+      wireObserver = new ResizeObserver(() => drawClipWires());
+      wireObserver.observe(canvas);
+    }
+    canvas.querySelectorAll('img, video').forEach(media => {
+      media.addEventListener('load', drawClipWires, { once: true });
+      media.addEventListener('loadedmetadata', drawClipWires, { once: true });
+    });
+  }
+
+  function renderClipRefNode({ slot, item }, index, total, defaultsSet) {
     const isAgentDefault = defaultsSet.has(item.id);
     const color = isAgentDefault ? (CATEGORY_COLORS[item.category] ?? '#b0dad8') : '#f0cb92';
     const thumb = item.path
       ? (item.kind === 'video'
         ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
-        : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
+        : item.kind === 'audio'
+          ? `<span>♪ Audio</span>`
+          : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
       : `<span>${escape(item.id)}</span>`;
 
     return `<article class="clip-ref-node${isAgentDefault ? '' : ' is-custom'}">
@@ -332,13 +498,18 @@ try {
           <span class="pill slot">${escape(slot)}</span>
           <strong>${escape(item.id)}</strong>
         </div>
-        ${statusBadge(item.status)}
+        <div class="reorder-btns">
+          <button type="button" class="btn-icon" data-move-up="${escape(item.id)}" aria-label="Đẩy ${escape(item.id)} lên" title="Đẩy lên"${index === 0 ? ' disabled' : ''}>↑</button>
+          <button type="button" class="btn-icon" data-move-down="${escape(item.id)}" aria-label="Đẩy ${escape(item.id)} xuống" title="Đẩy xuống"${index === total - 1 ? ' disabled' : ''}>↓</button>
+          ${statusBadge(item.status)}
+        </div>
       </div>
       <div class="clip-ref-node-body">
         <div class="graph-node-thumb">${thumb}</div>
         <div class="graph-node-text">
           <div class="graph-node-title">${escape(item.label)}</div>
           <div class="graph-node-sub">${escape(item.metric || item.role)}</div>
+          ${item.kind === 'audio' && item.path ? `<audio class="audio-mini" controls preload="metadata" src="${path(item.path)}"></audio>` : ''}
         </div>
       </div>
       <div class="clip-ref-node-foot">
@@ -355,30 +526,59 @@ try {
     const activeIds = getActivePicks(clip);
     const activeSet = new Set(activeIds);
     const assigned = assignSlots(activeIds);
-    const imgCount = assigned.filter(s => s.item.kind !== 'video').length;
-    const vidCount = assigned.filter(s => s.item.kind === 'video').length;
+    const counts = countKinds(assigned);
     const modified = isModified(clip);
+    const drift = getSlotDrift(clip);
+    const missingAssigned = assigned.filter(s => s.item.status === 'missing' || !s.item.path);
+
     const clipIdx = data.clips.findIndex(c => c.id === clip.id);
     const prevClip = clipIdx > 0 ? data.clips[clipIdx - 1] : null;
     const nextClip = clipIdx >= 0 && clipIdx < data.clips.length - 1 ? data.clips[clipIdx + 1] : null;
-
     const slotById = Object.fromEntries(assigned.map(s => [s.item.id, s.slot]));
 
-    const filteredPool = catalog.filter(item => activeCategory === 'all' || item.category === activeCategory);
+    const q = poolQuery.trim().toLowerCase();
+    const filteredPool = catalog.filter(item => {
+      if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+      if (!q) return true;
+      return `${item.id} ${item.label} ${item.role} ${item.metric} ${item.note}`.toLowerCase().includes(q);
+    });
 
     const pickerBar = `<section class="picker-bar" aria-label="Tóm tắt slot tham chiếu AI">
       <div class="quota-group">
-        <span class="pill ${imgCount > MAX_IMAGES ? 'warn' : 'slot'}">Ảnh: ${imgCount}/${MAX_IMAGES}</span>
-        <span class="pill ${vidCount > MAX_VIDEOS ? 'warn' : 'slot'}">Video: ${vidCount}/${MAX_VIDEOS}</span>
+        <span class="pill ${counts.images > MAX_IMAGES ? 'warn' : 'slot'}">Ảnh: ${counts.images}/${MAX_IMAGES}</span>
+        <span class="pill ${counts.videos > MAX_VIDEOS ? 'warn' : 'slot'}">Video: ${counts.videos}/${MAX_VIDEOS}</span>
+        <span class="pill ${counts.audios > MAX_AUDIOS ? 'warn' : 'slot'}">Audio: ${counts.audios}/${MAX_AUDIOS}</span>
         <span class="pill ${modified ? 'amber' : 'ok'}">${modified ? 'Bạn đã chỉnh tay' : 'Mặc định của Agent'}</span>
         ${copyNotice ? `<span class="copy-feedback">${escape(copyNotice)}</span>` : ''}
       </div>
       <div class="picker-actions">
         ${modified ? '<button type="button" class="btn" id="reset-clip-picks">Khôi phục mặc định</button>' : ''}
         <button type="button" class="btn btn-primary" id="copy-clip-picks">Copy JSON slot</button>
-        <button type="button" class="btn" id="download-all-picks">Tải toàn bộ picks</button>
+        <button type="button" class="btn" id="download-all-picks">Tải picks & lệnh lưu</button>
       </div>
     </section>`;
+
+    const driftBanner = drift.length
+      ? `<div class="alert-banner warn" role="alert">
+          <strong>⚠ Lệch chỉ số slot so với Prompt nháp — cần rebind prompt trước khi gửi Seedance:</strong>
+          <ul class="drift-list">${drift.map(d =>
+            `<li><code>${escape(d.asset_id)}</code> (${escape(d.label)}): <code>${escape(d.old_slot)}</code> → <code>${escape(d.new_slot)}</code></li>`
+          ).join('')}</ul>
+        </div>`
+      : '';
+
+    const missingBanner = missingAssigned.length
+      ? `<div class="alert-banner info">
+          <strong>Lưu ý tiền kỳ:</strong> Clip này đang nối dây <strong>${missingAssigned.length}</strong> asset chưa sinh ảnh (${missingAssigned.map(s => `<code>${escape(s.item.id)}</code>`).join(', ')}). Pipeline sẽ chặn gửi Seedance cho tới khi các file này có mặt trên đĩa.
+        </div>`
+      : '';
+
+    const handoffBanner = lastExportCmd
+      ? `<div class="alert-banner info">
+          <strong>Khép kín vòng handoff về <code>checkpoint.json</code>:</strong> Chạy lệnh sau để nạp lựa chọn vừa tải vào checkpoint và kiểm tra quota / slot drift:
+          <code>${escape(lastExportCmd)}</code>
+        </div>`
+      : '';
 
     const outPreview = clip.v1_evidence_path
       ? `<div class="clip-out-preview"><video controls playsinline preload="metadata" src="${path(clip.v1_evidence_path)}" aria-label="Take đối chiếu ${escape(clip.id)}"></video></div>
@@ -387,13 +587,13 @@ try {
 
     const nodeGraphSection = `<div>
       <h3>Sơ đồ Node của ${escape(clip.id)} (${assigned.length} input nối dây → Output clip)</h3>
-      <p class="label" style="margin:4px 0 12px">Mỗi clip có sơ đồ node riêng. Bấm <strong>Gỡ dây</strong> trên node trái hoặc tick thêm từ kho bên dưới để nối dây trực tiếp vào cổng input của clip.</p>
+      <p class="label" style="margin:4px 0 12px">Dùng nút <strong>↑ / ↓</strong> để đổi thứ tự slot <code>@Image</code> / <code>@Video</code> / <code>@Audio</code>, bấm <strong>Gỡ dây</strong> hoặc tick thêm từ kho bên dưới.</p>
       <div class="clip-node-canvas-wrap">
         <div class="clip-node-canvas" id="clip-node-canvas">
           <svg class="clip-node-wires" id="clip-node-wires" aria-hidden="true"></svg>
           <div class="clip-ref-stack">
             ${assigned.length
-              ? assigned.map(s => renderClipRefNode(s, defaultsSet)).join('')
+              ? assigned.map((s, i) => renderClipRefNode(s, i, assigned.length, defaultsSet)).join('')
               : '<div class="clip-ref-node"><div class="clip-ref-node-body"><span class="label">Chưa nối dây tham chiếu nào. Tick chọn ở kho bên dưới.</span></div></div>'}
           </div>
           <div></div>
@@ -433,8 +633,11 @@ try {
     </div>`;
 
     const poolSection = `<div>
-      <div class="filter-bar" style="margin-bottom:10px">
+      <div class="pool-controls">
         <h3>Kho chọn item tham chiếu (${filteredPool.length}/${catalog.length})</h3>
+        <input type="search" id="pool-search" class="pool-search" value="${escape(poolQuery)}" placeholder="Tìm theo ID, nhân vật, đạo cụ, audio..." aria-label="Tìm item tham chiếu">
+      </div>
+      <div class="filter-bar" style="margin-bottom:10px">
         <div class="filter-pills" role="group" aria-label="Lọc kho tham chiếu">
           ${CATEGORIES.map(([key, label]) =>
             `<button type="button" class="filter-btn" data-cat="${key}" aria-pressed="${activeCategory === key}">${label}</button>`
@@ -448,7 +651,9 @@ try {
           const thumb = item.path
             ? (item.kind === 'video'
               ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
-              : `<img loading="lazy" src="${path(item.path)}" alt="">`)
+              : item.kind === 'audio'
+                ? `<span>♪ Audio</span>`
+                : `<img loading="lazy" src="${path(item.path)}" alt="">`)
             : `<span>${escape(item.id)}</span>`;
           return `<label class="pick-card${checked ? ' is-picked' : ''}">
             <div class="pick-card-top">
@@ -482,19 +687,16 @@ try {
       </div>
     </details>`;
 
-    const promptSection = `<details>
-      <summary>Prompt nháp theo timecode</summary>
+    const promptSection = `<details${drift.length ? ' open' : ''}>
+      <summary>Prompt nháp theo timecode${drift.length ? ' (⚠ cần cập nhật lại slot @Image/@Video)' : ''}</summary>
       <pre>${escape(clip.prompt)}</pre>
     </details>`;
 
-    const evidenceSection = clip.v1_evidence_path
-      ? `<details><summary>Take cũ để đối chiếu</summary>${figure({label: 'Take trước', src: clip.v1_evidence_path, video: true, note: 'Tư liệu review; không nằm trong danh sách ref.'})}</details>`
-      : '';
-
-    return pickerBar + nodeGraphSection + poolSection + rulesSection + promptSection;
+    return pickerBar + driftBanner + missingBanner + handoffBanner + nodeGraphSection + poolSection + rulesSection + promptSection;
   }
 
   function renderLibraryView() {
+    disconnectWireObserver();
     const filtered = catalog.filter(item => libraryCategory === 'all' || item.category === libraryCategory);
     const totalModified = data.clips.filter(isModified).length;
 
@@ -515,13 +717,14 @@ try {
           const isCustom = isOn !== defs.has(item.id);
           const assigned = assignSlots(active);
           const slot = assigned.find(s => s.item.id === item.id)?.slot ?? '';
+          const shortSlot = slot.replace('@Image', 'I').replace('@Video', 'V').replace('@Audio', 'A');
           return `<td class="num">
             <button type="button"
               class="matrix-cell-btn${isOn ? ' is-on' : ''}${isCustom ? ' is-custom' : ''}"
               data-matrix-clip="${escape(c.id)}"
               data-matrix-asset="${escape(item.id)}"
               title="${isOn ? 'Đang chọn (' + slot + ') — bấm để bỏ' : 'Bấm để thêm vào ' + c.id}">
-              ${isOn ? escape(slot.replace('@Image', 'I').replace('@Video', 'V')) : '—'}
+              ${isOn ? escape(shortSlot) : '—'}
             </button>
           </td>`;
         }).join('')}
@@ -529,13 +732,11 @@ try {
     }).join('');
 
     const quotaRow = `<tr>
-      <td colspan="2"><strong>Tổng slot / clip (tối đa 10 ảnh · 5 video)</strong></td>
+      <td colspan="2"><strong>Tổng slot / clip (tối đa 10I · 5V · 5A)</strong></td>
       ${data.clips.map(c => {
-        const assigned = assignSlots(getActivePicks(c));
-        const imgs = assigned.filter(s => s.item.kind !== 'video').length;
-        const vids = assigned.filter(s => s.item.kind === 'video').length;
-        const over = imgs > MAX_IMAGES || vids > MAX_VIDEOS;
-        return `<td class="num"><span class="pill ${over ? 'warn' : 'slot'}">${imgs}I · ${vids}V</span></td>`;
+        const counts = countKinds(assignSlots(getActivePicks(c)));
+        const over = counts.images > MAX_IMAGES || counts.videos > MAX_VIDEOS || counts.audios > MAX_AUDIOS;
+        return `<td class="num"><span class="pill ${over ? 'warn' : 'slot'}">${counts.images}I·${counts.videos}V·${counts.audios}A</span></td>`;
       }).join('')}
     </tr>`;
 
@@ -544,7 +745,9 @@ try {
       const media = item.path
         ? (item.kind === 'video'
           ? `<video controls playsinline preload="metadata" src="${path(item.path)}" aria-label="${escape(item.label)}"></video>`
-          : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
+          : item.kind === 'audio'
+            ? `<div class="slot-card-placeholder"><strong>♪ ${escape(item.id)}</strong><audio class="audio-mini" controls preload="metadata" src="${path(item.path)}"></audio></div>`
+            : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img loading="lazy" src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
         : `<div class="slot-card-placeholder"><strong>${escape(item.id)}</strong><span>${escape(item.role)}</span><span>Chưa tạo ảnh</span></div>`;
 
       return `<article class="slot-card">
@@ -567,18 +770,18 @@ try {
 
     main.innerHTML = `<article class="stage">
       <div class="stage-title">
-        <h2>Kho Reference AI · Toàn bộ Chapter 1 V2</h2>
+        <h2>Kho Reference AI · Toàn bộ ${escape(data.chapter)}</h2>
         <span class="meta">${catalog.length} item · ${data.clips.length} clip</span>
       </div>
       <section class="picker-bar">
         <div class="quota-group">
-          <span class="pill ok">Đã có ảnh/video: ${catalog.filter(i => i.path).length}/${catalog.length}</span>
+          <span class="pill ok">Đã có media: ${catalog.filter(i => i.path).length}/${catalog.length}</span>
           <span class="pill ${totalModified ? 'amber' : 'ok'}">${totalModified ? totalModified + ' clip đã chỉnh tay' : 'Tất cả đang dùng mặc định Agent'}</span>
           ${copyNotice ? `<span class="copy-feedback">${escape(copyNotice)}</span>` : ''}
         </div>
         <div class="picker-actions">
           ${totalModified ? '<button type="button" class="btn" id="reset-all-picks">Khôi phục tất cả mặc định</button>' : ''}
-          <button type="button" class="btn btn-primary" id="download-all-picks">Tải file reference-picks.json</button>
+          <button type="button" class="btn btn-primary" id="download-all-picks">Tải reference-picks.json</button>
         </div>
       </section>
 
@@ -617,6 +820,7 @@ try {
       userOverrides = {};
       saveOverrides(userOverrides);
       copyNotice = 'Đã khôi phục toàn bộ về mặc định của Agent.';
+      announce(copyNotice);
       render();
     });
 
@@ -637,7 +841,9 @@ try {
     a.download = 'chapter-01-v2-reference-picks.json';
     a.click();
     URL.revokeObjectURL(url);
+    lastExportCmd = 'python3 tools/apply_reference_picks.py projects/christmas-of-hidden-blood/artifacts/chapter-01-v2/checkpoint.json ~/Downloads/chapter-01-v2-reference-picks.json';
     copyNotice = 'Đã tải chapter-01-v2-reference-picks.json';
+    announce(copyNotice);
     render();
   }
 
@@ -658,7 +864,11 @@ try {
         + data.previs.coat.views.map(view => figure({label: view.title, src: view.path, note: view.note})).join('')
         + '</div><a href="' + path(data.previs.coat.blend) + '">Tải scene Blender</a>';
     }
-    const input = clip.inputs.find(ref => data.refs[ref.asset_id].kind === 'video');
+    const input = clip.inputs.find(ref => data.refs[ref.asset_id]?.kind === 'video');
+    if (!input) {
+      return '<h3>Blender previs</h3><p class="label">Clip này không dùng video motion previs riêng.</p>'
+        + figure({label: 'Sơ đồ Chapter 1', src: data.blocking_path});
+    }
     const motion = data.refs[input.asset_id];
     const clearance = data.previs.motion_check.minimum_tire_clearance_m * 100;
     const doorCheck = data.previs.door_check;
@@ -700,8 +910,6 @@ try {
     };
 
     const paths = [];
-
-    // 1. Reference -> Clip wires
     for (const clip of data.clips) {
       const defaults = new Set(getAgentDefaults(clip));
       const active = getActivePicks(clip);
@@ -730,7 +938,6 @@ try {
       }
     }
 
-    // 2. Clip -> Next Clip continuity wires
     for (let i = 0; i < data.clips.length - 1; i++) {
       const fromClip = data.clips[i];
       const toClip = data.clips[i + 1];
@@ -754,7 +961,9 @@ try {
       const media = item.path
         ? (item.kind === 'video'
           ? `<video controls playsinline preload="metadata" src="${path(item.path)}"></video>`
-          : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
+          : item.kind === 'audio'
+            ? `<div class="slot-card-placeholder" style="padding:18px"><strong>♪ ${escape(item.id)}</strong><audio class="audio-mini" controls preload="metadata" src="${path(item.path)}"></audio></div>`
+            : `<a href="${path(item.path)}" target="_blank" rel="noopener"><img src="${path(item.path)}" alt="${escape(item.label)}"></a>`)
         : `<div class="slot-card-placeholder" style="padding:22px"><strong>${escape(item.id)}</strong><span>${escape(item.role)}</span><span>Chưa sinh ảnh</span></div>`;
 
       return `<aside class="node-inspector" aria-label="Chi tiết Reference Node">
@@ -775,11 +984,12 @@ try {
               const on = active.includes(item.id);
               const def = getAgentDefaults(c).includes(item.id);
               const slot = assignSlots(active).find(s => s.item.id === item.id)?.slot ?? '';
+              const shortSlot = slot.replace('@Image', 'I').replace('@Video', 'V').replace('@Audio', 'A');
               return `<label class="inspector-check${on ? ' is-on' : ''}">
                 <input type="checkbox" data-node-wire-clip="${escape(c.id)}" data-node-wire-asset="${escape(item.id)}"${on ? ' checked' : ''}>
                 <span class="ic-id">${escape(c.id)}</span>
                 <span class="ic-label">${escape(c.label)}</span>
-                ${on ? `<span class="pill slot">${escape(slot.replace('@Image', 'I').replace('@Video', 'V'))}</span>` : (def ? '<span class="pill">mặc định</span>' : '')}
+                ${on ? `<span class="pill slot">${escape(shortSlot)}</span>` : (def ? '<span class="pill">mặc định</span>' : '')}
               </label>`;
             }).join('')}
           </div>
@@ -792,8 +1002,7 @@ try {
     const active = getActivePicks(clip);
     const activeSet = new Set(active);
     const assigned = assignSlots(active);
-    const imgs = assigned.filter(s => s.item.kind !== 'video').length;
-    const vids = assigned.filter(s => s.item.kind === 'video').length;
+    const counts = countKinds(assigned);
     const modified = isModified(clip);
     const slotById = Object.fromEntries(assigned.map(s => [s.item.id, s.slot]));
 
@@ -804,12 +1013,13 @@ try {
       </div>
       <h3>${escape(clip.label)}</h3>
       <div class="quota-group">
-        <span class="pill ${imgs > MAX_IMAGES ? 'warn' : 'slot'}">Ảnh: ${imgs}/${MAX_IMAGES}</span>
-        <span class="pill ${vids > MAX_VIDEOS ? 'warn' : 'slot'}">Video: ${vids}/${MAX_VIDEOS}</span>
+        <span class="pill ${counts.images > MAX_IMAGES ? 'warn' : 'slot'}">Ảnh: ${counts.images}/${MAX_IMAGES}</span>
+        <span class="pill ${counts.videos > MAX_VIDEOS ? 'warn' : 'slot'}">Video: ${counts.videos}/${MAX_VIDEOS}</span>
+        <span class="pill ${counts.audios > MAX_AUDIOS ? 'warn' : 'slot'}">Audio: ${counts.audios}/${MAX_AUDIOS}</span>
       </div>
       <p class="pick-card-desc"><strong>Vào cảnh:</strong> ${escape(clip.entry_state)}</p>
       <div class="picker-actions">
-        <a class="btn btn-ghost" href="#${escape(clip.id)}">Mở chi tiết clip</a>
+        <a class="btn btn-ghost" href="#${escape(clip.id)}">Mở node riêng của clip</a>
         ${modified ? `<button type="button" class="btn btn-ghost" id="node-reset-clip">Khôi phục mặc định</button>` : ''}
       </div>
       <div>
@@ -818,11 +1028,12 @@ try {
           ${catalog.map(item => {
             const on = activeSet.has(item.id);
             const isDef = defaults.has(item.id);
+            const shortSlot = on ? slotById[item.id].replace('@Image', 'I').replace('@Video', 'V').replace('@Audio', 'A') : '';
             return `<label class="inspector-check${on ? ' is-on' : ''}">
               <input type="checkbox" data-node-wire-clip="${escape(clip.id)}" data-node-wire-asset="${escape(item.id)}"${on ? ' checked' : ''}>
               <span class="ic-id">${escape(item.id)}</span>
               <span class="ic-label">${escape(item.label)}</span>
-              ${on ? `<span class="pill slot">${escape(slotById[item.id].replace('@Image', 'I').replace('@Video', 'V'))}</span>` : (isDef ? '<span class="pill">Agent</span>' : '')}
+              ${on ? `<span class="pill slot">${escape(shortSlot)}</span>` : (isDef ? '<span class="pill">Agent</span>' : '')}
             </label>`;
           }).join('')}
         </div>
@@ -835,11 +1046,13 @@ try {
   }
 
   function renderNodeGraphView() {
+    disconnectWireObserver();
     const groups = [
       ['character', 'Nhân vật (Height)'],
       ['prop', 'Đạo cụ (Size)'],
       ['location', 'Bối cảnh'],
       ['previs', 'Hình học & Previs'],
+      ['audio', 'Âm thanh / Giọng (@Audio)'],
     ];
 
     const selectedClipSet = selectedNode.type === 'clip'
@@ -857,7 +1070,9 @@ try {
         const thumb = item.path
           ? (item.kind === 'video'
             ? `<video muted playsinline preload="metadata" src="${path(item.path)}"></video>`
-            : `<img loading="lazy" src="${path(item.path)}" alt="">`)
+            : item.kind === 'audio'
+              ? `<span>♪ Audio</span>`
+              : `<img loading="lazy" src="${path(item.path)}" alt="">`)
           : `<span>${escape(item.id)}</span>`;
         return `<button type="button" class="graph-node${isSel ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}" data-select-ref="${escape(item.id)}">
           <div class="graph-node-head">
@@ -879,18 +1094,18 @@ try {
     const clipColumnHtml = data.clips.map((clip, idx) => {
       const active = getActivePicks(clip);
       const assigned = assignSlots(active);
-      const imgs = assigned.filter(s => s.item.kind !== 'video').length;
-      const vids = assigned.filter(s => s.item.kind === 'video').length;
+      const counts = countKinds(assigned);
       const mod = isModified(clip);
       const isSel = selectedNode.type === 'clip' && selectedNode.id === clip.id;
       const isConnected = selectedNode.type === 'ref' ? active.includes(selectedNode.id) : isSel;
       const dimmed = wireFocusOnly && !isConnected;
+      const over = counts.images > MAX_IMAGES || counts.videos > MAX_VIDEOS || counts.audios > MAX_AUDIOS;
 
       return `<div class="graph-node clip-node${isSel ? ' is-selected' : ''}${dimmed ? ' is-dimmed' : ''}" role="button" tabindex="0" data-select-clip="${escape(clip.id)}">
         ${idx > 0 ? `<span class="port-dot cont-in" data-cont-in="${escape(clip.id)}" title="Nối từ ${escape(data.clips[idx - 1].id)}"></span>` : ''}
         <div class="graph-node-head">
           <span>${idx + 1}. ${escape(clip.id)} · ${escape(clip.label)}</span>
-          <span class="pill ${imgs > MAX_IMAGES || vids > MAX_VIDEOS ? 'warn' : 'slot'}">${imgs}I · ${vids}V</span>
+          <span class="pill ${over ? 'warn' : 'slot'}">${counts.images}I·${counts.videos}V·${counts.audios}A</span>
         </div>
         <div class="clip-node-ports">
           ${assigned.length ? assigned.map(({ slot, item }) => {
@@ -903,7 +1118,7 @@ try {
           }).join('') : '<div class="port-row"><span>Chưa có dây tham chiếu</span></div>'}
         </div>
         <div class="clip-node-foot">
-          <span>${clip.duration_seconds}s · ${clip.shots.length} shot</span>
+          <span>${clip.scene_id} · ${clip.duration_seconds}s</span>
           <span class="pill ${mod ? 'amber' : 'ok'}">${mod ? 'Đã chỉnh tay' : 'Agent chọn'}</span>
         </div>
         ${idx < data.clips.length - 1 ? `<span class="port-dot cont-out" data-cont-out="${escape(clip.id)}" title="Nối sang ${escape(data.clips[idx + 1].id)}"></span>` : ''}
@@ -912,7 +1127,7 @@ try {
 
     main.innerHTML = `<article class="node-stage">
       <div class="stage-title" style="margin-bottom:0">
-        <h2>Sơ đồ Node · Chapter 1 V2</h2>
+        <h2>Sơ đồ toàn chương · ${escape(data.chapter)}</h2>
         <span class="meta">Bấm vào Reference Node hoặc Clip Node để soi dây và nối/ngắt trực tiếp</span>
       </div>
       <div class="node-toolbar">
@@ -921,6 +1136,7 @@ try {
           <span class="legend-dot"><i style="background:#f0cb92"></i>Đạo cụ / Chỉnh tay</span>
           <span class="legend-dot"><i style="background:#8ed1a4"></i>Bối cảnh</span>
           <span class="legend-dot"><i style="background:#c9a8f0"></i>Previs</span>
+          <span class="legend-dot"><i style="background:#f2a7c3"></i>Audio</span>
         </div>
         <div class="picker-actions">
           <button type="button" class="filter-btn" id="toggle-wire-focus" aria-pressed="${wireFocusOnly}">Chỉ hiện dây node đang chọn</button>
@@ -933,7 +1149,7 @@ try {
 
       <div class="node-workspace">
         <div class="node-canvas-wrap">
-          <div class="node-canvas" id="node-canvas" style="transform:scale(${graphZoom})">
+          <div class="node-canvas" id="node-canvas" style="zoom:${graphZoom}">
             <svg class="node-wires" id="node-wires" aria-hidden="true"></svg>
             <div class="node-col">
               <div class="node-col-title">Input Reference Nodes (${catalog.length})</div>
@@ -985,12 +1201,12 @@ try {
     });
 
     main.querySelector('#zoom-out')?.addEventListener('click', () => {
-      graphZoom = Math.max(0.65, +(graphZoom - 0.1).toFixed(2));
+      graphZoom = Math.max(0.7, +(graphZoom - 0.1).toFixed(2));
       render();
     });
 
     main.querySelector('#zoom-in')?.addEventListener('click', () => {
-      graphZoom = Math.min(1.25, +(graphZoom + 0.1).toFixed(2));
+      graphZoom = Math.min(1.2, +(graphZoom + 0.1).toFixed(2));
       render();
     });
 
@@ -1012,19 +1228,44 @@ try {
       <small>Ma trận ${catalog.length} item × ${data.clips.length} clip</small>
     </a><a class="clip-link" href="#node-graph"${isNode ? ' aria-current="page"' : ''}>
       <span>Sơ đồ toàn chương</span>
-      <small>Xem gộp tất cả dây 7 clip</small>
+      <small>Xem gộp tất cả dây ${data.clips.length} clip</small>
     </a>`;
 
-    nav.innerHTML = data.clips.map(item => {
-      const assigned = assignSlots(getActivePicks(item));
-      const imgs = assigned.filter(s => s.item.kind !== 'video').length;
-      const vids = assigned.filter(s => s.item.kind === 'video').length;
-      const mod = isModified(item);
-      return '<a class="clip-link' + (mod ? ' is-modified' : '') + '" href="#' + escape(item.id) + '"'
-        + (item.id === currentHash ? ' aria-current="true"' : '') + '><span>' + escape(item.label)
-        + '</span><small>' + escape(item.id) + ' · ' + item.duration_seconds + 's · ' + imgs + 'I/' + vids + 'V'
-        + (mod ? ' · đã sửa' : '') + '</small></a>';
+    // Build Chapter -> Scene -> Clip hierarchy
+    const chaptersMap = new Map();
+    for (const clip of data.clips) {
+      const chapterName = clip.chapter ?? data.chapter ?? 'Chapter 1';
+      const sceneId = clip.scene_id ?? 'S01';
+      if (!chaptersMap.has(chapterName)) chaptersMap.set(chapterName, new Map());
+      const scenesMap = chaptersMap.get(chapterName);
+      if (!scenesMap.has(sceneId)) scenesMap.set(sceneId, []);
+      scenesMap.get(sceneId).push(clip);
+    }
+
+    const treeHtml = [...chaptersMap.entries()].map(([chapterName, scenesMap]) => {
+      const scenesHtml = [...scenesMap.entries()].map(([sceneId, clips]) => {
+        const sceneTitle = SCENE_TITLES[sceneId] ? `${sceneId} · ${SCENE_TITLES[sceneId]}` : sceneId;
+        const clipsHtml = clips.map(item => {
+          const counts = countKinds(assignSlots(getActivePicks(item)));
+          const mod = isModified(item);
+          const drift = getSlotDrift(item);
+          return `<a class="clip-link${mod ? ' is-modified' : ''}" href="#${escape(item.id)}"${item.id === currentHash ? ' aria-current="true"' : ''}>
+            <span>${escape(item.label)}</span>
+            <small>${escape(item.id)} · ${item.duration_seconds}s · ${counts.images}I/${counts.videos}V/${counts.audios}A${drift.length ? ' · ⚠ lệch slot' : (mod ? ' · đã sửa' : '')}</small>
+          </a>`;
+        }).join('');
+        return `<details class="scene-group" open>
+          <summary><span>${escape(sceneTitle)}</span><span>${clips.length} clip</span></summary>
+          <div class="scene-clips">${clipsHtml}</div>
+        </details>`;
+      }).join('');
+      return `<details class="chapter-group" open>
+        <summary><span>${escape(chapterName)}</span><span>${scenesMap.size} cảnh</span></summary>
+        ${scenesHtml}
+      </details>`;
     }).join('');
+
+    nav.innerHTML = treeHtml;
   }
 
   function render() {
@@ -1041,12 +1282,12 @@ try {
       return;
     }
 
-    const clip = data.clips.find(item => item.id === id) ?? data.clips.find(item => item.id === 'stop-02');
+    const clip = data.clips.find(item => item.id === id) ?? data.clips[0];
     const join = data.joins.find(entry => entry.to === clip.id);
     const panels = {script: scriptPanel, storyboard: storyboardPanel, refs: refsPanel, blocking: blockingPanel, previs: previsPanel};
 
     main.innerHTML = '<article class="stage"><div class="stage-title"><h2>' + escape(clip.label) + '</h2>'
-      + '<span class="meta">' + escape(clip.id) + ' · ' + clip.duration_seconds + ' giây</span></div>'
+      + '<span class="meta">' + escape(clip.scene_id) + ' · ' + escape(clip.id) + ' · ' + clip.duration_seconds + ' giây</span></div>'
       + '<section class="join" aria-label="Kế hoạch nối cảnh">'
       + '<div><h3>Trạng thái vào</h3><p>' + escape(clip.entry_state) + '</p></div>'
       + '<div><h3>Hình mở</h3><p>' + escape(clip.shots[0].label) + '</p></div>'
@@ -1067,12 +1308,34 @@ try {
       render();
     }));
 
+    const searchInput = main.querySelector('#pool-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', e => {
+        poolQuery = e.target.value;
+        const caret = e.target.selectionStart;
+        render();
+        const nextInput = main.querySelector('#pool-search');
+        if (nextInput) {
+          nextInput.focus();
+          nextInput.setSelectionRange(caret, caret);
+        }
+      });
+    }
+
     main.querySelectorAll('[data-toggle-pick]').forEach(input => input.addEventListener('change', () => {
       togglePick(clip, input.dataset.togglePick);
     }));
 
     main.querySelectorAll('[data-remove-pick]').forEach(btn => btn.addEventListener('click', () => {
       togglePick(clip, btn.dataset.removePick);
+    }));
+
+    main.querySelectorAll('[data-move-up]').forEach(btn => btn.addEventListener('click', () => {
+      movePick(clip, btn.dataset.moveUp, -1);
+    }));
+
+    main.querySelectorAll('[data-move-down]').forEach(btn => btn.addEventListener('click', () => {
+      movePick(clip, btn.dataset.moveDown, 1);
     }));
 
     main.querySelector('#reset-clip-picks')?.addEventListener('click', () => resetClipPicks(clip));
@@ -1083,15 +1346,18 @@ try {
         await navigator.clipboard.writeText(json);
         copyNotice = 'Đã copy JSON slot của ' + clip.id + '.';
       } catch {
-        copyNotice = 'Không copy tự động được — hãy dùng nút Tải toàn bộ picks.';
+        copyNotice = 'Không copy tự động được — hãy dùng nút Tải picks & lệnh lưu.';
       }
+      announce(copyNotice);
       render();
     });
 
     main.querySelector('#download-all-picks')?.addEventListener('click', downloadAllPicks);
 
     if (tab === 'refs') {
-      requestAnimationFrame(() => drawClipWires());
+      observeClipWires();
+    } else {
+      disconnectWireObserver();
     }
   }
 
