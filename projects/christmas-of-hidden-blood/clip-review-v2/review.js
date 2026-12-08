@@ -48,6 +48,82 @@ const PROP_SIZES = {
   'L-T2': 'Size: cận bàn tay · băng mới ~7 × 2 cm',
 };
 
+const ASSET_PROMPT_BINDINGS = {
+  'L-S1': 'Lily Bennett (bakery closing apron over muted polo, dark work trousers and shoes; no olive coat, no visible pendant) — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'L-S2': 'Lily Bennett (worn olive winter coat with red stitch at left cuff, dark trousers and boots; pendant hidden) — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'L-S3': 'Lily Bennett (charcoal hoodie, olive coat removed; pendant still hidden) — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'L-S4': 'Lily Bennett (charcoal hoodie with dull silver crescent pendant visible outside the collar) — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'L-T1': 'Close-up reference of Lily’s hands with two wet finger bandages.',
+  'L-T2': 'Close-up reference of Lily’s hands with two fresh clean finger bandages.',
+  'P-C1': 'Lily’s worn olive winter coat with red stitch detail at the left cuff.',
+  'P-C2': 'The same worn olive winter coat held open at shoulder width, red stitch visible at left cuff.',
+  'T-S1': 'Thomas Reed (early 60s, worn dark gray winter coat, charcoal scarf, dark trousers, boots, gray knit watch cap) — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'T-S2': 'Thomas Reed wearing Lily’s olive winter coat layered over his dark coat, gray knit watch cap — left half binds body proportions and wardrobe; right half binds facial identity.',
+  'A-VOICE-01': 'Reference voice and pacing track in natural General American English.',
+  'A-AMB-01': 'Winter night wind, bakery oven fan, and street ambience reference.',
+  'A-PACE-01': 'Chapter pacing and rhythm audio reference.',
+};
+
+function sanitizeDirection(text) {
+  return String(text ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function buildFinalModelPrompt(clip, assigned) {
+  const slotById = Object.fromEntries(assigned.map(s => [s.item.id, s.slot]));
+  const hasNora = clip.shots.some(s =>
+    (s.dialogue ?? []).some(d => /nora/i.test(d.speaker ?? '')) ||
+    (s.performance ?? []).some(p => /nora/i.test(p.speaker ?? ''))
+  );
+  const phoneClause = hasNora ? ' Keep Nora phone-speaker only.' : '';
+
+  const lines = [
+    `US Contemporary Drama, 16:9, snowy Christmas Eve night. Understated natural performance, fine restrained film grain, motivated warm and cool practical lighting. General American English. Exact written dialogue only.${phoneClause} Natural dialogue and room/street ambience, no musical score, no captions or on-screen titles.`,
+    '',
+    'REFERENCES',
+  ];
+
+  for (const { slot, item } of assigned) {
+    const binding = ASSET_PROMPT_BINDINGS[item.id] ?? item.note ?? item.label;
+    lines.push(`${slot}: ${binding}`);
+  }
+
+  lines.push('', 'TIMED SHOTS');
+
+  for (let index = 0; index < clip.shots.length; index++) {
+    const s = clip.shots[index];
+    const cut = index === 0 ? 'Open.' : 'Hard cut.';
+    const activeShotIds = [...new Set([...(s.refs ?? []), ...(s.character_refs ?? [])])];
+    const boundSlots = activeShotIds.map(id => slotById[id]).filter(Boolean);
+    const slotClause = boundSlots.length ? ` Reference ${boundSlots.join(', ')}.` : '';
+    const inlineDialogue = !(s.performance?.length) && (s.dialogue?.length)
+      ? ' ' + s.dialogue.map(d => `${d.speaker}: "${d.text}"`).join(' ')
+      : '';
+    lines.push(
+      `[${String(s.start_seconds).padStart(2, '0')}–${String(s.end_seconds).padStart(2, '0')}s] ${cut} ${sanitizeDirection(s.direction)}${slotClause}${inlineDialogue}`
+    );
+
+    if (s.character_transition_en) {
+      let cueText = s.character_transition_en;
+      for (const [assetId, slot] of Object.entries(slotById)) {
+        cueText = cueText.replaceAll(assetId, slot);
+      }
+      lines.push(`  Transition: ${cueText}`);
+    }
+
+    for (const beat of (s.performance ?? [])) {
+      const spoken = beat.text ? `${beat.speaker}: "${beat.text}"` : 'Listening / silence.';
+      const act = beat.en_note ?? '';
+      lines.push(
+        `  [${beat.start_seconds.toFixed(1).padStart(4, '0')}–${beat.end_seconds.toFixed(1).padStart(4, '0')}s] ${spoken}${act ? ' ' + act : ''}`
+      );
+    }
+  }
+
+  return lines.join('\n');
+}
+
 const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
 const path = value => escape(new URL(value, projectURL).href);
@@ -589,7 +665,7 @@ try {
         <span class="pill ${counts.videos > MAX_VIDEOS ? 'warn' : 'slot'}">Video: ${counts.videos}/${MAX_VIDEOS}</span>
         <span class="pill ${counts.audios > MAX_AUDIOS ? 'warn' : 'slot'}">Audio: ${counts.audios}/${MAX_AUDIOS}</span>
         <span class="pill ${modified ? 'amber' : 'ok'}">${modified ? 'Bạn đã chỉnh tay' : 'Mặc định của Agent'}</span>
-        ${copyNotice ? `<span class="copy-feedback">${escape(copyNotice)}</span>` : ''}
+        <span class="copy-feedback" id="copy-feedback">${escape(copyNotice)}</span>
       </div>
       <div class="picker-actions">
         ${modified ? '<button type="button" class="btn" id="reset-clip-picks">Khôi phục mặc định</button>' : ''}
@@ -657,10 +733,10 @@ try {
                 </div>
                 <div class="node-prompt-box">
                   <div class="node-prompt-head">
-                    <strong>Prompt gửi AI (Seedance 2.5 Flash)${drift.length ? ' · ⚠ cần rebind slot' : ''}</strong>
+                    <strong>Prompt cuối gửi AI (Seedance 2.5 Flash · đồng bộ slot live)</strong>
                     <button type="button" class="btn btn-ghost" id="copy-node-prompt">Copy Prompt</button>
                   </div>
-                  <pre class="node-prompt-pre">${escape(clip.prompt)}</pre>
+                  <pre class="node-prompt-pre" id="node-prompt-text">${escape(buildFinalModelPrompt(clip, assigned))}</pre>
                 </div>
                 ${outPreview}
                 <div class="clip-out-meta">
@@ -1086,31 +1162,43 @@ try {
 
     main.querySelector('#reset-clip-picks')?.addEventListener('click', () => resetClipPicks(clip));
 
-    main.querySelector('#copy-clip-picks')?.addEventListener('click', async () => {
+    function flashCopyFeedback(btn, okText, noticeText) {
+      const fb = main.querySelector('#copy-feedback');
+      if (fb) fb.textContent = noticeText;
+      announce(noticeText);
+      if (btn) {
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = okText;
+        clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => { btn.textContent = orig; }, 1800);
+      }
+    }
+
+    main.querySelector('#copy-clip-picks')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
       const json = JSON.stringify(buildClipExport(clip), null, 2);
       try {
         await navigator.clipboard.writeText(json);
-        copyNotice = 'Đã copy JSON slot của ' + clip.id + '.';
+        flashCopyFeedback(btn, '✓ Đã copy JSON', 'Đã copy JSON slot của ' + clip.id + '.');
       } catch {
-        copyNotice = 'Không copy tự động được — hãy dùng nút Tải picks & lệnh lưu.';
+        flashCopyFeedback(btn, 'Copy thất bại', 'Không copy tự động được — hãy dùng nút Tải picks & lệnh lưu.');
       }
-      announce(copyNotice);
-      render();
     });
 
     main.querySelectorAll('[data-preview-src]').forEach(btn => btn.addEventListener('click', () => {
       openLightbox(btn.dataset.previewTitle || 'Preview', btn.dataset.previewSrc, 'image');
     }));
 
-    main.querySelector('#copy-node-prompt')?.addEventListener('click', async () => {
+    main.querySelector('#copy-node-prompt')?.addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      const promptText = main.querySelector('#node-prompt-text')?.textContent ?? '';
       try {
-        await navigator.clipboard.writeText(clip.prompt);
-        copyNotice = 'Đã copy Prompt gửi AI của ' + clip.id + '.';
+        await navigator.clipboard.writeText(promptText);
+        flashCopyFeedback(btn, '✓ Đã copy', 'Đã copy Prompt cuối gửi AI của ' + clip.id + '.');
       } catch {
-        copyNotice = 'Không copy tự động được — hãy bôi đen trong khung Prompt.';
+        flashCopyFeedback(btn, 'Copy thất bại', 'Không copy tự động được — hãy bôi đen trong khung Prompt.');
       }
-      announce(copyNotice);
-      render();
     });
 
     main.querySelector('#download-all-picks')?.addEventListener('click', downloadAllPicks);

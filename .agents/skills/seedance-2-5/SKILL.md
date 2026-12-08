@@ -158,11 +158,13 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**HARD RULE — English-only model prompts:** Every prompt sent to an image, video,
-or audio generation model MUST be written strictly in English, regardless of the
-conversation language or localized UI labels. Translate any non-English acting notes,
-state cues, or review notes into natural English before assembling the model prompt
-(the only exception is an explicitly scripted non-English spoken line or on-screen sign).
+**HARD RULE — Clean English-only final model prompts:** Every prompt displayed in
+review and sent to an image, video, or audio generation model MUST be the exact
+clean final prompt strictly in English — never leak internal workflow banners
+(`REVIEW DRAFT`, `Hold submission`, `(temporary order for review)`), internal asset
+or camera codes (`L-S2`, `M6`), non-English acting/review notes, or rules for
+characters absent from the clip. Bind every wired media slot directly with its
+actual label (`@Image1..N`, `@Video1..M`, `@Audio1..K`).
 
 **One character sheet per visible state (strict 3:2 grid).** Use a flat `#DCDCDC`
 neutral studio backdrop split **52% left / 48% right**. Put three neck-down body views
