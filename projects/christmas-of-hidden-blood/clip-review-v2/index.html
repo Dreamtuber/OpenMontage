@@ -4,30 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Checkpoint Chapter 1 V2 · Christmas of Hidden Blood</title>
-  <link rel="stylesheet" href="./review.css">
-  <script type="module" src="./review.js"></script>
+  <link rel="stylesheet" href="./review.css?v=20261208b">
+  <script type="module" src="./review.js?v=20261208b"></script>
 </head>
 <body>
   <header class="masthead">
-    <div>
-      <p class="chapter">Christmas of Hidden Blood</p>
-      <h1>Checkpoint Chapter 1 V2</h1>
-      <p class="subtitle" id="summary"></p>
+    <div class="masthead-left">
+      <button type="button" class="btn btn-ghost" id="toggle-sidebar" aria-expanded="true" aria-controls="sidebar">☰ Ẩn danh sách</button>
+      <div>
+        <p class="chapter">Christmas of Hidden Blood · Chapter 1 V2</p>
+        <h1>Node & Reference Review</h1>
+      </div>
     </div>
     <div class="status-area">
-      <strong class="status">Chờ duyệt trước Seedance</strong>
+      <p class="subtitle" id="summary"></p>
       <div class="header-links">
+        <strong class="status">Chờ duyệt trước Seedance</strong>
         <a href="#ref-library" id="open-library-link">Kho Reference AI</a>
         <a href="../artifacts/chapter-01-v2/checkpoint.json">Checkpoint JSON</a>
       </div>
     </div>
   </header>
   <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
-  <div class="workspace">
-    <aside class="sidebar">
-      <h2>Tham chiếu AI</h2>
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar">
+      <h2>Tổng quan</h2>
       <nav id="global-nav" aria-label="Kho tham chiếu AI"></nav>
-      <h2 class="sidebar-subhead">Cấu trúc phim (Chapter → Scene → Clip)</h2>
+      <h2 class="sidebar-subhead">Chapter → Scene → Clip</h2>
       <nav id="clips" aria-label="Chapter, Scene và Clip"></nav>
     </aside>
     <main id="main"></main>
