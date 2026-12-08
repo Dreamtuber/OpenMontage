@@ -158,15 +158,16 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**One character sheet per visible state.** Put the neck-down body views on the
-left and the sharp face views on the right of the same image. Align front, back
-and profile body views to a common floor line and crop at the collar, below the
-jaw. Record standing height from floor to crown with the asset. Show it as a plain
-label in review and supply the clean image to Seedance. For the right panel use
-front, three-quarter and needed profile views, with a natural smile if the
-performance calls for one. Keep collars, jewelry and costume cues outside the
-face crops. Attach the composite once. Assign the left panel to wardrobe and
-proportions and the right panel to identity in the prompt.
+**One character sheet per visible state (strict 3:2 grid).** Use a flat `#DCDCDC`
+neutral studio backdrop split **52% left / 48% right**. Put three neck-down body views
+(front, back, profile) on one shared floor line on the left, flat-cropped at the collar
+with zero chin or jaw visible. Put three matched-scale head-only views on the right in a
+fixed **1-over-2 triangle layout** (centered front on top; three-quarter left and profile
+right below) so every sheet across a film stays uniform. Place a single clean top-left
+scale label with no vertical ruler line: `"Height: <N> cm"` (floor to crown) for
+characters, or `"Size: <W × H × D cm>"` for standalone prop/asset sheets. Keep collars,
+jewelry and costume cues outside the face crops. Attach the composite once and bind the
+left zone to wardrobe/proportions and the right zone to identity in the prompt.
 
 Use the [character sheet prompt template](reference/character-sheet-prompt.md)
 to generate the asset and bind it to the correct shot ranges.

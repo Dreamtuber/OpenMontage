@@ -1,0 +1,18 @@
+Use case: identity-preserve, photorealistic-natural production character reference sheet.
+Canvas & Backdrop: Strict 3:2 landscape aspect ratio. Uniform flat light neutral gray seamless studio background (#DCDCDC), soft even diffused studio lighting, restrained US contemporary winter drama photographic realism, natural skin texture and worn fabric. No borders, no grid lines, no ruler lines, no logos, no watermarks.
+
+TEXT LABEL (top-left corner only):
+- Place ONLY the small, clean, crisp dark-charcoal sans-serif text "Height: 165 cm" in the top-left corner with generous padding from the edges.
+- NO vertical measurement ruler line, NO arrows, NO other text or numbers anywhere else on the canvas.
+
+STRICT TWO-ZONE LAYOUT (evenly balanced):
+1. LEFT ZONE (left 52% of the canvas): Three evenly spaced, same-scale headless full-body wardrobe views arranged in one horizontal row from left to right: [Front], [Back], [Profile]. All three figures stand on the exact same subtle horizontal floor line near the bottom (~8% bottom margin) and share identical body height and natural everyday proportions.
+   - CRITICAL NECK CROP: Each of the three body views is cleanly flat-cropped right at the base of the neck/collar — ABSOLUTELY NO chin, NO jaw, NO head above the collar, leaving clean empty gray background above the neckline.
+   - Wardrobe (identical across all 3 views): Chapter 1 bakery closing outfit — worn unbranded dark charcoal work apron tied at the waist over a muted dark gray-taupe supermarket polo shirt, dark utilitarian work trousers, and worn dark work shoes fully visible down to the soles. Thrift/working-class northeast US look. No olive jacket, no visible pendant/necklace, no props.
+
+2. RIGHT ZONE (right 48% of the canvas): Three evenly sized, sharp head-only portrait views of the exact same woman from the reference image, arranged in a clean, balanced 1-over-2 triangle layout with generous even spacing:
+   - TOP ROW (centered in the right zone): One large neutral front-facing head portrait.
+   - BOTTOM ROW (two heads side-by-side beneath the top head, evenly aligned): Left = three-quarter view (head turned slightly right), Right = clean right-facing profile view.
+   - All three heads have the EXACT same head scale (identical crown-to-chin size) and consistent soft neutral lighting.
+   - Preserve the exact identity from the reference photo across all three angles: age 26, light freckles, brown eyes, facial structure, and low chestnut ponytail. Eyes unobstructed.
+   - Crop each head cleanly at the upper neck — no shirt collar, no apron, no jewelry or pendant in any head view.
