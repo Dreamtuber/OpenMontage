@@ -197,6 +197,25 @@ def test_playbook_loads_its_stage_skills_and_requires_scene_lighting(production)
         write_checkpoint(folder, project, "edit", "completed", {"edit_decisions": sample_artifact("edit_decisions")})
 
 
+def test_happywan_route_allows_45_seconds_and_enforces_adapter_limit(production):
+    folder, project, plan = production
+    proposal = read_checkpoint(folder, project, "proposal")["artifacts"]["proposal_packet"]
+    proposal["metadata"]["romance_drama"]["video_routes"]["happywan"] = {
+        "tool_name": "happywan_cinai_video", "model": "dm-happywan",
+        "operation": "reference_to_video", "duration_range_seconds": [4, 45],
+    }
+    write_checkpoint(folder, project, "proposal", "completed", {"proposal_packet": proposal}, human_approved=True)
+    clip = plan["metadata"]["romance_drama"]["clips"][0]
+    clip.update(video_route_id="happywan", duration_seconds=45)
+    clip["shots"][-1]["end_seconds"] = 45
+    plan["scenes"][0]["end_seconds"] = 45
+    write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+
+    clip["duration_seconds"] = 46
+    with pytest.raises(CheckpointValidationError, match="outside the happywan adapter limits"):
+        write_checkpoint(folder, project, "scene_plan", "awaiting_human", {"scene_plan": plan})
+
+
 def test_handoff_checks_observed_and_retained_ranges(production):
     folder, project, plan = production
     write_checkpoint(folder, project, "scene_plan", "completed", {"scene_plan": plan}, human_approved=True)
