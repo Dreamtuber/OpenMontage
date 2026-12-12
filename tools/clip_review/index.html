@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Node & Reference Review · OpenMontage</title>
+  <link rel="stylesheet" href="./review.css?v=20261208i">
+  <script type="module" src="./review.js?v=20261208i"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-left">
+      <button type="button" class="btn btn-ghost" id="toggle-sidebar" aria-expanded="true" aria-controls="sidebar">☰ Ẩn danh sách</button>
+      <div>
+        <p class="chapter" id="project-subtitle">OpenMontage</p>
+        <h1 id="project-title">Node & Reference Review</h1>
+      </div>
+    </div>
+    <div class="status-area">
+      <p class="subtitle" id="summary"></p>
+      <div class="header-links">
+        <strong class="status">Chờ duyệt trước khi gửi model</strong>
+        <a href="#ref-library" id="open-library-link">Kho Reference AI</a>
+        <a href="#" id="checkpoint-json-link" target="_blank" rel="noopener">Checkpoint JSON</a>
+      </div>
+    </div>
+  </header>
+  <div id="live-status" class="visually-hidden" role="status" aria-live="polite"></div>
+  <div class="workspace" id="workspace">
+    <aside class="sidebar" id="sidebar">
+      <h2>Tổng quan</h2>
+      <nav id="global-nav" aria-label="Kho tham chiếu AI"></nav>
+      <h2 class="sidebar-subhead">Chapter → Scene → Clip</h2>
+      <nav id="clips" aria-label="Chapter, Scene và Clip"></nav>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <dialog id="lightbox" class="lightbox" aria-label="Xem trước ảnh kích thước lớn">
+    <div class="lightbox-head">
+      <strong id="lightbox-title"></strong>
+      <button type="button" class="btn btn-ghost" id="lightbox-close">Đóng ✕</button>
+    </div>
+    <div class="lightbox-body" id="lightbox-body"></div>
+  </dialog>
+</body>
+</html>

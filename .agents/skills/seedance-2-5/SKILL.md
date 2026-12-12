@@ -158,15 +158,28 @@ crumbles to ash" is enforceable.
 
 The piece is won or lost here, before any video generates.
 
-**One character sheet per visible state.** Put the neck-down body views on the
-left and the sharp face views on the right of the same image. Align front, back
-and profile body views to a common floor line and crop at the collar, below the
-jaw. Record standing height from floor to crown with the asset. Show it as a plain
-label in review and supply the clean image to Seedance. For the right panel use
-front, three-quarter and needed profile views, with a natural smile if the
-performance calls for one. Keep collars, jewelry and costume cues outside the
-face crops. Attach the composite once. Assign the left panel to wardrobe and
-proportions and the right panel to identity in the prompt.
+**HARD RULE — Clean English-only final model prompts & Prompt Lock Gate:** Every
+prompt displayed in review and sent to an image, video, or audio generation model
+MUST be the exact clean final prompt strictly in English — never leak internal
+workflow banners (`REVIEW DRAFT`, `Hold submission`, `(temporary order for review)`),
+internal asset or camera codes (`L-S2`, `M6`), non-English acting/review notes, or
+rules for characters absent from the clip. Bind every wired media slot directly
+with its actual label (`@Image1..N`, `@Video1..M`, `@Audio1..K`). Whenever any
+wired reference node is added, removed, or reordered (`active_refs_hash != prompt_refs_hash`),
+BLOCK model submission until the prompt is regenerated AND explicitly confirmed by
+the user (`approved_by_user: true`).
+
+**One character sheet per visible state (strict 3:2 grid).** Use a flat `#DCDCDC`
+neutral studio backdrop split **52% left / 48% right**. Put three neck-down body views
+(front, back, profile) on one shared floor line on the left, flat-cropped at the collar
+with zero chin or jaw visible. Put three matched-scale head-only views on the right in a
+fixed **1-over-2 triangle layout** (centered front on top; three-quarter left and profile
+right below) so every sheet across a film stays uniform. Place a single clean top-left scale label with no vertical ruler line: `"Height: <N> cm"` (floor to crown) for
+characters, or `"Size: <W × H × D cm>"` for standalone prop/asset sheets. In video prompts,
+explicitly instruct the model to ignore the top-left scale label on reference sheets, and
+verify zero top-left text-bleed during sample review. Keep collars,
+jewelry and costume cues outside the face crops. Attach the composite once and bind the
+left zone to wardrobe/proportions and the right zone to identity in the prompt.
 
 Use the [character sheet prompt template](reference/character-sheet-prompt.md)
 to generate the asset and bind it to the correct shot ranges.

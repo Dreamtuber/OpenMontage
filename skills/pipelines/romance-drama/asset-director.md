@@ -4,18 +4,22 @@ Use the approved scene plan, selected genre asset instructions, visual playbook 
 
 ## Preserve identity and state
 
-For recurring on-screen characters, prepare one **character sheet image per
-visible state** before video preflight. Put neck-down body views on the left and
-sharp face views on the right. The body uses front, back and profile views on a
-shared floor line, with the collar line as the upper crop and the jaw out of frame.
-Record approved standing height from floor to crown in the asset's
-`generation_summary` and show it as a plain label during review. Submit the clean
-image as the reference. Use front, three-quarter and profile face views for the
-sides and expressions the coverage needs. Keep jewelry and
-costume outside the face crops. Attach the sheet once and identify the regions
-separately in the prompt. The left controls wardrobe and proportions. The right
-controls identity. Review standalone portraits and look-development images as
-casting or lighting evidence.
+For recurring on-screen characters, prepare one **strict 3:2 character sheet image per
+visible state** before video preflight on a flat `#DCDCDC` neutral studio backdrop.
+Split the frame **52% left / 48% right**:
+- **Left 52% (body):** front, back and profile views on a shared floor line, flat-cropped
+  at the collar line with zero chin, jaw or head visible.
+- **Right 48% (face):** three matched-scale head-only views in a fixed **1-over-2 triangle
+  layout** (centered front portrait on top; three-quarter on the bottom left and profile on
+  the bottom right) so every character sheet stays visually uniform across the film. Keep
+  collars, jewelry and costume cues outside the face crops.
+- **Top-left scale label (no vertical ruler line):** print `"Height: <N> cm"` (full
+  floor-to-crown standing height) on character sheets and `"Size: <W × H × D cm>"` on
+  standalone prop/asset sheets, and record the same metric in `asset_manifest`.
+
+Attach the sheet once and identify the regions separately in the prompt. The left controls
+wardrobe and proportions. The right controls identity. Review standalone portraits and
+look-development images as casting or lighting evidence.
 
 1. Register each original in `asset_manifest.assets` with a stable ID and its own file. For reusable characters, props and locations set `continuity.entity_id`, `entity_type`, `state`, and `revision`. An original has no parent.
 2. For a derived state or revised reference, create a new ID and file, keep the same entity ID, and pin `parent_asset_id` to the exact approved source revision. Set `change` and `preserve`. For an on-screen event, add `trigger_scene_id` and carry its state into later shots until a script action changes it. A new revision of the same state keeps the state key. A story change receives its own state key.
@@ -51,7 +55,7 @@ For difficult movement, contact or a tracking reveal, preview the rough scene th
 
 Before a paid sample or batch, estimate the approved work that remains to be submitted on the selected route. Include known reference-media charges and any approved retry allowance. When the provider exposes a balance, compare the available credits in the same units and record when they were checked. Record an unavailable balance or unpriced inputs explicitly. If there is a known shortfall, hold the affected sample or batch and surface the blocker. Record any approved change in scope. Keep the estimate, completed outputs, submitted job IDs, exact references and unsent clip IDs in the asset checkpoint metadata. Update the job record when an ID becomes available. On resume, reconcile the recorded jobs before submitting more clips.
 
-Carry the shot's **Inside / Outside** direction into the timed prompt. Use the character's intention as acting context and preserve the planned appearance, action and trigger. Keep the approved words and any off-screen speech assignments. In the selected take, verify that the filmed cue reads at the planned moment.
+Carry the shot's **Inside / Outside** direction into the timed prompt. **HARD RULE: Always write every prompt shown in the review node and sent to an image, video, or audio generation model as the exact clean final prompt strictly in English** — strip all internal workflow disclaimers (`REVIEW DRAFT`, `Hold submission`), internal asset/camera IDs (`L-S2`, `M6`), non-English notes, and instructions for off-scene characters, and bind every wired reference using its live `@ImageN` / `@VideoN` / `@AudioN` slot. Use the character's intention as acting context and preserve the planned appearance, action and trigger. Keep the approved words and any off-screen speech assignments. In the selected take, verify that the filmed cue reads at the planned moment.
 
 Use the [provider prompt examples](coverage-and-prompts.md#wan-30-and-minimax-h3-examples) to translate the approved coverage and dialogue into the selected route's prompt syntax. Copy shot size, hold or movement, movement timing and cut points from the shot-level camera plan. Resolve any conflict between the plan, attached reference and prompt before submitting a take. Preserve planned audio handles for transitions between clips. For an internal sound lead, assign the incoming voice or sound once and specify when it begins under the previous picture and who is off screen.
 
@@ -73,4 +77,10 @@ Inspect the selected picture and fill `shot_ranges` on its selected-take record.
 
 Review each required cut from the multishot plan. A take that holds one angle across a required change needs a new attempt, or a revised and approved clip plan that produces the missing coverage separately. Keep the measured shot ranges for the final edit.
 
-Verify that all referenced media are present in the manifest and on disk, then present the assets at the human approval checkpoint. In any node-style review, link the planned shot and camera view to the submitted prompt and refs, and identify the selected video and observed range. See the [café shot handoff](cafe-shot-handoff.md).
+Verify that all referenced media are present in the manifest and on disk, then present the assets at the human approval checkpoint. In any node-style review, use a **per-clip node graph** (active Reference Nodes on the left wired into that clip's Generator/Output Node on the right) organized in a **`Chapter → Scene → Clip`** hierarchy and paired with a chapter-wide **AI Reference Library & Matrix**:
+- Pre-populate each clip's wires with the **agent's recommended default picks** for that scene's cast, wardrobe/prop states, location, geometry, motion previs, and voice/audio references, preserving the exact slot order already referenced in the draft prompt and enforcing the provider's combined slot limits (for example `≤ 10 images`, `≤ 5 videos`, and `≤ 5 audios` on Seedance 2.5 Flash).
+- Let the user inspect every wired `@Image` / `@Video` / `@Audio` slot, **reorder slots (`↑` / `↓`)**, unplug or add references per clip from the library, and enforce a **2-step Prompt Lock Gate** whenever any node is added, removed, or reordered:
+  1. Immediately mark the previous prompt **`stale_needs_regen`** (`active_refs_hash != prompt_refs_hash`) and lock submission/copying until the prompt is regenerated for the new node set.
+  2. After regenerating the prompt, transition to **`awaiting_user_confirm`** and require **explicit user confirmation** (`approved_by_user: true`) before unlocking submission.
+- Close the handoff loop by applying exported `reference-picks.json` back into `checkpoint.json` via `python3 tools/apply_reference_picks.py <checkpoint.json> <reference-picks.json>`, and run `python3 tools/apply_reference_picks.py <checkpoint.json> --check-submission <clip-id>` before any paid model call. Submission MUST block on `STALE_PROMPT`, `USER_CONFIRM_REQUIRED`, `MISSING_ASSET`, `QUOTA_EXCEEDED`, or `NON_ENGLISH_PROMPT`.
+- Link the planned shot and camera view to the submitted prompt and refs, and identify the selected video and observed range. See the [café shot handoff](cafe-shot-handoff.md).
