@@ -2,11 +2,14 @@
 
 from math import isclose
 
+from tools.video.happywan_cinai_video import HappyWanCinaiVideo
 from tools.video.seedance_cinai_video import SeedanceCinaiVideo
 from tools.video.wan_cinai_video import WanCinaiVideo
 
 
-CINAI_TOOLS = {tool.name: tool for tool in (SeedanceCinaiVideo, WanCinaiVideo)}
+CINAI_TOOLS = {
+    tool.name: tool for tool in (SeedanceCinaiVideo, WanCinaiVideo, HappyWanCinaiVideo)
+}
 
 
 def _notes(artifact):
@@ -63,7 +66,8 @@ def _validate_route(clip, proposal):
             raise ValueError(f"Invalid duration range for video route {route_id!r}")
         if not approved[0] <= duration <= approved[1]:
             raise ValueError(f"Clip {clip['id']} duration is outside the approved {route_id} limits")
-    if (approved is not None or tool is SeedanceCinaiVideo) and not clip.get("coverage_mode"):
+    requires_coverage_mode = approved is not None or tool in (SeedanceCinaiVideo, HappyWanCinaiVideo)
+    if requires_coverage_mode and not clip.get("coverage_mode"):
         raise ValueError(f"Clip {clip['id']} needs an explicit coverage mode")
 
 

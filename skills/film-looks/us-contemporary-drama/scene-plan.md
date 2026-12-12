@@ -8,6 +8,23 @@ Use the approved opening cue from the script. For an older script, identify the 
 
 Give an emotional turn a playable action, a trigger and a framing that makes the response readable. For early dialogue, show or establish the relationship, then time pauses and off-screen responses in the prompt. Keep the visual or audible cue that motivates each cut.
 
+### Long scenes with HappyWan
+
+Consider CinAI HappyWan (`dm-happywan`) for a continuous dramatic beat in one
+location, such as a dialogue exchange with reactions or a sustained
+performance. It generates one **4–45 second** clip with native audio. Use the
+31–45 second range when keeping the performance together would avoid a
+disruptive generation join. Set the duration from the timed dialogue, playable
+pauses, reactions, and trim handles. Keep a cut or hold tied to what the
+audience needs to see or hear. [CinAI HappyWan](https://cinai.app/en/dm-happywan)
+
+For example, plan a 38-second kitchen exchange with a two-shot at 0–5s, one
+sibling's line at 5–16s, the other's silence and answer at 16–30s, and a held
+reaction at 30–36s. Leave 2s of room tone and picture for the edit. If the
+framing stays continuous, plan it as `single_take`. If the camera cuts to
+the answer and reaction, use `multishot` and record what motivates each cut.
+For a longer scene, choose the next join at a planned change in coverage.
+
 ## Choose the condition
 
 | Setting | Start with | Decide for this scene |

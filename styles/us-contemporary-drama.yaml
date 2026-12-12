@@ -30,6 +30,7 @@ asset_generation:
     - Keep faces readable through a cut by matching shadow detail and exposure intent.
 quality_rules:
   - Compare clean matched angles against one approved look reference for each lighting state.
+  - Review a representative HappyWan take through its final beat for dialogue, identity, and continuity before using the route in a batch.
 film_direction:
   require_scene_lighting: true
   stage_skills:

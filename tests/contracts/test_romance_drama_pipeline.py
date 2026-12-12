@@ -47,7 +47,7 @@ def test_romance_drama_is_discoverable_and_motion_led():
     }
     assert {
         "minimax_video", "wan_fal_video", "wan_atlas_video", "wan_cinai_video",
-        "wan_replicate_video", "seedance_cinai_video",
+        "wan_replicate_video", "seedance_cinai_video", "happywan_cinai_video",
     } <= get_stage_tools(manifest, "assets")
     promise = classify_from_brief(PIPELINE, {})
     assert promise.promise_type == PromiseType.MOTION_LED
