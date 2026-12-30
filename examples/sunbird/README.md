@@ -5,7 +5,29 @@ This standalone Blender example recreates an original eight-second, silent
 a plane, then cuts back to Mika waving. All geometry, materials and motion
 come from Python. No external assets, API keys or downloaded footage are needed.
 
-## Rebuild the sample
+## Use the OpenMontage tool
+
+The animation pipeline exposes this scene through `blender_world` in the
+assets stage. Install `examples/sunbird/requirements.txt` in the Python
+environment running OpenMontage. Use Blender 5.3 on PATH or set
+`BLENDER_PATH`. A full render also needs Bash and FFmpeg with libx264.
+
+Pass this input to `blender_world` with a **new directory** under your project.
+
+```json
+{
+  "operation": "render_sunbird",
+  "output_path": "projects/my-project/assets/video/sunbird",
+  "device": "metal"
+}
+```
+
+Omit `device` for CPU. Add `"frame": 371` to render just the first frame
+after the cut. The result points to the MP4 or finished PNG in `data.output`
+and the editable scene in `data.blend_path`. Use a fresh directory for each
+run. This operation uses the fixed scene and timing below.
+
+## Rebuild the sample directly
 
 Use Blender 5.3, FFmpeg with libx264, uv and about 7 GB of free space.
 Run from the repository root with a fresh output directory. The scripts

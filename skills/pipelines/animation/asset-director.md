@@ -45,6 +45,11 @@ Prefer the lowest-variance useful path:
 - `math_animate` for real math motion,
 - provided artwork before new generation.
 
+For the Sunbird 2.5D sample, use `blender_world` with `operation: render_sunbird`.
+Read [the Sunbird guide](../../../examples/sunbird/README.md) for dependencies
+and inputs. Review the finished frame or MP4 and register the editable scene
+alongside it. This operation reproduces the fixed sample.
+
 For a real 3D environment, read `skills/creative/3d-world-generation.md` and
 the tool's `threejs-world-generation` Layer 3 skill, then use
 `threejs_world` before any image or video generator. Build the cinematic

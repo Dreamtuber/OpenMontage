@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -28,6 +29,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PORTABLE_BLENDER = (
     _REPO_ROOT / ".runtime" / "blender" / "blender-4.5.10-windows-x64" / "blender.exe"
 )
+_SUNBIRD = _REPO_ROOT / "examples" / "sunbird"
 _RUNTIME_SCRIPT = Path(__file__).resolve().parent / "templates" / "blender-world-runtime.py"
 _PREVIS_SCRIPT = _RUNTIME_SCRIPT.with_name("blender-previs-library.py")
 
@@ -54,7 +56,7 @@ def first_missing_frame(output_prefix: str | Path, start_frame: int, end_frame: 
 
 class BlenderWorld(BaseTool):
     name = "blender_world"
-    version = "0.5.0"
+    version = "0.6.0"
     tier = ToolTier.GENERATE
     capability = "3d_world_rendering"
     provider = "blender"
@@ -65,7 +67,8 @@ class BlenderWorld(BaseTool):
     dependencies: list[str] = []
     install_instructions = (
         "Install Blender 4.5 LTS, set BLENDER_PATH, or place the portable runtime at "
-        ".runtime/blender/blender-4.5.10-windows-x64/blender.exe."
+        ".runtime/blender/blender-4.5.10-windows-x64/blender.exe. "
+        "For render_sunbird, use Blender 5.3 and install examples/sunbird/requirements.txt."
     )
     agent_skills = [
         "3d-asset-generation", "threejs-world-generation", "threejs-loaders", "threejs-materials",
@@ -76,7 +79,7 @@ class BlenderWorld(BaseTool):
         "pbr_materials", "eevee_next_render", "camera_flythrough", "blend_project_export",
         "asset_unit_normalization", "bounding_box_ground_contact", "semantic_scatter_exclusions",
         "terrain_following_ribbons", "visibility_windows", "title_safe_final_hold",
-        "saved_camera_view_rendering", "previs_asset_library",
+        "saved_camera_view_rendering", "previs_asset_library", "sunbird_2_5d",
     ]
     supports = {
         "glb": True,
@@ -91,6 +94,7 @@ class BlenderWorld(BaseTool):
         "Production-quality world assembly from many generated and licensed assets",
         "Dense terrain, lighting, material, camera, and contact-shadow work",
         "Rendering a final image sequence for governed video composition",
+        "Reproducing the fixed Sunbird 2.5D scene with render_sunbird",
     ]
     not_good_for = ["Interactive browser delivery", "Text-to-mesh generation"]
     input_schema = {
@@ -99,7 +103,7 @@ class BlenderWorld(BaseTool):
         "properties": {
             "operation": {"type": "string", "enum": [
                 "doctor", "build", "render_still", "render_animation", "render_camera_view",
-                "build_previs_library",
+                "build_previs_library", "render_sunbird",
             ]},
             "world_spec": {"type": "object"},
             "output_path": {"type": "string"},
@@ -113,6 +117,7 @@ class BlenderWorld(BaseTool):
             "start_frame": {"type": "integer", "minimum": 1},
             "end_frame": {"type": "integer", "minimum": 1},
             "frame": {"type": "integer", "minimum": 1},
+            "device": {"type": "string", "enum": ["cpu", "metal"]},
             "resume": {"type": "boolean", "default": False},
         },
         "allOf": [
@@ -124,6 +129,16 @@ class BlenderWorld(BaseTool):
                 "if": {"properties": {"operation": {"const": "build_previs_library"}}},
                 "then": {"required": ["output_path"]},
             },
+            {
+                "if": {"properties": {"operation": {"const": "render_sunbird"}}},
+                "then": {
+                    "required": ["output_path"],
+                    "properties": {
+                        "output_path": {"minLength": 1},
+                        "frame": {"maximum": 480},
+                    },
+                },
+            },
         ],
     }
     output_schema = {"type": "object"}
@@ -131,9 +146,9 @@ class BlenderWorld(BaseTool):
     resource_profile = ResourceProfile(cpu_cores=8, ram_mb=8192, vram_mb=6000, disk_mb=20000)
     idempotency_key_fields = [
         "operation", "world_spec", "width", "height", "samples", "fps",
-        "duration_seconds", "blend_path", "camera_name", "frame", "output_path",
+        "duration_seconds", "blend_path", "camera_name", "frame", "output_path", "device",
     ]
-    side_effects = ["writes a .blend project", "may render an image or PNG sequence"]
+    side_effects = ["writes a .blend project", "may render an image, PNG sequence or MP4"]
     user_visible_verification = [
         "Review global, regional, and walk-height stills before an animation render",
         "Check imported mesh scale, ground contact, texture color space, shadowing, and camera clearance",
@@ -144,6 +159,8 @@ class BlenderWorld(BaseTool):
         return ToolStatus.AVAILABLE if find_blender() and _RUNTIME_SCRIPT.is_file() else ToolStatus.UNAVAILABLE
 
     def estimate_runtime(self, inputs: dict[str, Any]) -> float:
+        if inputs.get("operation") == "render_sunbird":
+            return 30.0 if "frame" in inputs else 600.0
         if inputs.get("operation") == "render_animation":
             return float(inputs.get("duration_seconds", 60)) * float(inputs.get("fps", 30)) * 2.0
         return 30.0
@@ -166,6 +183,8 @@ class BlenderWorld(BaseTool):
                 model="blender-4.5-lts",
             )
 
+        if operation == "render_sunbird":
+            return self._render_sunbird(blender, inputs)
         if operation == "render_camera_view":
             return self._render_camera_view(blender, inputs)
         if operation == "build_previs_library":
@@ -263,6 +282,74 @@ class BlenderWorld(BaseTool):
             duration_seconds=round(time.time() - started, 2),
             seed=inputs["world_spec"].get("seed"),
             model="blender-4.5-lts-eevee-next",
+        )
+
+    def _render_sunbird(self, blender: Path, inputs: dict[str, Any]) -> ToolResult:
+        """Run the fixed Sunbird scene in a fresh directory, keeping the editable blend."""
+        extra = inputs.keys() - {"operation", "output_path", "frame", "device"}
+        if extra:
+            return ToolResult(success=False, error=f"Unsupported Sunbird inputs: {sorted(extra)}")
+        path = inputs.get("output_path")
+        if not isinstance(path, str) or not path.strip():
+            return ToolResult(success=False, error="output_path must be a new directory")
+        frame = inputs.get("frame")
+        if "frame" in inputs and (type(frame) is not int or not 1 <= frame <= 480):
+            return ToolResult(success=False, error="frame must be an integer from 1 to 480")
+        device = inputs.get("device", "cpu")
+        if device not in ("cpu", "metal"):
+            return ToolResult(success=False, error="device must be cpu or metal")
+        if frame is None and not (shutil.which("ffmpeg") and shutil.which("bash")):
+            return ToolResult(success=False, error="Sunbird video requires FFmpeg and Bash")
+
+        directory = Path(path).expanduser().resolve()
+        blend = directory / "Sunbird-60.blend"
+        base = [str(blender), "-b", "--factory-startup", "--python-exit-code", "1"]
+        render = [*base, blend.name, "-P", str(_SUNBIRD / "render60.py")]
+        if device == "metal":
+            render.extend(["-P", str(_SUNBIRD / "metal.py")])
+        render.extend(["-f", str(frame)] if frame is not None else ["-a"])
+        commands = [
+            [*base, "-P", str(_SUNBIRD / "build.py")],
+            [*base, "Sunbird.blend", "-P", str(_SUNBIRD / "double.py")],
+            render,
+            [sys.executable, str(_SUNBIRD / "finish60.py"), str(frame or 1), str(frame or 480)],
+        ]
+        if frame is None:
+            commands.append(["bash", str(_SUNBIRD / "encode60.sh")])
+            output = directory / "renders" / "Sunbird-60.mp4"
+        else:
+            output = directory / "finished60" / f"f{frame:04d}.png"
+
+        started = time.monotonic()
+        try:
+            subprocess.run(
+                [sys.executable, "-c", "import cv2, numpy, OpenEXR"],
+                check=True, capture_output=True, timeout=30,
+            )
+            directory.mkdir(parents=True, exist_ok=False)
+            for command in commands:
+                subprocess.run(
+                    command, cwd=directory, check=True, capture_output=True,
+                    timeout=3600,
+                )
+        except FileExistsError:
+            return ToolResult(success=False, error=f"Directory already exists: {directory}")
+        except subprocess.CalledProcessError as exc:
+            if exc.cmd[0] == sys.executable and exc.cmd[1] == "-c":
+                return ToolResult(success=False, error="Install examples/sunbird/requirements.txt")
+            detail = (exc.stderr or exc.stdout).decode(errors="replace")[-1500:]
+            return ToolResult(success=False, error=f"Sunbird failed: {detail}")
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return ToolResult(success=False, error=f"Sunbird failed: {exc}")
+        if not output.is_file() or not blend.is_file():
+            return ToolResult(success=False, error="Sunbird output or editable scene is missing")
+        return ToolResult(
+            success=True,
+            data={"output": str(output), "blend_path": str(blend), "frame": frame, "device": device},
+            artifacts=[str(output), str(blend)],
+            duration_seconds=time.monotonic() - started,
+            model="blender-5.3-cycles",
+            seed=84,
         )
 
     def _build_previs_library(self, blender: Path, inputs: dict[str, Any]) -> ToolResult:
