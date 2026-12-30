@@ -1,0 +1,63 @@
+# Sunbird
+
+This standalone Blender example recreates an original eight-second, silent
+2.5D animation. The camera pulls back from Mika's goggles, whips up to follow
+a plane, then cuts back to Mika waving. All geometry, materials and motion
+come from Python. No external assets, API keys or downloaded footage are needed.
+
+## Rebuild the sample
+
+Use Blender 5.3, FFmpeg with libx264, uv and about 7 GB of free space.
+Run from the repository root with a fresh output directory. The scripts
+write relative to the working directory and can overwrite previous renders.
+
+```bash
+set -e
+mkdir -p projects/sunbird
+cd projects/sunbird
+src=../../examples/sunbird
+uv venv --python 3.12 .env-lab
+uv pip install --python .env-lab/bin/python -r "$src/requirements.txt"
+blender -b --factory-startup --python-exit-code 1 -P "$src/build.py"
+blender -b --factory-startup Sunbird.blend --python-exit-code 1 -P "$src/double.py"
+blender -b --factory-startup Sunbird-60.blend --python-exit-code 1 -P "$src/render60.py" -P "$src/metal.py" -a
+.env-lab/bin/python "$src/finish60.py" 1 480
+bash "$src/encode60.sh"
+```
+
+The render command uses Apple Metal. Omit `-P "$src/metal.py"` for CPU.
+For a single-frame check, replace `-a` with `-f 371`, run the finishing
+command with `371 371` and inspect `finished60/f0371.png`. Encoding requires
+the full sequence.
+
+The finished video is `renders/Sunbird-60.mp4` (1280 × 720, 60 fps, H.264).
+Open `Sunbird-60.blend` in Blender and use camera view and Rendered shading
+to see the ink outlines. The final blur, glints, grain and color adjustments
+are applied after Blender renders the frames.
+
+## Where to edit
+
+- `build.py` creates the field, academy, nine spectator designs, 63 crowd
+  instances, Mika and the plane. The camera loop at the end sets the lens,
+  position and target. The random seed fixes the layout.
+- `double.py` maps each 30 fps key and its handles to frame `2f - 1` so Blender
+  evaluates motion at 60 fps. Constant interpolation holds the camera and
+  expression changes across the cut and smile transitions.
+- `render60.py` exports color, depth and motion vectors to multilayer EXR
+  files and projects three glint anchors into `frames60/points.json`.
+- `finish60.py` uses the original 30 fps timeline for effect timing.
+  It assumes 1280 × 720 and the original cut at frame 371. Update the anchor
+  positions and effect timings if you change the shot.
+
+| 60 fps frame | Action |
+| --- | --- |
+| 1 | Mika looks up |
+| 25 | Camera pulls back and rises |
+| 133 | Whip pan toward the plane |
+| 179 | Track the plane |
+| 371 | Hard cut to the reverse arc |
+| 389 | Mika smiles |
+
+This example covers one scene. A longer story needs its own shot list,
+additional acting and props, narration, sound design and edit. The example
+runs independently of the OpenMontage tool registry.
