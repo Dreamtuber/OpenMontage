@@ -91,6 +91,12 @@ mouth shape, contour weight and shadow boundaries in the review notes.
 - Review near and far faces, including defocused faces behind props. Match
   the same character across adjacent angles. Check the layer order at every
   hand, prop and hair overlap. Look for stray outlines along the chin.
+- When replacing a whole head, render a clean background with the source
+  head and its accessories hidden. Check the projected outline against
+  that background on every angle, especially at the extremes of a turn.
+  Review the hairline, eyebrows, glasses and moustache in a head-centered
+  crop. In the full frame, check the intended headroom, jaw contact with
+  the neck and clearance around the collar through the last frame of the shot.
 - Record timestamps and evidence from the exported clip. Mark broken
   occlusion, inconsistent identity or ambiguous gaze as `revise`, then
   recheck the corrected shot and both cuts.
