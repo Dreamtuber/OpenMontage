@@ -630,6 +630,9 @@ generation. No direct ElevenLabs key is required.
 | lead_male | Liam |
 | support_female | Jessica |
 | support_male | Daniel |
+| student_gentle | Teddy Twinkle |
+| student_playful | Valf |
+| student_expressive | Piku |
 
 The cast uses [ElevenLabs voice IDs](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices).
 Check availability in the AI33 voice library. If a voice is unavailable,

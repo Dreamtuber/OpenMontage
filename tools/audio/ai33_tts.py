@@ -32,6 +32,9 @@ _CAST = {
     "lead_male": ("Liam", "TX3LPaxmHKxFdv7VOQHJ"),
     "support_female": ("Jessica", "cgSgspJ2msm6clMCkdW9"),
     "support_male": ("Daniel", "onwK4e9ZLuTAKqWW03F9"),
+    "student_gentle": ("Teddy Twinkle", "XjGYkUkzth8BPs29fmcV"),
+    "student_playful": ("Valf", "loY1uopAz31XyhAEhNSa"),
+    "student_expressive": ("Piku", "EeQEodFZVtBkjtgK3HBc"),
 }
 _VOICES = {role: identifier for role, (_, identifier) in _CAST.items()}
 _VOICES.update({name.lower(): identifier for name, identifier in _CAST.values()})

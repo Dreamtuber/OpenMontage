@@ -16,6 +16,9 @@ from tools.tool_registry import ToolRegistry
         ("lead_male", "Liam", "TX3LPaxmHKxFdv7VOQHJ"),
         ("support_female", "Jessica", "cgSgspJ2msm6clMCkdW9"),
         ("support_male", "Daniel", "onwK4e9ZLuTAKqWW03F9"),
+        ("student_gentle", "Teddy Twinkle", "XjGYkUkzth8BPs29fmcV"),
+        ("student_playful", "Valf", "loY1uopAz31XyhAEhNSa"),
+        ("student_expressive", "Piku", "EeQEodFZVtBkjtgK3HBc"),
     ],
 )
 def test_cast_aliases(alias, name, identifier):

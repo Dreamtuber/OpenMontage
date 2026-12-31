@@ -48,7 +48,9 @@ Prefer the lowest-variance useful path:
 For AI33 narration, pin `tts_selector` to `preferred_tool: ai33_tts`. Use
 the [AI33 cast](../../../docs/PROVIDERS.md#ai33-elevenlabs-speech) to assign
 voices once. Record the resolved voice ID per speaker and reuse it across
-scenes. Check account availability and approve a sample before batching.
+scenes. For school-age roles, audition the student aliases against the actual
+dialogue and the adult voices in the scene. Check account availability and
+approve a sample before batching.
 
 For the Sunbird 2.5D sample, use `blender_world` with `operation: render_sunbird`.
 Read [the Sunbird guide](../../../examples/sunbird/README.md) for dependencies
