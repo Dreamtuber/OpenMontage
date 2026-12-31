@@ -14,6 +14,10 @@ This stage turns the scene plan into an animatic-grade edit plan. Timing is the 
 
 ## Process
 
+For story scenes, [check the opening and its longest shots](performance-review.md#review-the-opening-as-a-story)
+against the dialogue. In `scene_timing_notes`, give the reason for each
+cut or deliberate hold. Include setup, reaction and landing for sight gags.
+
 ### 1. Protect Hold Time
 
 After key reveals, plan enough time for the viewer to process the frame. Do not stack every scene edge to edge with motion.

@@ -16,6 +16,10 @@ You are converting the script into a feasible animation plan. This is the stage 
 
 For character or physical action, [plan the performance beats](performance-review.md) before choosing camera angles. Include the action named in the narration, its visible participants and critical contact times.
 
+For a narrative opening, [plan the first minute](performance-review.md#review-the-opening-as-a-story)
+around the viewer's question, the evidence and the stakes. Mark where a
+change of viewpoint reveals something the current shot cannot show.
+
 ### 1. Make An Animatic-Minded Plan
 
 For each scene, define:

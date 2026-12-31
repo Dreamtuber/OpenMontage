@@ -49,6 +49,28 @@ This example follows a coin toss at 60 fps.
   scene `revise` if the delivery contradicts the setup, a tag is spoken,
   a word is unclear or the effect masks the following line.
 
+## Review the opening as a story
+
+For a narrative first minute, identify the question raised by the opening
+image. Show evidence for the premise early, let a character do something
+unexpected, and make the personal stakes clear. By the end of the preview
+the viewer should understand what the character wants and what threatens
+it. Use these as story checks. The timing depends on the performance.
+
+Write the new information each shot supplies in the edit notes. Review the
+longest uninterrupted views first, including those with continuous camera
+motion. Keep a hold when the audience needs time to read a reaction or
+anticipate a result. When the narration moves ahead of the picture, cut on
+the change in meaning. For example, show the approach wide, the mechanical
+contact close, then the observer whose reaction changes what it means.
+Preserve travel direction, gaze and the action phase across each cut.
+
+For physical comedy, establish the collision course, show the instant the
+character notices, then frame the obstacle and the whole evasive action
+together. Hold the landing long enough to see where both feet end up.
+Review once muted for clarity and once with sound for timing. Log what
+changed in the edit and reserve claims about retention for audience data.
+
 ## Before the full render
 
 For a held prop, pose the limb from shoulder to wrist and articulate the
