@@ -20,6 +20,10 @@ For a narrative opening, [plan the first minute](performance-review.md#review-th
 around the viewer's question, the evidence and the stakes. Mark where a
 change of viewpoint reveals something the current shot cannot show.
 
+For close-ups, specify the gaze target, the emotion before and after the
+line, and any face occlusions. Plan [facial review frames](performance-review.md#review-faces-in-motion)
+through each transition.
+
 ### 1. Make An Animatic-Minded Plan
 
 For each scene, define:

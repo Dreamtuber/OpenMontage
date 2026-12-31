@@ -71,6 +71,33 @@ together. Hold the landing long enough to see where both feet end up.
 Review once muted for clarity and once with sound for timing. Log what
 changed in the edit and reserve claims about retention for audience data.
 
+## Review faces in motion
+
+Before the first batch, compare the cast to the approved style images at a
+similar face size and angle. For each lead, save a neutral pose, a strong
+reaction and a speaking pose. Include a three-quarter view. Identify each
+character by the silhouette, facial proportions and expression even with
+the costume cropped out. Record the reference, eye shape, brow position,
+mouth shape, contour weight and shadow boundaries in the review notes.
+
+- Mark who or what each actor sees. Inspect both eyes before and after a
+  glance. The far eye should follow the head turn and foreshorten. Keep
+  highlights on the lit side of both eyes. Clip them to the visible iris.
+- Sample the opening, halfway point, closure and reopening of a blink.
+  Move the lids over the iris. Reject flattened pupils, visible highlights
+  through a closed lid, crossing outlines and brows drawn over hats.
+- Compare jaw and mouth shapes to stressed syllables, silence and reaction
+  holds. Check that facial hair and accessories leave the acting readable.
+- Review near and far faces, including defocused faces behind props. Match
+  the same character across adjacent angles. Check the layer order at every
+  hand, prop and hair overlap. Look for stray outlines along the chin.
+- Record timestamps and evidence from the exported clip. Mark broken
+  occlusion, inconsistent identity or ambiguous gaze as `revise`, then
+  recheck the corrected shot and both cuts.
+
+The [optional cel face example](../../../examples/sunbird/README.md#optional-facial-animation)
+provides a starting point for projects using projected facial features.
+
 ## Before the full render
 
 For a held prop, pose the limb from shoulder to wrist and articulate the

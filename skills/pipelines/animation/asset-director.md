@@ -64,6 +64,10 @@ workspace plus a semantic or wireframe diagnostic pass. Register the editable
 workspace as `type: "3d_world"`; snapshots belong in the assets review, while
 the final MP4 belongs to compose.
 
+For recurring characters, [review a cast sheet and moving facial sample](performance-review.md#review-faces-in-motion)
+before rendering the full sequence. Include the hardest angle with a
+foreground prop and one blink during a change of gaze.
+
 ### 1b. Sample Preview (Prevents Wasted Spend)
 
 For character scenes, follow the [performance review](performance-review.md) for hand contacts, paths, framing and age-appropriate casting. Sample each distinct speaker and the hardest interaction in motion before batching.

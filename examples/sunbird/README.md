@@ -100,3 +100,40 @@ The default threshold is a mean absolute channel difference of 36 on a
 192 × 108 proxy. Fast pans can trigger it and local defects can fall below
 it. Inspect the flagged frames and their neighbors, then follow the
 [performance review](../../skills/pipelines/animation/performance-review.md).
+
+## Optional facial animation
+
+For an animated overlay, install `skia-python==144.1` in the Python 3.12
+environment. The original Blender sample still runs with its existing
+dependencies. This separate example draws one face to a project directory.
+Run from the repository root.
+
+```python
+from dataclasses import replace
+from pathlib import Path
+
+import skia
+from examples.sunbird.ink_face import Brush, EXPRESSIONS, features
+
+out = Path("projects/sunbird/assets/faces")
+out.mkdir(parents=True, exist_ok=True)
+surface = skia.Surface(512, 512)
+canvas = surface.getCanvas()
+canvas.clear(skia.ColorTRANSPARENT)
+canvas.translate(256, 256)
+canvas.scale(2, 2)
+brush = Brush(canvas)
+brush.spot(0, 0, 100, 100, "ffe1c3", "431e36", 3.5)
+pose = replace(EXPRESSIONS["worried"], yaw=0.2, glance=-0.5)
+features(brush, pose)
+surface.makeImageSnapshot().save(str(out / "worried.png"), skia.kPNG)
+```
+
+For each frame, translate to the projected head center, scale by its
+projected radius divided by 100 and rotate with the head. Supply head yaw
+and pitch in radians. Use values from -1 to 1 for gaze, brow slope, brow
+lift and smile. Positive gaze moves right or down in local image space.
+The remaining controls range from 0 to 1. Use the twelve presets as poses,
+then key the controls to match the performance. Draw the face inside its
+silhouette, then restore any nearer occluders such as a phone or a hand.
+Camera tracking, costumes and shot-specific masks belong to the production.
