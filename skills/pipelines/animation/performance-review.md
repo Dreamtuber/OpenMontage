@@ -69,7 +69,7 @@ missing frame requires investigation. Scrub the full interaction at reduced
 speed as well as watching it in real time with sound. Check that the edit
 contains the intended takes and that no character disappears between cuts.
 
-Compare abrupt frame changes against planned cuts. Inspect unexplained
+For a constant-rate Blender export, run the [cut check](../../../examples/sunbird/README.md#check-the-exported-camera-motion) with the planned edit frames. Inspect unexplained
 changes and their neighboring frames, including single-frame flashes.
 
 In `final_review.metadata.performance_beats`, record the frame paths, observed

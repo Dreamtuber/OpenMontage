@@ -83,3 +83,20 @@ are applied after Blender renders the frames.
 This example covers one scene. A longer story needs its own shot list,
 additional acting and props, narration, sound design and edit. The example
 runs independently of the OpenMontage tool registry.
+
+## Check the exported camera motion
+
+From the sample directory, run the following after encoding.
+
+```bash
+.env-lab/bin/python "$src/check_cuts.py" renders/Sunbird-60.mp4 --frames 480 --cuts 370
+```
+
+Use a constant frame rate. Supply the expected length and each planned cut
+as the zero-based index of the incoming frame (Blender frame 371 becomes
+370). Omit `--cuts` for a continuous shot. The script returns a nonzero
+status for a length mismatch, a read error or an unexpected image jump.
+The default threshold is a mean absolute channel difference of 36 on a
+192 × 108 proxy. Fast pans can trigger it and local defects can fall below
+it. Inspect the flagged frames and their neighbors, then follow the
+[performance review](../../skills/pipelines/animation/performance-review.md).
