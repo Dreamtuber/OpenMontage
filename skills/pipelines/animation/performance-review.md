@@ -1,0 +1,73 @@
+# Reviewing animated action and dialogue
+
+Use this review for character performances, physical interactions and narrated
+reactions, including preview clips. Start with the actual script lines, the
+approved style frames and the intended viewing size.
+
+## Before building the shot
+
+Record the action in `scene_plan.metadata.performance_beats`. Each entry names
+a scene, its cue, what must be visible, the action phases in seconds on the
+edit timeline and the expected result. Cover the first frame, each change of
+contact or direction, the peak, and the settled pose. When a shot spans cuts,
+include the last frame before each edit and the first frame after it.
+
+This example follows a coin toss at 60 fps.
+
+```json
+{
+  "scene_id": "toss",
+  "cue": "A penny flips into his palm",
+  "visible": "Thumb and index grip, rim, both distinct faces, receiving hand",
+  "phases": [
+    {"seconds": 18.983333, "expect": "Pinched rim, wrist and whole coin visible"},
+    {"seconds": 19.0, "expect": "Release from the same hand position"},
+    {"seconds": 19.77, "expect": "Rim edge-on in the air"},
+    {"seconds": 20.1, "expect": "Reverse face in focus"},
+    {"seconds": 21.7, "expect": "Single coin rests on the open hand"}
+  ]
+}
+```
+
+- For a crowd reaction, specify a visible count or depth of rows, their gaze
+  target, staggered head, mouth and shoulder movement, and where the laugh or
+  gasp lands. Include the listener or the object of the reaction in a setup
+  or reverse angle. Count readable faces in the shot, even when the scene
+  contains hundreds of extras.
+- On a shared set, trace the route from above. Mark obstacles, clearances,
+  ground contact, screen direction and the final resting point. Check the
+  full swept path of wide or articulated objects. A roll must unwind from
+  its anchor, shrink, and leave the deployed pattern fixed to the ground.
+- Compare a wide environment frame and an actor close-up against the approved
+  visual reference. Check foliage silhouettes, shadow separation, wardrobe
+  details, skin tones and line contrast after grading.
+- Record each speaker's apparent age, part, vocal energy and voice ID.
+  Audition an actual line per distinct role with adjacent dialogue. Check
+  pace, intelligibility, breath and noise after timing and mixing.
+
+## Before the full render
+
+For a held prop, pose the limb from shoulder to wrist and articulate the
+fingers around the grip. Anchor the grip and prop to the same hand transform.
+Check the thumb on the opposing side, the count and bend of visible fingers
+and the separation of skin, clothing and object in motion. Carry the evaluated
+world position and orientation through release. During flight inspect the
+arc, rotation, impact, support surface and rest. Use an insert if the action
+is too small to read. Verify the camera follows the subject through the
+entire range, including its outer edges. Project landmark bounds on every
+frame for small moving subjects and check for occlusion in the render.
+
+## Before delivery
+
+Run `frame_sampler` with `strategy: timestamps` on the assembled MP4 using the
+phase times. Keep the frames under the project's assets directory. Match each
+returned timestamp to its requested phase and inspect at readable size. A
+missing frame requires investigation. Scrub the full interaction at reduced
+speed as well as watching it in real time with sound. Check that the edit
+contains the intended takes and that no character disappears between cuts.
+
+In `final_review.metadata.performance_beats`, record the frame paths, observed
+results and any corrections per scene. Mark unresolved clipping, wrong voice,
+hidden reactions, impossible traversals or unreadable actions as `revise`.
+Recheck affected phases and neighboring cuts on the new export. Duration,
+contrast and frame counts alone cannot establish acting or physical contact.

@@ -64,6 +64,8 @@ the final MP4 belongs to compose.
 
 ### 1b. Sample Preview (Prevents Wasted Spend)
 
+For character scenes, follow the [performance review](performance-review.md) for hand contacts, paths, framing and age-appropriate casting. Sample each distinct speaker and the hardest interaction in motion before batching.
+
 Before batch-generating assets, produce one sample of each expensive type and show the user:
 
 1. **TTS sample** (if narration-led): Generate `script.voice_performance.sample_section_id` when present; otherwise choose the section with the strongest emotional or pacing change. Confirm voice, pace, pauses, emphasis, and tone before batching.

@@ -34,6 +34,8 @@ The post-render self-review (final_review) is identical across runtimes — same
 
 ## Process
 
+For animated performances, [review the final action and dialogue](performance-review.md) at the planned phase times on the delivered MP4. Record observations in final_review.metadata.performance_beats before reporting a pass.
+
 ### 1. Ensure Assets Are in Remotion's Public Directory
 
 **CRITICAL:** Remotion can only access files via `staticFile()`, which resolves from `remotion-composer/public/`. Generated images and music files MUST be copied or symlinked into this directory before rendering.

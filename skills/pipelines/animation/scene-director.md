@@ -14,6 +14,8 @@ You are converting the script into a feasible animation plan. This is the stage 
 
 ## Process
 
+For character or physical action, [plan the performance beats](performance-review.md) before choosing camera angles. Include the action named in the narration, its visible participants and critical contact times.
+
 ### 1. Make An Animatic-Minded Plan
 
 For each scene, define:
