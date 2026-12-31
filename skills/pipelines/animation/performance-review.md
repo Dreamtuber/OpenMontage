@@ -57,6 +57,9 @@ is too small to read. Verify the camera follows the subject through the
 entire range, including its outer edges. Project landmark bounds on every
 frame for small moving subjects and check for occlusion in the render.
 
+For keyed camera rotations, keep neighboring quaternions in the same
+hemisphere. Check interpolated frames between keys for unintended rolls.
+
 ## Before delivery
 
 Run `frame_sampler` with `strategy: timestamps` on the assembled MP4 using the
@@ -65,6 +68,9 @@ returned timestamp to its requested phase and inspect at readable size. A
 missing frame requires investigation. Scrub the full interaction at reduced
 speed as well as watching it in real time with sound. Check that the edit
 contains the intended takes and that no character disappears between cuts.
+
+Compare abrupt frame changes against planned cuts. Inspect unexplained
+changes and their neighboring frames, including single-frame flashes.
 
 In `final_review.metadata.performance_beats`, record the frame paths, observed
 results and any corrections per scene. Mark unresolved clipping, wrong voice,
