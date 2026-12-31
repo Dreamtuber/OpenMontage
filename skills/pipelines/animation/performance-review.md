@@ -44,6 +44,10 @@ This example follows a coin toss at 60 fps.
 - Record each speaker's apparent age, part, vocal energy and voice ID.
   Audition an actual line per distinct role with adjacent dialogue. Check
   pace, intelligibility, breath and noise after timing and mixing.
+- For a reaction driven by dialogue, [check the vocal contrast](../../meta/voice-performance-director.md#direct-character-dialogue-in-context)
+  on the final mix. Listen across the setup, line and reaction. Mark the
+  scene `revise` if the delivery contradicts the setup, a tag is spoken,
+  a word is unclear or the effect masks the following line.
 
 ## Before the full render
 

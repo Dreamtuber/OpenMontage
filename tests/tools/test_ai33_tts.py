@@ -27,7 +27,8 @@ def test_cast_aliases(alias, name, identifier):
         assert _voice_id(value) == expected
 
 
-def test_selector_submits_once_and_downloads_without_key(tmp_path, monkeypatch):
+@pytest.mark.parametrize("line", ["Xin chào", "[shouts] Your jet is READY, sir!"])
+def test_selector_submits_once_and_downloads_without_key(tmp_path, monkeypatch, line):
     monkeypatch.setenv("AI33_API_KEY", "test-key")
     registry = ToolRegistry()
     registry.discover()
@@ -51,7 +52,7 @@ def test_selector_submits_once_and_downloads_without_key(tmp_path, monkeypatch):
     result = registry.get("tts_selector").execute(
         {
             "preferred_tool": "ai33_tts",
-            "text": "Xin chào",
+            "text": line,
             "output_path": str(path),
         }
     )
@@ -62,7 +63,7 @@ def test_selector_submits_once_and_downloads_without_key(tmp_path, monkeypatch):
     assert path.read_bytes() == b"audio"
     assert [call.args[0] for call in api.call_args_list] == ["POST", "GET", "GET"]
     assert api.call_args_list[0].kwargs["files"] == {
-        "text": (None, "Xin chào"),
+        "text": (None, line),
         "voice_id": (None, "elevenlabs_JBFqnCBsd6RMkjVDRZzb"),
         "speed": (None, "1.0"),
     }

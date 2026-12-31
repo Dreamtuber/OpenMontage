@@ -42,7 +42,7 @@ Each section should express ONE clear visual idea:
 - **Comparison** — show two things side by side (split screen or sequential)
 - **Conclusion** — land the insight (hold + emphasis)
 
-If the piece is narration-led, also create `voice_performance` and section
+For narration or character dialogue, create `voice_performance` and section
 `delivery_cues` using `skills/meta/voice-performance-director.md`. Motion-heavy
 videos need vocal breathing room: mark pauses where the viewer must absorb an
 animation, and mark emphasis where a reveal, transform, or comparison lands.

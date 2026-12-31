@@ -623,6 +623,11 @@ submits plain speech to the v3 endpoint and saves MP3 audio. It uses AI33
 credits and returns `credit_cost` when reported. Check the account price before
 generation. No direct ElevenLabs key is required.
 
+The adapter forwards literal `text`, `voice_id` and `speed`. AI33 API version
+v3 does not identify the synthesis model. For expressive dialogue, follow
+the [audio tag audition](../skills/meta/voice-performance-director.md#direct-character-dialogue-in-context)
+before using bracketed directions in production.
+
 | Voice alias | ElevenLabs voice |
 | --- | --- |
 | narrator (default) | George |

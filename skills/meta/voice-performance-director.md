@@ -1,6 +1,6 @@
 # Voice Performance Director
 
-Use this meta skill whenever a pipeline will generate narration with TTS.
+Use this meta skill whenever a pipeline will generate narration or character dialogue with TTS.
 
 The goal is to make generated narration sound directed, not merely read. Do not
 leave expressiveness as "read naturally" in a prompt. Carry a concrete voice
@@ -52,6 +52,43 @@ Section-level delivery cues:
   unless they are paired with exact pace, emphasis, pause, or energy cues.
 - Prefer one delivery idea per section. If a section needs three emotional
   turns, split it.
+
+## Direct character dialogue in context
+
+Read the setup, the line and the reaction together. If the story promises a
+vocal contrast, make that contrast a review criterion. For example, a butler
+known for never whispering must project across the courtyard strongly enough
+to explain why everyone turns. Put the intended listener, distance, energy,
+pitch movement and stressed words in `delivery_cues`. Keep the spoken script
+and captions free of directions.
+
+For [Eleven v3 and v4](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4),
+use a short audio tag just before a change in delivery. Try `[shouts]` for a
+call across a crowd, `[whispers]` for a secret or `[laughs]` for a reaction.
+Keep the tag in `delivery_cues.provider_text` and pass that string as the
+`text` input to `tts_selector`. A sample cue for an announcement follows.
+
+```json
+{
+  "energy": "projected, formal",
+  "emphasis_words": ["ready", "sir"],
+  "delivery_note": "Call across the courtyard. Lift the pitch on ready and land sir firmly.",
+  "provider_text": "[shouts] Your jet is READY, sir!"
+}
+```
+
+Check the actual model and route. The AI33 v3 endpoint version alone does
+not establish the underlying ElevenLabs model. If support is uncertain,
+audition one tagged line beside a plain take in the same voice before using
+tags across a scene. Reject spoken stage directions, mispronunciations and
+flat delivery. If a route ignores or reads a tag, remove it and retry with
+phrasing, punctuation or split takes. Keep the approved voice and provider.
+
+Listen to the export at a fixed playback level from the setup through the
+reaction. Check that the performance itself conveys the intended contrast
+before adding gain or reflections. Check lip timing, clipping and the next
+line after mixing. Record the tested cue, take and listening result in the
+review. Mark a missed contrast for revision even if the audio meters pass.
 
 ## Provider Mapping
 

@@ -119,7 +119,7 @@ Create once:
 
 ### 3. Narration Is Optional, But The Plan Must Be Explicit
 
-If the project is narration-led, produce or source narration. Read
+For narration or character dialogue, [direct each performance in context](../../meta/voice-performance-director.md#direct-character-dialogue-in-context). Sample any line whose delivery drives a reaction. Read
 `skills/meta/voice-performance-director.md`, then apply `script.voice_performance`
 and each section's `delivery_cues` when building TTS requests. Use
 `provider_text` when present, map cues to provider controls, and record the
