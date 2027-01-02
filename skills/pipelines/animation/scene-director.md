@@ -14,6 +14,8 @@ You are converting the script into a feasible animation plan. This is the stage 
 
 ## Process
 
+Map every recurring location to one [shared stage](shared-stage.md). Record the cast roots, orientation, motion windows, props and cameras on its master timeline.
+
 For character or physical action, [plan the performance beats](performance-review.md) before choosing camera angles. Include the action named in the narration, its visible participants and critical contact times.
 
 For a narrative opening, [plan the first minute](performance-review.md#review-the-opening-as-a-story)

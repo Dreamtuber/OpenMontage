@@ -36,6 +36,8 @@ Quick routing for common animation-pipeline needs:
 
 ## Process
 
+For a saved multi-camera Blender location, use [the shared-stage workflow](shared-stage.md) and `blender_world` with `operation: render_stage`. Review the blocking and preview before the full render.
+
 ### 1. Start With Deterministic Assets
 
 Prefer the lowest-variance useful path:
@@ -57,7 +59,7 @@ Read [the Sunbird guide](../../../examples/sunbird/README.md) for dependencies
 and inputs. Review the finished frame or MP4 and register the editable scene
 alongside it. This operation reproduces the fixed sample.
 
-For a real 3D environment, read `skills/creative/3d-world-generation.md` and
+When creating a new 3D environment from scratch, read `skills/creative/3d-world-generation.md` and
 the tool's `threejs-world-generation` Layer 3 skill, then use
 `threejs_world` before any image or video generator. Build the cinematic
 workspace plus a semantic or wireframe diagnostic pass. Register the editable

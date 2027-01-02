@@ -137,3 +137,79 @@ The remaining controls range from 0 to 1. Use the twelve presets as poses,
 then key the controls to match the performance. Draw the face inside its
 silhouette, then restore any nearer occluders such as a phone or a hand.
 Camera tracking, costumes and shot-specific masks belong to the production.
+
+## Shared stage workflow
+
+Use `blender_world` with `operation: render_stage` for a saved Blender location.
+The active scene owns time, cast, lighting and cameras. Bind a camera to a
+timeline marker at or before the first frame, then bind a camera at every
+cut. Unbound markers are notes. The operation reads the source with
+auto-execution disabled and renders single-view PNGs without the compositor
+or video sequencer. Use a self-contained scene with packed assets and baked
+simulations.
+
+To try it from the repository root, first build the 60 fps example above.
+The following command creates a separate Field.blend and Field.json. The
+sideline camera tracks the airplane while each fan keeps the same spot.
+
+```bash
+(cd projects/sunbird && blender -b --factory-startup --disable-autoexec Sunbird-60.blend --python-exit-code 1 -P ../../examples/sunbird/stage.py)
+```
+
+Run this in the OpenMontage Python environment.
+
+```python
+import json
+from pathlib import Path
+from tools.tool_registry import registry
+
+registry.discover()
+folder = Path("projects/sunbird")
+job = {
+    "operation": "render_stage",
+    "blend_path": str(folder / "Field.blend"),
+    "output_path": str(folder / "field-preview"),
+    "stage_mode": "preview",
+    "stage_spec": json.loads((folder / "Field.json").read_text()),
+    "width": 640, "height": 360, "samples": 2,
+}
+result = registry.get("blender_world").execute(job)
+assert result.success, result.error
+print(result.data["cuts"], result.data["preview_frames"])
+```
+
+A small blocking plan for a different location could look like this.
+
+```json
+{
+  "anchors": ["Bench", "Student A", "Student B"],
+  "motions": [
+    {"objects": ["Student A", "Student B"], "start": 81, "end": 108, "channels": ["rotation"]}
+  ],
+  "tracks": ["Student A", "Carpet roll"],
+  "review_frames": [45, 72]
+}
+```
+
+- All modes audit every frame on the native clock. Each named anchor keeps
+  its world location, rotation and scale unless a motion window explicitly
+  allows a channel to change. The inclusive window authorizes changes
+  **into** those frames. The last authorized pose becomes the next lock.
+  Register the actor's root so its children can act independently.
+- `audit` writes the cut report without rendering images. Optional tracks
+  write one record per frame to `poses.jsonl` with the camera name,
+  projection and camera-space object matrices, in row-major order.
+- `preview` is the default. It renders each shot's first, middle and last
+  frames plus the review frames in one Blender session.
+- `render` produces the complete sequence. Set `resume: true` to reuse
+  verified frames at the same settings. Each PNG is published after a
+  successful render. Missing or damaged frames are regenerated. A different
+  blend file, renderer script, Blender binary or render settings requires
+  a fresh directory. Use a fresh directory for changed external dependencies
+  or render environment as well. Keep one writer per directory.
+- Width and height default to native scene dimensions at 100 percent.
+  Samples and device overrides apply to Cycles. The tool preserves the
+  scene's FPS, frame range and camera choices.
+
+See [production checks](../../skills/pipelines/animation/shared-stage.md)
+for blocking, contact and final edit review.

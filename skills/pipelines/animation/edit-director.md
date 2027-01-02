@@ -14,6 +14,8 @@ This stage turns the scene plan into an animatic-grade edit plan. Timing is the 
 
 ## Process
 
+Use [the shared stage](shared-stage.md) camera report for cuts and hold durations. Reuse the evaluated world state at each shot boundary, including supporting actors outside the current framing.
+
 For story scenes, [check the opening and its longest shots](performance-review.md#review-the-opening-as-a-story)
 against the dialogue. In `scene_timing_notes`, give the reason for each
 cut or deliberate hold. Include setup, reaction and landing for sight gags.

@@ -23,7 +23,7 @@ from tools.base_tool import (
     ToolStatus,
     ToolTier,
 )
-
+from tools.graphics._stage import STAGE_MODE, STAGE_RULE, STAGE_SPEC, render_stage
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _PORTABLE_BLENDER = (
@@ -56,7 +56,7 @@ def first_missing_frame(output_prefix: str | Path, start_frame: int, end_frame: 
 
 class BlenderWorld(BaseTool):
     name = "blender_world"
-    version = "0.6.0"
+    version = "0.7.0"
     tier = ToolTier.GENERATE
     capability = "3d_world_rendering"
     provider = "blender"
@@ -79,7 +79,7 @@ class BlenderWorld(BaseTool):
         "pbr_materials", "eevee_next_render", "camera_flythrough", "blend_project_export",
         "asset_unit_normalization", "bounding_box_ground_contact", "semantic_scatter_exclusions",
         "terrain_following_ribbons", "visibility_windows", "title_safe_final_hold",
-        "saved_camera_view_rendering", "previs_asset_library", "sunbird_2_5d",
+        "saved_camera_view_rendering", "previs_asset_library", "sunbird_2_5d", "shared_stage_continuity",
     ]
     supports = {
         "glb": True,
@@ -94,6 +94,7 @@ class BlenderWorld(BaseTool):
         "Production-quality world assembly from many generated and licensed assets",
         "Dense terrain, lighting, material, camera, and contact-shadow work",
         "Rendering a final image sequence for governed video composition",
+        "Auditing and rendering multiple camera cuts on one saved Blender stage",
         "Reproducing the fixed Sunbird 2.5D scene with render_sunbird",
     ]
     not_good_for = ["Interactive browser delivery", "Text-to-mesh generation"]
@@ -103,8 +104,10 @@ class BlenderWorld(BaseTool):
         "properties": {
             "operation": {"type": "string", "enum": [
                 "doctor", "build", "render_still", "render_animation", "render_camera_view",
-                "build_previs_library", "render_sunbird",
+                "build_previs_library", "render_sunbird", "render_stage",
             ]},
+            "stage_spec": STAGE_SPEC,
+            "stage_mode": STAGE_MODE,
             "world_spec": {"type": "object"},
             "output_path": {"type": "string"},
             "blend_path": {"type": "string"},
@@ -121,6 +124,7 @@ class BlenderWorld(BaseTool):
             "resume": {"type": "boolean", "default": False},
         },
         "allOf": [
+            STAGE_RULE,
             {
                 "if": {"properties": {"operation": {"const": "render_camera_view"}}},
                 "then": {"required": ["blend_path", "camera_name", "output_path"]},
@@ -145,7 +149,7 @@ class BlenderWorld(BaseTool):
     artifact_schema = {"artifact": "3d_world"}
     resource_profile = ResourceProfile(cpu_cores=8, ram_mb=8192, vram_mb=6000, disk_mb=20000)
     idempotency_key_fields = [
-        "operation", "world_spec", "width", "height", "samples", "fps",
+        "operation", "stage_spec", "stage_mode", "resume", "world_spec", "width", "height", "samples", "fps",
         "duration_seconds", "blend_path", "camera_name", "frame", "output_path", "device",
     ]
     side_effects = ["writes a .blend project", "may render an image, PNG sequence or MP4"]
@@ -183,6 +187,8 @@ class BlenderWorld(BaseTool):
                 model="blender-4.5-lts",
             )
 
+        if operation == "render_stage":
+            return render_stage(blender, inputs, self.input_schema)
         if operation == "render_sunbird":
             return self._render_sunbird(blender, inputs)
         if operation == "render_camera_view":
