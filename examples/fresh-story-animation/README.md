@@ -43,7 +43,8 @@ Controller integration corrected API usage and channel order, consolidated the
 scene map, removed unsolicited overlays, bounded elbow geometry, unified
 stage-space hand targets and preserved character identity. Contact-heavy
 staging for the coin, push door and sleeve repair, plus several continuity
-fixes, required substantial controller intervention. This is a Flash-led
+fixes, required substantial controller intervention. The controller replaced or
+reworked 16 of the 29 final stage functions to address those failures. This is a Flash-led
 experiment with technical salvage, not an autonomous Flash-only success.
 
 The resulting look is a simple vector cartoon. Background depth comes from
@@ -65,7 +66,9 @@ quality target needs additional art direction and animation work.
 | Sum of `usage.opencode.list_cost` | $0.0588729 |
 | Sum of raw `usage.opencode.allowance` | 0.03532374 |
 | API elapsed time, summed | 400.299 seconds |
-| Full local render | 23.72 seconds |
+| First full local render | 23.72 seconds |
+| Final render after review fixes | 19.43 seconds |
+| Both full renders combined | 43.15 seconds |
 
 All requests reported `billing_source: go`, the requested model and zero
 reasoning tokens. The allowance value is recorded as returned; it is not
