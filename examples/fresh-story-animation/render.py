@@ -107,6 +107,7 @@ def render_segment(source: str, directory: str, start: float, end: float, fps: i
             process.kill()
             process.wait()
             raise
+    path.with_suffix('.progress.json').write_text(json.dumps({'frame':round(end*fps),'end_frame':round(end*fps),'status':'completed'}))
     return str(path)
 
 
@@ -120,6 +121,8 @@ def main():
     p.add_argument('--workers',type=int,default=4)
     p.add_argument('--fps',type=int,default=60)
     a=p.parse_args()
+    if a.fps < 1 or a.workers < 1:
+        p.error("--fps and --workers must be positive integers")
     a.output_dir.mkdir(parents=True,exist_ok=True)
     audit=inspect_source(a.source)
     (a.output_dir/'source-audit.json').write_text(json.dumps(audit,indent=2))

@@ -1193,6 +1193,7 @@ def stage_wheels(cv, t, lt):
     # goal keeper far right seen past car later
     draw_goal_keeper(cv, 1120, 620, 1.0, dive=0.25+0.25*math.sin(t*2.0))
     pass
+    cv.restore()
 
 def stage_nobody(cv, t, lt):
     u = clamp(lt/2.2)
@@ -1208,6 +1209,7 @@ def stage_nobody(cv, t, lt):
                      0.06*math.sin(t*1.2+i), turn=0)
     # foreground empty shoes hint and calm blink
     pass
+    cv.restore()
 
 def stage_cake_memory(cv, t, lt):
     u = clamp(lt/6.31)
@@ -1259,7 +1261,6 @@ def stage_crest_secret(cv, t, lt):
         draw_cake(cv, 640, 430, 1.0, reveal=0.0, bloom=0.35, missing=1.0)
         cv.restore()
         # name blank card
-        draw_rect(cv, (244,236,212,240), 730, 190, 230, 60, r=10)
         pass
         pass
     else:
@@ -1411,7 +1412,7 @@ def body(cv, x, y, s=1.0, facing=1, jacket=_JACKET, shirt=_SHIRT, pants=_PANTS,
         hip_y = -104.0
         sway = hip_sway * 6.0
         hip_l, hip_r = (-17.0 + sway, hip_y), (17.0 + sway, hip_y)
-        amp = 18.0 * (1.0 if fold_w is None else 1.0) if False else 18.0
+        amp = 18.0
         st_l = (-18.0 + leg_l * 16.0 + walk * amp * math.sin(0.0), 0.0)
         st_r = (18.0 + leg_r * 16.0 + walk * amp * math.sin(0.0), 0.0)
         if walk > 0.0:
@@ -1495,7 +1496,6 @@ def body(cv, x, y, s=1.0, facing=1, jacket=_JACKET, shirt=_SHIRT, pants=_PANTS,
     return (x + ((wr_l[0] * s * facing)), y + jump + wr_l[1] * s), \
            (x + ((wr_r[0] * s * facing)), y + jump + wr_r[1] * s)
 
-fold_w = None
 
 def _arm_from_target(cv, sh, target, col1, col2, bend=14.0, hand=True,
                      facing=1.0, w1=15.0, w2=13.0, elbow_out=6.5):
