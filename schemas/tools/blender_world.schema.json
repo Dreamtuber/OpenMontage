@@ -5,7 +5,93 @@
   "type": "object",
   "required": ["operation"],
   "properties": {
-    "operation": {"type": "string", "enum": ["doctor", "build", "render_still", "render_animation", "render_camera_view", "build_previs_library"]},
+    "operation": {"type": "string", "enum": ["doctor", "build", "render_still", "render_animation", "render_camera_view", "build_previs_library", "render_sunbird", "render_stage"]},
+    "stage_spec": {
+      "type": "object",
+      "required": [
+        "anchors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "anchors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "review_frames": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true
+        },
+        "motions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "objects",
+              "start",
+              "end",
+              "channels"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "objects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "location",
+                    "rotation",
+                    "scale"
+                  ]
+                },
+                "uniqueItems": true,
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "stage_mode": {
+      "enum": [
+        "audit",
+        "preview",
+        "render"
+      ],
+      "default": "preview"
+    },
     "world_spec": {"type": "object"},
     "output_path": {"type": "string"},
     "blend_path": {"type": "string"},
@@ -18,9 +104,64 @@
     "start_frame": {"type": "integer", "minimum": 1},
     "end_frame": {"type": "integer", "minimum": 1},
     "frame": {"type": "integer", "minimum": 1},
+    "device": {"type": "string", "enum": ["cpu", "metal"]},
     "resume": {"type": "boolean", "default": false}
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "render_stage"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "stage_spec",
+          "blend_path",
+          "output_path"
+        ],
+        "properties": {
+          "output_path": {
+            "minLength": 1
+          },
+          "blend_path": {
+            "minLength": 1
+          }
+        },
+        "propertyNames": {
+          "enum": [
+            "blend_path",
+            "device",
+            "height",
+            "operation",
+            "output_path",
+            "resume",
+            "samples",
+            "stage_mode",
+            "stage_spec",
+            "width"
+          ]
+        }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "stage_spec"
+              ]
+            },
+            {
+              "required": [
+                "stage_mode"
+              ]
+            }
+          ]
+        }
+      }
+    },
     {
       "if": {"properties": {"operation": {"const": "render_camera_view"}}},
       "then": {"required": ["blend_path", "camera_name", "output_path"]}
@@ -28,6 +169,16 @@
     {
       "if": {"properties": {"operation": {"const": "build_previs_library"}}},
       "then": {"required": ["output_path"]}
+    },
+    {
+      "if": {"properties": {"operation": {"const": "render_sunbird"}}},
+      "then": {
+        "required": ["output_path"],
+        "properties": {
+          "output_path": {"minLength": 1},
+          "frame": {"maximum": 480}
+        }
+      }
     }
   ],
   "additionalProperties": false

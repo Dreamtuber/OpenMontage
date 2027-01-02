@@ -36,6 +36,10 @@ Quick routing for common animation-pipeline needs:
 
 ## Process
 
+When the chosen treatment uses 2D characters, build [articulated drawings and clean plates](cel-characters.md) for the whole body, including the supporting cast. Keep the blocking rigs for projection.
+
+For a saved multi-camera Blender location, use [the shared-stage workflow](shared-stage.md) and `blender_world` with `operation: render_stage`. Review the blocking and preview before the full render.
+
 ### 1. Start With Deterministic Assets
 
 Prefer the lowest-variance useful path:
@@ -45,14 +49,32 @@ Prefer the lowest-variance useful path:
 - `math_animate` for real math motion,
 - provided artwork before new generation.
 
-For a real 3D environment, read `skills/creative/3d-world-generation.md` and
+For AI33 narration, pin `tts_selector` to `preferred_tool: ai33_tts`. Use
+the [AI33 cast](../../../docs/PROVIDERS.md#ai33-elevenlabs-speech) to assign
+voices once. Record the resolved voice ID per speaker and reuse it across
+scenes. For school-age roles, audition the student aliases against the actual
+dialogue and the adult voices in the scene. Check account availability and
+approve a sample before batching.
+
+For the Sunbird 2.5D sample, use `blender_world` with `operation: render_sunbird`.
+Read [the Sunbird guide](../../../examples/sunbird/README.md) for dependencies
+and inputs. Review the finished frame or MP4 and register the editable scene
+alongside it. This operation reproduces the fixed sample.
+
+When creating a new 3D environment from scratch, read `skills/creative/3d-world-generation.md` and
 the tool's `threejs-world-generation` Layer 3 skill, then use
 `threejs_world` before any image or video generator. Build the cinematic
 workspace plus a semantic or wireframe diagnostic pass. Register the editable
 workspace as `type: "3d_world"`; snapshots belong in the assets review, while
 the final MP4 belongs to compose.
 
+For recurring characters, [review a cast sheet and moving facial sample](performance-review.md#review-faces-in-motion)
+before rendering the full sequence. Include the hardest angle with a
+foreground prop and one blink during a change of gaze.
+
 ### 1b. Sample Preview (Prevents Wasted Spend)
+
+For character scenes, follow the [performance review](performance-review.md) for hand contacts, paths, framing and age-appropriate casting. Sample each distinct speaker and the hardest interaction in motion before batching.
 
 Before batch-generating assets, produce one sample of each expensive type and show the user:
 
@@ -105,7 +127,7 @@ Create once:
 
 ### 3. Narration Is Optional, But The Plan Must Be Explicit
 
-If the project is narration-led, produce or source narration. Read
+For narration or character dialogue, [direct each performance in context](../../meta/voice-performance-director.md#direct-character-dialogue-in-context). Sample any line whose delivery drives a reaction. Read
 `skills/meta/voice-performance-director.md`, then apply `script.voice_performance`
 and each section's `delivery_cues` when building TTS requests. Use
 `provider_text` when present, map cues to provider controls, and record the

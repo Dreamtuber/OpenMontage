@@ -615,6 +615,49 @@ machine-readable Atlas page and should be reconfirmed before a paid batch.
 
 ---
 
+### AI33 ElevenLabs speech
+
+Set `AI33_API_KEY` using the [AI33 API page](https://ai33.pro/app/api-document).
+Use `tts_selector` with `preferred_tool: ai33_tts` to pin the host. The tool
+submits plain speech to the v3 endpoint and saves MP3 audio. It uses AI33
+credits and returns `credit_cost` when reported. Check the account price before
+generation. No direct ElevenLabs key is required.
+
+The adapter forwards literal `text`, `voice_id` and `speed`. AI33 API version
+v3 does not identify the synthesis model. For expressive dialogue, follow
+the [audio tag audition](../skills/meta/voice-performance-director.md#direct-character-dialogue-in-context)
+before using bracketed directions in production.
+
+| Voice alias | ElevenLabs voice |
+| --- | --- |
+| narrator (default) | George |
+| lead_female | Sarah |
+| lead_male | Liam |
+| support_female | Jessica |
+| support_male | Daniel |
+| student_gentle | Teddy Twinkle |
+| student_playful | Valf |
+| student_expressive | Piku |
+
+The cast uses [ElevenLabs voice IDs](https://elevenlabs.io/docs/help-center/product/voices/my-voices/what-are-default-voices).
+Check availability in the AI33 voice library. If a voice is unavailable,
+choose a replacement explicitly and use its `voice_id` across scenes.
+
+```json
+{
+  "preferred_tool": "ai33_tts",
+  "voice": "narrator",
+  "text": "At sunrise, the whole school looked up.",
+  "speed": 1.0,
+  "output_path": "projects/my-project/assets/audio/scene-01.mp3"
+}
+```
+
+Use a role, a cast name or a raw or prefixed ElevenLabs ID. Speed ranges
+from 0.5 to 1.5. After an interrupted job, call `ai33_tts` directly with
+the returned `task_id` and a new `output_path` to retrieve the original speech
+without submitting another paid request.
+
 ### ElevenLabs — Voice, Music, Sound Effects
 
 > **Premium voice quality.** Best TTS for narration-heavy videos. Also generates music and sound effects.

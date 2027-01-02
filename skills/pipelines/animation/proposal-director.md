@@ -73,7 +73,7 @@ Before starting proposal work, check if a VideoAnalysisBrief exists for this pro
 | **Same narrative, different interactivity** | Reference: linear → Ours: data-driven with animated charts |
 
 **Mandatory Sample Protocol:** After concept approval, produce a 10-15 second sample
-to validate the animation style before full production.
+to validate the animation style before full production. For a character-driven preview, use the [performance review](performance-review.md) on the actual exported sample. Include a difficult action or reaction and check each speaking role before expanding the run.
 
 **When no VideoAnalysisBrief is present:** Skip this step and proceed normally.
 
