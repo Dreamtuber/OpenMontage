@@ -14,6 +14,8 @@ This stage turns the scene plan into an animatic-grade edit plan. Timing is the 
 
 ## Process
 
+For [drawn characters](cel-characters.md), keep each camera record synchronized with the plate and pose at that frame. Preserve takeoff, release, impact and recovery across edits.
+
 Use [the shared stage](shared-stage.md) camera report for cuts and hold durations. Reuse the evaluated world state at each shot boundary, including supporting actors outside the current framing.
 
 For story scenes, [check the opening and its longest shots](performance-review.md#review-the-opening-as-a-story)

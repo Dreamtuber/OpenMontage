@@ -14,6 +14,8 @@ You are converting the script into a feasible animation plan. This is the stage 
 
 ## Process
 
+For a drawn cast on a 3D set, plan [full-body cel animation](cel-characters.md) before splitting shots. Mark contacts, depth order and the start of each reaction.
+
 Map every recurring location to one [shared stage](shared-stage.md). Record the cast roots, orientation, motion windows, props and cameras on its master timeline.
 
 For character or physical action, [plan the performance beats](performance-review.md) before choosing camera angles. Include the action named in the narration, its visible participants and critical contact times.

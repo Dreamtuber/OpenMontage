@@ -36,6 +36,8 @@ Quick routing for common animation-pipeline needs:
 
 ## Process
 
+When the chosen treatment uses 2D characters, build [articulated drawings and clean plates](cel-characters.md) for the whole body, including the supporting cast. Keep the blocking rigs for projection.
+
 For a saved multi-camera Blender location, use [the shared-stage workflow](shared-stage.md) and `blender_world` with `operation: render_stage`. Review the blocking and preview before the full render.
 
 ### 1. Start With Deterministic Assets

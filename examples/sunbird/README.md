@@ -213,3 +213,52 @@ A small blocking plan for a different location could look like this.
 
 See [production checks](../../skills/pipelines/animation/shared-stage.md)
 for blocking, contact and final edit review.
+
+## Full-body cel motion
+
+The original Sunbird render and its 3D cast remain reproducible. For a
+production using a drawn cast, use the pure Python helpers in
+[cel_motion.py](cel_motion.py) with an artist-authored rig. They take
+absolute time or travel, so a frame can be re-rendered independently.
+
+Here is a small example in a drawing plane measured in pixels. The world
+position of the supporting foot is constant through the first half of a
+stride. Use a consistent bend sign throughout a shot.
+
+```python
+from math import dist
+from examples.sunbird.cel_motion import follow, joint, step
+
+time = 0.25
+gaze = follow(time, 0.1, 0.12)
+head = follow(time, 0.1, 0.30, lag=0.08)
+chest = follow(time, 0.1, 0.42, lag=0.15)
+
+travel = 36.0
+stride = 128.0
+dx, lift = step(travel / stride, stride, 22, side=-1)
+sole = (300 + travel + dx, 510 - lift)
+
+shoulder = (320 + chest * 6, 280)
+target = (392, 310)
+elbow, wrist = joint(shoulder, target, 50, 48, bend=1)
+assert dist(wrist, target) < 0.01
+```
+
+For a tracked prop, pass one record from the matching frame and the local
+grip point on the object. For instance, using the bench example above:
+
+```python
+from examples.sunbird.cel_motion import project
+
+def bench_marker(record):
+    return project(record, "Bench", (0, 0, 0), 1280, 720)
+```
+
+The result is continuous pixel X, pixel Y and camera depth, or `None`
+outside the depth range. Use the dimensions of the uncropped plate.
+Offscreen X and Y remain meaningful for a partially visible character.
+The projection assumes a standard perspective or orthographic camera without
+lens distortion. Transform the grip into the same drawing space as the arm
+before solving. These helpers do not provide character artwork, a physics
+engine or automatic occlusion. See the [cel production workflow](../../skills/pipelines/animation/cel-characters.md).

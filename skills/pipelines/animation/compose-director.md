@@ -34,6 +34,8 @@ The post-render self-review (final_review) is identical across runtimes — same
 
 ## Process
 
+For [2D characters on Blender plates](cel-characters.md), inspect hand contact, foot drift, foreground masks and leftover proxy geometry on the exported frames.
+
 For shots from [a shared stage](shared-stage.md), compare the exported edit against the camera report and inspect both sides of every cut for set, prop and cast continuity.
 
 For animated performances, [review the final action and dialogue](performance-review.md) at the planned phase times on the delivered MP4. Record observations in final_review.metadata.performance_beats before reporting a pass.
